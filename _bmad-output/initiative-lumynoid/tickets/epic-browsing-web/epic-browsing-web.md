@@ -53,6 +53,7 @@ Pengguna mendapat jawaban dari web terkini beserta sumbernya, tanpa agent mengen
 
 - parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, Requirements R5, R10; Constraints; Notes
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, epic `epic-browsing-web`
+- stories — `_bmad-output/initiative-lumynoid/tickets/epic-browsing-web/tickets/tickets.toml`, Stories 5.1–5.6.
 - architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-6, AD-7, AD-8, AD-9, AD-13, AD-15; Deferred (backend pencarian default)
 - context — `docs/context-extensions.md`, kait pemangkasan output web dari 4.5.
 
@@ -60,3 +61,6 @@ Pengguna mendapat jawaban dari web terkini beserta sumbernya, tanpa agent mengen
 
 - Decision: 2026-11-14 — Layanan pencarian dipilih saat architecture; utamakan yang tanpa key tambahan agar R1 tetap tanpa langkah teknis; jika butuh key, jadikan pengaturan opsional.
 - Decision: 2026-11-26 — DuckDuckGo HTML tetap default tanpa key; SearXNG atau Brave hanya sebagai backend opsional yang dikonfigurasi pengguna. Uji DuckDuckGo dari app Android di awal karena bot challenge sudah teramati. Jika default gagal, bawa hasilnya ke pemilik sebelum memilih pengganti. Rilis menunggu jalur default tanpa key yang lolos, bukan hanya fixture atau backend opsional.
+- Decision: 2026-11-26 — Tracer 5.1: dari chat Android, setujui query DuckDuckGo tanpa key, baca satu hasil dalam batas izin tugas, lalu buka sumber jawaban melalui dialog URL penuh. 5.1 memiliki fixture bersama dan jalur penilaian izin web yang dipakai story berikutnya; kartu tetap milik runner. Pakai komponen chat dan pengaturan yang sudah ada.
+- Decision: 2026-11-26 — Setelah 5.2, pemangkasan output 5.3 dan konfigurasi pencarian 5.4 bisa paralel. Tidak ada refactor pembuka; cleanup ditutup oleh sweep 5.5 sebelum penerimaan rilis 5.6.
+- Decision: 2026-11-26 — Kerjakan dan verifikasi 5.1–5.5 di branch Epic 5 tanpa menunggu Epic 3. Tag bersama 3.9/4.7 tidak membawa browsing. Rebase integrasi app dan runner ke perubahan Epic 3 sebelum merge Epic 5; 5.6 menunggu 4.7.
