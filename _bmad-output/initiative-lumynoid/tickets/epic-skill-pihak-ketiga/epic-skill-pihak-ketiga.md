@@ -2,7 +2,7 @@
 type: epic
 title: "Pengguna memasang skill pihak ketiga"
 parent: initiative-lumynoid
-covers: [R7]
+covers: [R7, R8]
 sources:
   - _bmad-output/initiative-lumynoid/initiative-lumynoid.md
 companions:
@@ -26,12 +26,13 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 
 - R1 (parent R7): Pengguna memasang skill pihak ketiga berformat Agent Skills (`SKILL.md`) dari app dan agent memakai versi yang disetujui. Acuan: Binance Agentic Wallet (`baw` + `SKILL.md`), termasuk pairing oleh penguji dewasa yang memenuhi syarat dan kontrol persetujuan untuk aksi keuangan.
 - R2 (parent R7; keputusan 2026-11-27): Pengguna bisa meminta instalasi dari chat cukup dengan nama skill. Lumynoid mencari kandidat lewat web, menampilkan sumber dan versi yang bisa diperiksa, lalu memasang hanya pilihan yang pengguna setujui. Link langsung tetap bisa dipakai tanpa pencarian nama.
+- R3 (parent R7, R8; keputusan 2026-11-27): Pengguna dapat menyetujui akses internet publik tanpa daftar host untuk satu eksekusi CLI skill. Izin tidak membuka akses tambahan ke workspace atau kredensial dan tidak berlaku untuk panggilan berikutnya.
 
 ## Done when
 
 - Dari layar app, pengguna memasang skill yang versinya ditampilkan di kartu app. Agent memakai instruksi yang disetujui; di bawah tekanan konteks, instruksi utuh atau tugas gagal sebelum request ke model. Agen tidak dapat memasang skill sendiri.
 - Dari chat, permintaan instalasi dengan nama saja menemukan sumber melalui pencarian web yang disetujui. Jika ada beberapa kandidat yang masuk akal, pengguna memilih sumber; jika tidak ada sumber yang bisa diverifikasi atau dependensi tidak didukung, app tidak memasang dan menjelaskan alasannya. Link langsung melewati pencarian, bukan kartu instalasi.
-- Pada HP target, jalur yang benar-benar menjalankan CLI hanya mengakses workspace aktif, data skill sendiri, dan tujuan jaringan yang diizinkan. Akses ke fixture privat app, workspace lain dan data skill lain ditolak; kegagalan isolasi membuat eksekusi tetap tertutup.
+- Di HP target, CLI offline tanpa izin. Setelah satu kartu disetujui, panggilan bisa menjangkau beberapa tujuan publik tanpa kartu tambahan, tetapi tetap tidak bisa menjangkau jaringan lokal atau membuka data privat app, workspace, dan kredensial. Hanya file yang dipilih pada kartu tersedia sebagai salinan baca-saja. Panggilan berikutnya kembali offline tanpa izin baru.
 - `baw` dapat dipasang lewat jalur npm yang disetujui. Penguji dewasa yang memenuhi syarat memverifikasi pairing dan operasi baca-saja; kredensial tidak muncul di log, konteks model, atau skill lain.
 - Pada uji terkontrol tanpa dana nyata, aksi keuangan berhenti di preview. Tanpa preview yang cocok dalam tugas yang sama atau setelah **Decline**, **execute** tidak berjalan; dengan preview yang cocok dan kartu app disetujui, hanya argumen yang disetujui diteruskan.
 - APK bertanda tangan dari GitHub Releases lolos uji instalasi dan penggunaan skill di HP. Catat tag, digest, signer, perangkat, dan hasil.
@@ -43,11 +44,12 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Touch point milik epic ini: Binance Agentic Wallet (`baw` + `SKILL.md`).
 - Sebelum membuka eksekusi CLI pihak ketiga, buktikan batas akses ke data privat, kredensial skill lain, workspace, dan jaringan di HP sesuai AD-15, AD-20, dan AD-21.
 - AD-20/21: CLI hanya lewat profil skill dan kebijakan argumen; jaringan tertutup secara default. Jangan membuka shell bebas atau memakai bind mount PRoot dan dialog saja sebagai bukti isolasi.
+- Jalur yang memakai kredensial skill tetap terbatas pada operasi dan tujuan yang diatur kebijakan skill, terpisah dari mode internet umum. Gerbang aksi keuangan tetap berlaku.
 - Pengujian aksi keuangan memakai fixture tanpa dana nyata. Pairing vendor, bila diperlukan untuk penerimaan, dilakukan terpisah oleh penguji dewasa yang memenuhi syarat; jangan meminta atau mencatat materi autentikasi.
 
 ## References
 
-- parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, Requirements R7; Constraints; Notes
+- parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, Requirements R7, R8; Constraints; Notes
 - stories — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, Stories 6.1–6.9.
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, epic `epic-skill-pihak-ketiga`
 - architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21; Deferred (SkillPolicy baw)
@@ -59,3 +61,4 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Decision: 2026-11-27 — 6.1 menjadi tracer: skill fixture instruksi-saja dari layar app sampai jawaban agent dan log, tanpa menjalankan kode pihak ketiga. 6.2 membuktikan isolasi yang belum lulus di 2.1; 6.4 dan jalur CLI sesudahnya tidak terbuka sebelum bukti itu tersedia.
 - Decision: 2026-11-27 — 6.1–6.6 bisa dibangun tanpa Epic 3 atau 5. Epic 6 tidak ikut tag bersama 3.9/4.7.
 - Decision: 2026-11-27 — 6.9 menerima nama atau link lewat chat; gunakan pencarian web Epic 5 untuk nama, tanpa katalog khusus. 6.9 menunggu implementasi browsing, bukan APK rilisnya. Penerimaan 6.8 tetap menunggu 4.7 dan tidak mendahului penerimaan browsing 5.6.
+- Decision: 2026-11-27 — Pengguna menyetujui internet publik bagi CLI setelah konfirmasi; tidak ada persetujuan per host untuk panggilan itu. 6.2 membuktikan batas di HP, 6.4 memasangnya ke app, dan 6.8 mengulang uji pada APK rilis. Akses file, kredensial, serta aksi keuangan tidak ikut dilonggarkan.
