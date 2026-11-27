@@ -8,7 +8,7 @@ sources:
 companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
-refined: false
+refined: true
 risk: high
 ---
 
@@ -21,6 +21,11 @@ Dari chat proyek, pengguna meminta paket Linux yang kompatibel. Lumy menampilkan
 ## Outcome
 
 Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai terminal atau mengubah sistem Android.
+
+## Requirements
+
+- R1 (parent R14): Dari chat proyek, pengguna menyetujui sumber, versi, dan proyek tujuan sebelum Lumy memasang paket Linux arm64 yang kompatibel beserta dependensinya. Tidak perlu skill, bundel APK, atau tool khusus per paket.
+- R2 (parent R14): Lumy dapat memakai paket yang terpasang di proyek aktif. Paket tetap tersedia setelah app dibuka ulang dan terpisah dari proyek lain. Kegagalan instalasi tidak merusak paket yang sudah ada.
 
 ## Done when
 
@@ -40,10 +45,12 @@ Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai
 
 - parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, R14, R8, C7, C8
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, Epic 9
-- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-7, AD-14, AD-15, AD-20, AD-27; kontrak pemasangan paket proyek ditetapkan saat refinement
+- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-7, AD-14, AD-15, AD-20, AD-27. Implementasi batas runtime proyek ditentukan dari bukti 9.1; izin internet CLI skill tidak berlaku untuk paket proyek.
 - runtime — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, spike 6.2
 - release — `docs/release.md#6-cut-a-release`
+- stories — `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/tickets.toml`, Stories 9.1–9.7.
 
 ## Notes
 
 - Decision: 2026-11-27 — Pengguna menempatkan instalasi paket Linux umum di Epic 9. Python dan Go adalah uji penerimaan, bukan daftar paket yang diizinkan. Epic 9 tidak menjadi prasyarat rilis publik Epic 7.
+- Decision: 2026-11-27 — 9.1 adalah tracer diagnostik di HP, dari persetujuan unduhan sampai satu paket Alpine bekerja di workspace terisolasi. Pakai bukti spike 6.2, tetapi cek akses tulis dan isolasi proyek sendiri. 9.2–9.4 membawa alur itu ke chat produk; 9.5 menutup persistensi lintas chat dan penghapusan.

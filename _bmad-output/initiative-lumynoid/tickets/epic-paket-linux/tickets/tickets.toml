@@ -1,0 +1,80 @@
+# Epic 9 — Instalasi paket Linux dari chat. Tidak menghalangi rilis Epic 7.
+
+[[entry]]
+id = 1
+type = "spike"
+title = "Buktikan pemasangan dan pemakaian paket di runtime proyek pada HP"
+description = "Tracer diagnostik: gunakan hasil spike 6.2 dan lifecycle 2.5. Dari APK diagnostik, setujui paket Alpine arm64 yang belum dibundel, unduh dan verifikasi, pasang di lingkungan proyek uji, lalu jalankan paket untuk menulis hasil ke workspace itu. Buktikan bahwa akses tulis tidak membuka data atau izin lain. Catat desain, cara menjalankan uji, dan bukti untuk 9.2–9.4. Jika batas belum terbukti, jangan aktifkan jalur produk."
+verify = "Di HP arm64 dan APK target SDK 37, Batal tidak mengunduh artefak paket; Approve memasang satu paket dari repositori Alpine dan menghasilkan file yang bisa dibaca di workspace aktif. Unit uji kedua memastikan data aplikasi, kredensial dummy dan workspace tetangga tidak tersedia, program yang dijalankan tidak mewarisi internet unduhan, dan proses turunannya berhenti saat batal atau timeout. Catat perangkat, OS, digest APK dan hasil per cek; emulator saja tidak cukup."
+references = ["_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml"]
+covers = ["R1", "R2"]
+after = ["2.5", "6.2"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Pengguna meninjau dan menyetujui paket yang diminta dari chat"
+description = "Tambahkan permintaan pemasangan paket umum pada chat proyek. Pakai identitas proyek dari Epic 8 dan kartu runner dari Epic 2; cocokkan nama paket dengan metadata tepercaya dari repositori Alpine untuk ABI dan versi rootfs yang didukung. Patuhi kartu egress saat mengambil metadata jika perlu. Tampilkan paket, versi, sumber, proyek, serta rencana dependensi pada kartu pemasangan; ikat persetujuan ke rencana tersebut untuk 9.3. Tidak ada daftar paket bawaan dan tidak perlu memasang skill."
+verify = "Dari chat proyek di Android, pemilik meminta Python dan satu paket lain yang tidak disebut dalam kode app. Metadata yang tidak tersedia atau tidak kompatibel memberi alasan yang terlihat tanpa kartu pemasangan yang menyesatkan. Kartu untuk paket valid menunjukkan versi, sumber, proyek dan dependensi. Decline atau perubahan rencana setelah kartu dibuat tidak mengizinkan unduhan artefak maupun instalasi; chat biasa tidak menawarkan tool instalasi proyek."
+covers = ["R1"]
+after = [1, "2.8", "8.1"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Paket Alpine dan dependensinya dipasang tanpa merusak lingkungan proyek"
+description = "Pakai rencana yang disetujui di 9.2 dan boundary yang terbukti di 9.1. App mengunduh paket dan dependensi sesuai rencana, memverifikasi autentisitas dan integritas, lalu memasangnya di lingkungan Linux proyek yang terpisah dari sistem Android dan rootfs proyek lain. Hanya hasil instalasi yang lengkap tersedia bagi 9.4; jangan mengganti sumber, versi, atau dependensi diam-diam. Catat hasil lewat Log."
+verify = "Setujui pemasangan dari repositori Alpine dan buktikan paket utama serta dependensinya tersedia hanya di proyek yang disetujui. Pada fixture, unduhan putus, artefak rusak dan Stop saat pemasangan tidak menerbitkan instalasi parsial; paket lama tetap dapat dipakai. App tidak mengklaim paket berhasil dipasang bila belum lengkap dan Log menunjukkan hasil yang sebenarnya."
+covers = ["R1", "R2"]
+after = [2]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Lumy memakai paket yang terpasang tanpa akses shell bebas"
+description = "Hubungkan tool eksekusi berinput terstruktur ke lingkungan hasil 9.3. Jalankan executable dari paket proyek dengan argumen terpisah, tanpa evaluasi string sebagai shell. Akses tulis hanya ke workspace aktif yang ditetapkan app; runtime tidak mewarisi akses jaringan unduhan dan tidak mendapat data privat, kredensial app, atau proyek lain. Pakai batas dan lifecycle 9.1. Bagian ini menangani paket kompatibel secara umum, bukan adapter Python atau Go."
+verify = "Di HP arm64, dari chat Android yang sama, pasang Python dan Go yang tidak ada di APK; jalankan satu skrip Python, lalu kompilasi dan jalankan program Go tanpa dependensi eksternal. Periksa hasil yang dapat dibaca di workspace. Fixture batas memastikan data yang tidak diizinkan dan koneksi keluar tetap tidak tersedia; Stop atau timeout menghentikan proses turunan. Jika isolasi gagal, runtime tidak beralih ke jalur yang lebih longgar."
+covers = ["R2"]
+after = [3]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Paket mengikuti umur proyek, bukan umur percakapan"
+description = "Sambungkan penyimpanan paket 9.3 dan pemakaian 9.4 ke lifecycle Projects. Setelah restart atau pindah chat di proyek yang sama, paket tetap tersedia tanpa unduh ulang. Hapus chat tidak menyentuh instalasi. Hapus proyek membersihkan hanya paket dan data proyek itu dengan mekanisme lanjutan penghapusan 8.6."
+verify = "Pasang paket di proyek A dan paket lain di B. Setelah restart, chat kedua di A memakai paket A tanpa instal ulang, sedangkan B tidak dapat memakainya. Hapus chat awal di A dan ulangi pemakaian. Hapus A, putuskan cleanup pada fixture dan lanjutkan; penyimpanan paket A hilang, paket B dan operasinya tetap utuh."
+covers = ["R2"]
+after = [4, "8.6"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Refactor sweep"
+description = "Rapikan temuan dari 9.1–9.5 tanpa memperluas sumber unduhan, melemahkan persetujuan atau mengubah batas runtime. Tetapkan cakupan cleanup dari review saat story dimulai."
+verify = "Suite pemasangan, eksekusi, dan lifecycle proyek lulus; APK debug terbangun. Temuan cleanup tercatat selesai atau punya tiket tersendiri."
+covers = []
+after = [1, 2, 3, 4, 5]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 7
+type = "story"
+title = "APK bertanda tangan lolos pemasangan dan pemakaian Python dan Go di HP"
+description = "Ulangi alur kandidat di HP, lalu rilis APK bertanda tangan dari tag main sesuai runbook. Pemilik memasang APK dari GitHub Releases dan menjalankan alur yang sama. Epic 9 tidak menahan rilis Epic 7 dan tidak menunggu APK Epic 6."
+verify = "Di HP arm64, cocokkan signer dan SHA-256 APK unduhan. Dari proyek baru, buktikan Batal tidak mengunduh paket; setujui dan pasang Python serta Go, jalankan skrip Python, kompilasi dan jalankan Go, lalu pakai paket dari chat lain setelah app dibuka ulang. Pastikan proyek lain tidak dapat memakai paket itu. Catat revisi, versi, digest, signer, perangkat, hasil dan cek yang belum teramati."
+references = ["docs/release.md#6-cut-a-release"]
+covers = ["R1", "R2"]
+after = [6]
+hitl = true
+risk = "high"
