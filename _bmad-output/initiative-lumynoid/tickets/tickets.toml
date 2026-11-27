@@ -62,11 +62,12 @@ after = [
 id = 6
 slug = "epic-skill-pihak-ketiga"
 title = "Pengguna memasang skill pihak ketiga"
-description = "Pengguna memasang dan memakai skill berformat SKILL.md. Instruksi skill dimuat lewat titik sambung konteks epic 4. Epic ini membuktikan batas eksekusi CLI skill sebelum Binance Agentic Wallet (baw) dapat dipasang lewat npm dan dipakai. Login lewat kode pairing, lalu transaksi berhenti di preview sampai pengguna mengonfirmasi execute."
+description = "Pengguna memasang dan memakai skill berformat SKILL.md. Dari chat, nama skill dicari lewat web; link langsung juga diterima. Pengguna menyetujui sumber dan versi yang akan dipasang. Instruksi dimuat lewat titik sambung konteks Epic 4. Epic ini membuktikan batas eksekusi CLI skill sebelum Binance Agentic Wallet (baw) dapat dipasang lewat npm dan dipakai. Login lewat kode pairing, lalu transaksi berhenti di preview sampai pengguna mengonfirmasi execute."
 covers = ["R7"]
 after = [
   { epic = 2, needs = "siklus hidup userland PRoot, registry tool, dan kartu konfirmasi untuk aksi keuangan" },
   { epic = 4, needs = "titik sambung konteks untuk memuat instruksi skill tanpa terpangkas" },
+  { epic = 5, needs = "pencarian web dan batas pembacaan sumber untuk menemukan skill dari nama di chat, serta penerimaan browsing sebelum rilis Epic 6" },
 ]
 
 [[epic]]
