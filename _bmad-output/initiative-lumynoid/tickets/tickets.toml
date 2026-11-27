@@ -1,4 +1,4 @@
-# Epic Lumynoid v1, urutan build. Satu app Android = satu batas deploy, jadi epic dipotong per kemampuan.
+# Epic Lumynoid, urutan build.
 # Setiap epic merilis APK ke GitHub Releases.
 
 [[epic]]
@@ -82,4 +82,16 @@ after = [
   { epic = 4, needs = "rotasi kuota, agar penguji awam bisa memakai key gratis" },
   { epic = 5, needs = "browsing web, untuk sesi penguji awam" },
   { epic = 6, needs = "skill pihak ketiga, untuk set fitur v1 yang lengkap sebelum rilis v1" },
+]
+
+[[epic]]
+id = 9
+slug = "epic-paket-linux"
+title = "Instalasi paket Linux dari chat"
+description = "Pengguna meminta paket Linux yang kompatibel dari chat proyek, menyetujui paket dan sumbernya, lalu agent memasang dan memakainya di lingkungan proyek terisolasi. Python, Go, Git, dan FFmpeg memakai jalur yang sama, tanpa bundel per paket atau skill. Paket tetap tersedia setelah app dibuka kembali. Rilis terpisah dari Epic 7."
+covers = ["R14"]
+after = [
+  { epic = 2, needs = "lifecycle userland dan kartu persetujuan dari runner" },
+  { epic = 8, needs = "identitas, penyimpanan, dan lifecycle penghapusan proyek" },
+  { epic = 6, needs = "bukti isolasi runtime di HP dari spike 6.2 sebagai masukan desain, bukan rilis Epic 6" },
 ]

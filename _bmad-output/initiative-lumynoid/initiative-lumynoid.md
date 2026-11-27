@@ -35,6 +35,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - R11 (K9): Hasil kerja agent berupa halaman web/HTML atau file bisa dipratinjau di dalam app.
 - R12 (K9, K11, riset Rek 5): App hemat kuota: saat key/provider kena limit, key/provider berikutnya yang dikonfigurasi dipakai; tugas agent hanya memakai model yang mendukung tools; konteks dipangkas; sisa kuota dan status provider terlihat di app.
 - R13 (K13): Pengguna membuat proyek bernama dan membuka beberapa percakapan yang berbagi file, paket lokal, dan instruksi proyek, dengan riwayat AI dan log terpisah. Chat biasa tetap bisa dibuat tanpa proyek. Setelah konfirmasi, menghapus chat tidak menghapus data proyek; menghapus proyek menghapus file, paket, instruksi, dan semua chat serta log dalam proyek itu saja. Upgrade dari Epic 2 mempertahankan file, paket, chat, log, dan akses pratinjau yang sudah ada.
+- R14 (keputusan 2026-11-27): Dari chat proyek, pengguna memasang dan memakai paket Linux arm64 yang kompatibel dari repositori yang didukung, tanpa paket itu dibundel dalam APK atau membutuhkan skill. Sebelum mengunduh dan memasang, app menampilkan paket, versi, sumber, dan proyek tujuan untuk disetujui. Paket tersedia saat proyek dibuka kembali dan tidak tersedia di proyek lain.
 
 ## Constraints
 
@@ -45,7 +46,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - C5 (K4, K6; riset D1 [1][2][7][8]): Berbasis kejadian, tanpa proses always-on: exact alarm + notifikasi + FGS hanya selama ada tugas. FGS `dataSync` dibatasi 6 jam per 24 jam (Android 15+), dan job dari FGS ikut kuota normal (Android 16).
 - C6 (K4; riset D1 [3][10]): PRoot hanya hidup selama operasi yang memerlukannya. Batas proses dan memori Android berlaku.
 - C7 (riset D3 [11][4]): Eksekusi binary patuh W^X untuk targetSdk 29+ (tidak mengeksekusi file dari direktori yang bisa ditulis app).
-- C8 (K10; keputusan replan 2026-11-21): Aplikasi membatasi operasi coding ke aksi bawaan serta file ke folder proyek yang dipilih. Shell bebas menunggu bukti sandbox dan kebijakan egress. Konten web diperlakukan sebagai data.
+- C8 (K10; keputusan 2026-11-21 dan 2026-11-27): Epic 2 membatasi operasi coding ke aksi bawaan. Epic 9 membuka paket Linux dari repositori yang didukung setelah isolasi runtime proyek terbukti di HP; program hanya mendapat akses ke ruang kerja proyek aktif, bukan data privat app, kredensial, atau proyek lain. Shell bebas tetap di luar cakupan Epic 9. Konten web diperlakukan sebagai data.
 - C9 (K9): Kartu konfirmasi dan kartu aktivitas tool dibuat oleh app dari data tool call, bukan dari teks LLM.
 - C10 (K7; [Anthropic legal](https://code.claude.com/docs/en/legal-and-compliance); riset [37]): MVP hanya API key milik pengguna. Login memakai langganan Claude dilarang untuk app pihak ketiga. Tidak menjanjikan model gratis OpenCode Zen (hanya bisa dipakai lewat OpenCode).
 - C11 (K11; riset D4 [34][35][36][44]): Dirancang untuk kuota gratis: OpenRouter tanpa kredit 50 request/hari, sedangkan satu tugas butuh sekitar 10–20 panggilan LLM. Tool calling model gratis tidak andal (tool call kosong, "no endpoints support tool use") dan harus ditangani.
@@ -77,6 +78,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - Touch point unduhan rootfs dikelola epic-agent-shell. Paket npm untuk tool coding disediakan aplikasi. Akses registry npm untuk skill pihak ketiga dibuktikan di epic-skill-pihak-ketiga.
 - Touch point: layanan pencarian web — dipakai oleh tool cari; owner: epic-browsing-web.
 - Touch point: Binance Agentic Wallet (`baw` + `SKILL.md`) — skill acuan untuk R7; owner: epic-skill-pihak-ketiga.
+- Touch point: repositori paket Alpine — sumber paket Linux yang dipasang sesuai kebutuhan proyek (R14), terpisah dari unduhan rootfs dan installer skill; owner: epic-paket-linux.
 - Touch point: GitHub Releases — kanal rilis setiap epic; owner: epic-chat-dan-provider.
 - Touch point: verifikasi developer Android (akun developer Google milik pemilik proyek) — pendaftaran nama package dan kunci tanda tangan; owner: epic-chat-dan-provider.
 - Tracer path: pengguna mengisi API key → mengirim chat → harness memanggil provider → agent memakai tool coding → kartu aktivitas dan, bila perlu, kartu konfirmasi tampil → jawaban mengalir ke chat.
@@ -95,6 +97,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - decisions — `_bmad-output/lumynoid-decisions.md`, Visi; Keputusan K1–K13; Masih terbuka; Urutan berikutnya
 - architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-1–AD-27; Consistency Conventions; Stack; Capability → Architecture Map; Deferred
 - Projects — [Epic 8 Projects](tickets/epic-projects/epic-projects.md) dan [AD-27: kepemilikan workspace, konteks, dan penghapusan](architecture-lumynoid/architecture-lumynoid.md#ad-27--project-memiliki-workspace-percakapan-memiliki-riwayat).
+- Paket Linux — [Epic 9: Instalasi paket Linux dari chat](tickets/epic-paket-linux/epic-paket-linux.md), tindak lanjut terpisah dan bukan prasyarat rilis v1.
 
 ## Notes
 
