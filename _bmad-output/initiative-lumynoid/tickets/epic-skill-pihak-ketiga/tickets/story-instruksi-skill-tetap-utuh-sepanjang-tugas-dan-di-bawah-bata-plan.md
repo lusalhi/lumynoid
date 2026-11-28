@@ -3,7 +3,7 @@ title: 'Story 6.3 — Keep approved skill instructions intact within the context
 type: feature
 ticket: '3'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '1f2a799da5ed5f8b9f7f35bb0c431e45f33e6462'
 route: oneshot
 route_source: auto

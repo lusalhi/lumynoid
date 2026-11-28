@@ -4,6 +4,8 @@ type: feature
 ticket: '1'
 created: '2026-11-27'
 status: built
+blocked_at: '2026-11-28'
+blocked_reason: 'Awaiting owner acceptance on a physical Android handset. Production UI and process-restart checks passed on Redroid API 34.'
 baseline_revision: 'dd1b4c195502f80c663986788ca9f9a5ae2b1f58'
 route: full
 route_source: auto
