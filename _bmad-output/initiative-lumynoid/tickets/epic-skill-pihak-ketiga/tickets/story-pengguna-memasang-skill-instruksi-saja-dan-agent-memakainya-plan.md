@@ -3,9 +3,7 @@ title: 'Story 6.1 — Install and use an instructions-only skill'
 type: feature
 ticket: '1'
 created: '2026-11-27'
-status: built
-blocked_at: '2026-11-28'
-blocked_reason: 'Awaiting owner acceptance on a physical Android handset. Production UI and process-restart checks passed on Redroid API 34.'
+status: done
 baseline_revision: 'dd1b4c195502f80c663986788ca9f9a5ae2b1f58'
 route: full
 route_source: auto
@@ -87,7 +85,8 @@ Quick review: 0 high, 5 medium, 2 low, 0 false, 0 maybe-false.
 
 - `./gradlew :core:test --tests '*SkillInstallationTest' --tests '*ContextAssemblerTest' --tests '*TaskRunnerTest' :data:testDebugUnitTest --tests '*InstalledSkillStoreTest' --tests '*PersistenceTest.anAuditOnlyChatGetsItsTitleFromItsFirstRealMessage' :app:assembleDebug :app:assembleDebugAndroidTest` — host scenarios pass and both APKs compile.
 - `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.lusalhi.lumynoid.app.SkillInstallationUiTest` — on Android, tap Decline and Approve, relaunch, verify the fixture response and persisted Log. Record the device result separately from host checks.
-- Production device acceptance: in a fresh chat, open **Settings → Install sample skill**. Decline and check **Log**, then repeat and approve. Force-stop and reopen Lumynoid; check the original Log entry and ask for the sample marker from a new chat. This check is separate from the fixture activity and has not run.
+- Production device acceptance: in a fresh chat, open **Settings → Install sample skill**. Decline and check **Log**, then repeat and approve. Force-stop and reopen Lumynoid; check the original Log entry and ask for the sample marker from a new chat.
+- 2026-11-28 — Owner reported that Story 6.1 acceptance passed on a physical Android handset.
 
 ## Code Review
 
@@ -109,7 +108,7 @@ Code review complete: 1 decision needed, 6 patches, 0 deferred, 2 rejected. Revi
 
 Initial review verification: scoped `:core:test` and `:data:testDebugUnitTest` passed, including `SkillInstallationTest`, `InstalledSkillStoreTest` and the audit-only chat title test. No Android device acceptance had run at that point.
 
-**Remediation verification:** 81 targeted host tests passed across core, data, and LLM. The Debug APKs built, and `SkillInstallationUiTest#declineThenApprovePersistsSkillAndOriginalLogAcrossRelaunch` passed on an isolated Redroid API 34 instance. The UI run verified Decline, Approve, unchanged draft text, saved-state recreation with a fresh ViewModel, and persisted Log and skill use after relaunch. Physical handset acceptance was not run.
+**Remediation verification:** 81 targeted host tests passed across core, data, and LLM. The Debug APKs built, and `SkillInstallationUiTest#declineThenApprovePersistsSkillAndOriginalLogAcrossRelaunch` passed on an isolated Redroid API 34 instance. The UI run verified Decline, Approve, unchanged draft text, saved-state recreation with a fresh ViewModel, and persisted Log and skill use after relaunch.
 
 On the same disposable Android instance, an additional production-UI run backgrounded the app, killed its process, and relaunched it. The new PID restored the unsent composer text. The original Log still showed the approved `1.0.0` revision, and a new chat opened with an empty composer.
 
