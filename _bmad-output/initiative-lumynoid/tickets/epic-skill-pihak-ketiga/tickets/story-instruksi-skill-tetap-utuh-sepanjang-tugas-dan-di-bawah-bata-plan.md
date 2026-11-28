@@ -43,3 +43,20 @@ One-shot: the parser is the only production change. `InstalledSkillStore.active`
 - `./gradlew :data:testDebugUnitTest --tests '*InstalledSkillStoreTest' :llm:test --tests '*LlmRouterTest.primaryAndBackupReceiveTheSameBoundedContextWithCorrelatedTools' --tests '*LlmRouterTest.pinnedSkillsThatExceedTheConfiguredWindowDoNotStartAnAttempt'` — check the new legacy-record and configured-window cases plus the failover wire roles.
 
 Both host verification commands passed. No app UI or CLI behavior changed.
+
+## Code Review
+
+### 2026-11-28
+
+Code review complete: 0 decisions, 1 patch, 0 deferred, 2 rejected. Reviewed `1f2a799..243f2c8`. No implementation defect confirmed for 6.3.
+
+- [x] [Review][Patch] Verify ordered multi-skill pins on the Anthropic wire — `AnthropicAdapterTest.sendsTheKeyOnlyInTheHeaderAndOrderedSystemTextBesideTheTurns` asserts the exact project and both skill bodies, including CRLF and leading spaces, in `system` and confirms none is emitted as a regular turn.
+
+Verification: scoped `SkillInstallationTest`, `InstalledSkillStoreTest`, and both router cases passed. The host run covered immutable pins through repair and approval resume, rejection of a mismatched digest and oversized legacy record, exact OpenAI-compatible failover payloads, and zero dispatch when required context overflows.
+
+**Remediation verification:** the Anthropic serialization test and both focused router tests passed in the 81-test host run. No provider behavior changed.
+
+**Rejected**
+
+- Provider credential lookup before fitting (false): normal API authentication is separate from the instruction snapshot. The overflowing prompt is not dispatched and never includes a credential.
+- Single combined store-to-HTTP tamper/resume test (low): the store, runner and HTTP fixtures independently verify those handoffs. The missing Anthropic wire assertion is retained above.

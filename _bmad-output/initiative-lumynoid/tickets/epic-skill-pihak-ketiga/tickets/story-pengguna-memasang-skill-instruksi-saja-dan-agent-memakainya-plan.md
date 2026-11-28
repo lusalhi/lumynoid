@@ -86,3 +86,32 @@ Quick review: 0 high, 5 medium, 2 low, 0 false, 0 maybe-false.
 - `./gradlew :core:test --tests '*SkillInstallationTest' --tests '*ContextAssemblerTest' --tests '*TaskRunnerTest' :data:testDebugUnitTest --tests '*InstalledSkillStoreTest' --tests '*PersistenceTest.anAuditOnlyChatGetsItsTitleFromItsFirstRealMessage' :app:assembleDebug :app:assembleDebugAndroidTest` — host scenarios pass and both APKs compile.
 - `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.lusalhi.lumynoid.app.SkillInstallationUiTest` — on Android, tap Decline and Approve, relaunch, verify the fixture response and persisted Log. Record the device result separately from host checks.
 - Production device acceptance: in a fresh chat, open **Settings → Install sample skill**. Decline and check **Log**, then repeat and approve. Force-stop and reopen Lumynoid; check the original Log entry and ask for the sample marker from a new chat. This check is separate from the fixture activity and has not run.
+
+## Code Review
+
+### 2026-11-28
+
+Code review complete: 1 decision needed, 6 patches, 0 deferred, 2 rejected. Reviewed `dd1b4c1..1f2a799`.
+
+- [x] [Review][Decision] Unreadable catalog record aborts chat as a server failure — `InstalledSkillStore` propagates catalog I/O errors so `TaskRunner` can stop before provider dispatch. Options:
+  - Block chat with an explicit local catalog error.
+  - Quarantine the unreadable record and allow chat with a visible warning about omitted instructions.
+  - Recommended: block with a local error rather than silently dropping approved instructions.
+  - Selected: block chat with an explicit local catalog error.
+- [x] [Review][Patch] Preserve unsent text on Android process recreation — saving a draft stores the composer key for its persisted conversation ID; a fresh ViewModel restores that key only for the same conversation.
+- [x] [Review][Patch] Separate catalog commit from audit failure — retry missing audit events by their original IDs; do not reinstall or record a false failure. The runner remains available for other tasks.
+- [x] [Review][Patch] Make catalog publication durable before reporting success — sync the catalog directory and its parent. Failed replacement preserves the prior revision.
+- [x] [Review][Patch] Verify the production draft-to-install flow on Android — the instrumented test drives `MainActivity`, `AgentService`, Room, the real catalog and a loopback fixture provider from an unsaved chat.
+- [x] [Review][Patch] Cover Stop during catalog commit — assert one successful result and finish, without a cancellation event, when Stop arrives during the write.
+- [x] [Review][Patch] Cover failure during real catalog publication — fail the actual staged rename and verify that reopening returns the exact previous revision.
+
+Initial review verification: scoped `:core:test` and `:data:testDebugUnitTest` passed, including `SkillInstallationTest`, `InstalledSkillStoreTest` and the audit-only chat title test. No Android device acceptance had run at that point.
+
+**Remediation verification:** 81 targeted host tests passed across core, data, and LLM. The Debug APKs built, and `SkillInstallationUiTest#declineThenApprovePersistsSkillAndOriginalLogAcrossRelaunch` passed on an isolated Redroid API 34 instance. The UI run verified Decline, Approve, unchanged draft text, saved-state recreation with a fresh ViewModel, and persisted Log and skill use after relaunch. Physical handset acceptance was not run.
+
+On the same disposable Android instance, an additional production-UI run backgrounded the app, killed its process, and relaunched it. The new PID restored the unsent composer text. The original Log still showed the approved `1.0.0` revision, and a new chat opened with an empty composer.
+
+**Rejected**
+
+- Post-approval expiry action label (low): the action has no result, the approval remains accurately recorded, and the Log shows the terminal expiry separately.
+- Revision absent from Log summary (false as a requirement gap): the Log detail retains the ID, version and digest, as required.
