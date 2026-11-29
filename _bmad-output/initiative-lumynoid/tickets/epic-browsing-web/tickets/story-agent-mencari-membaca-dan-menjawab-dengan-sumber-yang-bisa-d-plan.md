@@ -91,4 +91,6 @@ Reject non-public IP literals and enforce public-address checks on the DNS resul
 
 - Passed: `./gradlew :core:test --tests '*TaskRunnerTest' :app:testDebugUnitTest --tests '*WebBrowsingTest' :app:assembleDebug :app:assembleDebugAndroidTest :app:checkDependencyPolicy` — 57 runner tests and 7 browsing tests, no failures or skips. Both APKs built; release dependency policy passed.
 - Not run: `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.lusalhi.lumynoid.app.WebSourceConfirmationTest` — no connected Android device; instrumentation APK compiled.
-- Owner acceptance pending: run the real DuckDuckGo flow on Android using the README checklist (debug build `v0.4.1`, version code 7), with an existing chat provider but no search key. Record installed version and observed result before treating the story as accepted.
+- Original DuckDuckGo handset check failed: the owner reported a TLS failure with default DNS and HTTP 202 with `1.1.1.1`.
+- 2026-11-29 — Owner reported that search → read → answer → open passed in Lumynoid on their Android handset with default DNS, using Exa. The [keyless debug candidate](../../../plan-keyless-web-search.md) provided for this check was `v0.4.1` (version code `7`), from `a468517b79883b72170fe91fd64373ce1280b095`, SHA-256 `8c76ea523ffd6478804b9d300228fd85af3ce09307455266aafce6d55b5f6e94`.
+- Pending for default-route acceptance: confirm whether Exa was reached in **Automatic (no API key)** or selected manually. This report is not the signed APK check in 5.6.
