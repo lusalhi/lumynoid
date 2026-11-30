@@ -4,8 +4,9 @@
 id = 1
 type = "spike"
 title = "Buktikan pemasangan dan pemakaian paket di runtime proyek pada HP"
-description = "Tracer diagnostik: gunakan hasil spike 6.2 dan lifecycle 2.5. Dari APK diagnostik, setujui paket Alpine arm64 yang belum dibundel, unduh dan verifikasi, pasang di lingkungan proyek uji, lalu jalankan paket untuk menulis hasil ke workspace itu. Buktikan bahwa akses tulis tidak membuka data atau izin lain. Catat desain, cara menjalankan uji, dan bukti untuk 9.2–9.4. Jika batas belum terbukti, jangan aktifkan jalur produk."
+description = "Tracer diagnostik: gunakan lifecycle 2.5 dan hasil evaluasi 6.2 untuk memilih kandidat batas, bukan sebagai bukti bahwa PRoot satu UID mengisolasi proyek. Dari APK diagnostik, setujui paket Alpine arm64 yang belum dibundel, unduh dan verifikasi, pasang di lingkungan proyek uji, lalu jalankan paket untuk menulis hasil ke workspace itu. Buktikan bahwa akses tulis tidak membuka data atau izin lain. Catat desain, cara menjalankan uji, dan bukti untuk 9.2–9.4. Jika batas belum terbukti, jangan aktifkan jalur produk."
 verify = "Di HP arm64 dan APK target SDK 37, Batal tidak mengunduh artefak paket; Approve memasang satu paket dari repositori Alpine dan menghasilkan file yang bisa dibaca di workspace aktif. Unit uji kedua memastikan data aplikasi, kredensial dummy dan workspace tetangga tidak tersedia, program yang dijalankan tidak mewarisi internet unduhan, dan proses turunannya berhenti saat batal atau timeout. Catat perangkat, OS, digest APK dan hasil per cek; emulator saja tidak cukup."
+unknown = "Kandidat runtime yang memberi akses tulis ke workspace aktif sambil membatasi akses ke data app, kredensial, dan workspace lain belum dipilih. 6.2 menolak PRoot satu UID sebagai batas isolasi; 9.1 harus menguji kandidatnya sendiri."
 references = ["_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml"]
 covers = ["R1", "R2"]
 after = ["2.5", "6.2"]

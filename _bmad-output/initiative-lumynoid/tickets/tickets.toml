@@ -93,5 +93,5 @@ covers = ["R14"]
 after = [
   { epic = 2, needs = "lifecycle userland dan kartu persetujuan dari runner" },
   { epic = 8, needs = "identitas, penyimpanan, dan lifecycle penghapusan proyek" },
-  { epic = 6, needs = "bukti isolasi runtime di HP dari spike 6.2 sebagai masukan desain, bukan rilis Epic 6" },
+  { epic = 6, needs = "hasil evaluasi batas runtime dari spike 6.2 sebagai masukan desain, bukan rilis Epic 6 atau bukti isolasi proyek" },
 ]
