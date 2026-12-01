@@ -31,5 +31,5 @@ Digest APK, hasil ASUS, dan tautan laporan: [catatan Epic 6](../epic-skill-pihak
 
 ## Release gates
 
-- **6.4:** belum siap. Butuh bukti pada HP bahwa kandidat produksi menjaga batas data/kredensial dan menerapkan izin egress publik per eksekusi, termasuk pencabutan saat selesai, batal, dan timeout. Jangan menjalankan CLI nyata atas dasar fixture yang lulus.
+- **6.4:** belum siap saat spike ini ditutup. [Catatan Epic 6](../epic-skill-pihak-ketiga.md#notes) mencatat hasil kandidat pengganti v0.8 yang meloloskan prasyarat mulai implementasi, bukan penerimaan CLI nyata.
 - **9.1:** belum siap. Pilih kandidat yang dapat diuji untuk workspace proyek aktif yang bisa ditulis dengan batas yang bisa ditegakkan terhadap workspace lain, data app, dan kredensial; buktinya tetap tanggung jawab 9.1.
