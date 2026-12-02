@@ -27,7 +27,7 @@ context:
 
 ## Boundaries & Constraints
 
-**Always:** Keep `:core` pure Kotlin (AD-1), `:scheduler` depending only on `:core`, and Room at v8 (no schema migration; `task.origin` already exists). Reuse the existing approval gate, 12-hour monotonic TTL (`APPROVAL_LIFETIME_MS`), and Story 2.13 Decline text-only alternative behavior — never auto-approve scheduled runs (AD-7, AD-22). Keep FGS releasing when a scheduled task enters `AWAITING_APPROVAL` (`runner.busy == false`). Map all `FailureReason` values exhaustively through `FailureReason.messageRes()` so future Epic 4.1 all-providers-exhausted reasons automatically flow into failure notifications. Keep all UI/notification strings in English in `strings.xml` and private trampoline activities (`exported="false"`).
+**Always:** Keep `:core` pure Kotlin (AD-1), `:scheduler` depending only on `:core`, and Room at v8 (no schema migration; `task.origin` already exists). Reuse the existing approval gate, 12-hour monotonic TTL (`APPROVAL_LIFETIME_MS`), and Story 2.13 Decline text-only alternative behavior — never auto-approve scheduled runs (AD-7, AD-22). Keep FGS releasing after a scheduled task enters `AWAITING_APPROVAL` (`runner.busy == false`) once `ApprovalNotifications` settles `task_approval` posting. Map all `FailureReason` values exhaustively through `FailureReason.messageRes()` so future Epic 4.1 all-providers-exhausted reasons automatically flow into failure notifications. Keep all UI/notification strings in English in `strings.xml` and private trampoline activities (`exported="false"`).
 
 **Never:** No project-delete schedule cancellation (3.6), permission/battery/autostart onboarding (3.7), Epic 4.1 multi-provider routing or new `LlmError`/`FailureReason` variants, automatic approval for scheduled runs, new manifest permissions, or edits to `1.json`–`8.json`.
 
@@ -35,7 +35,7 @@ context:
 
 | Given | When | Then |
 |---|---|---|
-| Scheduled run in Project A requests a gated tool (e.g. `shell_replace_file`) while app is closed | Runner enters `AWAITING_APPROVAL` | `runner.busy` drops to `false` (FGS stops per AD-22), `pendingApprovals` exposes `PendingApproval` with `origin = Origin.Scheduled(scheduleId)` and 12h monotonic TTL, and `task_approval` posts with schedule title + tool title; tapping opens Project A's result chat focused on the approval card (or opens the result chat even if the approval just expired) |
+| Scheduled run in Project A requests a gated tool (e.g. `shell_replace_file`) while app is closed | Runner enters `AWAITING_APPROVAL` | `runner.busy` drops to `false` and `pendingApprovals` exposes `PendingApproval` with `origin = Origin.Scheduled(scheduleId)` and 12h monotonic TTL; `AgentService` stays foreground only until `ApprovalNotifications` settles `task_approval` (posting with schedule title + tool title when notifications are allowed) and then releases FGS/wake lock per AD-22; tapping opens Project A's result chat focused on the approval card (or opens the result chat even if the approval just expired) |
 | Scheduled run awaiting approval | User taps Decline | Same Story 2.13 behavior (one text-only alternative reply, or `APPROVAL_DENIED` if budget/reply fails); `onTaskCompleted` fires with `approvalDeclined = true` (or `failureReason = APPROVAL_DENIED`), and `task_result` posts a declined result notification opening the result chat |
 | Scheduled run awaiting approval | 12 hours elapse (`elapsedMillis` advances across wall-clock jumps) without user action | Runner resolves `ApprovalResolution.EXPIRED`, appends `TaskFailed(APPROVAL_EXPIRED)`, clears `pendingApprovals` (cancelling `task_approval`), and fires `onTaskCompleted` with `failureReason = APPROVAL_EXPIRED` so `task_result` posts an expiration notification with reason |
 | Scheduled run hits provider failure, tool denial, budget exhaustion, malformed tool call, approval change, or manual stop (`cancel`) | Task ends in `TaskFailed(reason)` or `TaskCancelled` | `onTaskCompleted` fires with `failureReason` or `cancelled = true`; `task_result` posts a failure/stopped notification carrying the plain-language reason (`FailureReason.messageRes()` or `task_cancelled`) and opens the result chat |
@@ -66,10 +66,12 @@ context:
 ## Implementation Notes
 
 - Propagated optional `origin: Origin = Origin.User` through `PendingApproval` and `UnfinishedTask`, added `approvalDeclined: Boolean = false` to `CompletedTask`, and decoded persisted `task.origin` in `Dao.taskLastEvents()` / `RoomEventRepository.unfinishedTasks()` (keeping Room at v8).
-- Hardened `ApprovalNotifications` with dynamic permission checks, schedule-title context, `conversationId` deep-link fallback when an approval has already expired, and `settledApprovals` tracking paired with `TaskRunner.publishApproval` ordering + `AgentService.updateForeground()` so foreground/wake lock stay held until `task_approval` is posted.
+- Hardened `ApprovalNotifications` with dynamic permission checks, schedule-title context, `conversationId` deep-link fallback when an approval has already expired, and `settledApprovals` tracking paired with `TaskRunner.publishApproval` ordering + `AgentService.updateForeground()` so foreground/wake lock stay held until `task_approval` posting settles (posted, or attempted when notifications are blocked/denied).
 - Extended `ScheduleResultNotifications` and `LumynoidApp.onTaskCompleted` to notify all `Origin.Scheduled` terminal outcomes (`FINISHED`, `DECLINED`, `EXPIRED`, `FAILED` via exhaustive `FailureReason.messageRes()`, `CANCELLED`, and `INTERRUPTED`).
 
 ## Plan Change Log
+
+- PR review follow-up: Separated the `runner.busy == false` transition from the subsequent FGS/wake-lock release in Boundaries & Constraints and I/O Matrix row 1 so they match the review-triage FGS lifecycle (`AgentService` releases after `ApprovalNotifications.settledApprovals` settles `task_approval`).
 
 ## Review Triage Log
 
