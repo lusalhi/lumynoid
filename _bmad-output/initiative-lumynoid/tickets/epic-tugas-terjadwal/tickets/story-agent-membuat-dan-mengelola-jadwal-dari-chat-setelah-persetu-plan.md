@@ -38,7 +38,7 @@ context:
 | Project A chat; model calls `schedule_create` | Preflight → `ApprovalCard` → Decline vs Approve | `PERSISTENT` approval card shows full prompt text and formatted time visibly; Decline saves nothing and triggers one text-only alternative reply (2.13); Approve saves schedule under Project A with a Project A result chat whose run resolves Project A's workspace |
 | Plain chat (`projectId = null`) vs Project A chat vs Project B schedules | Model calls `schedule_list`, `schedule_update`, or `schedule_delete` | Plain chat sees and manages only `projectId = null` schedules; Project A sees and manages only Project A schedules (Project B and plain schedules invisible and rejected as not found without leaking existence) |
 | Model calls `schedule_update` or `schedule_delete` | Approval gate | `schedule_update` requires `PERSISTENT` approval showing full prompt & time and preserves `projectId`; `schedule_delete` requires `DESTRUCTIVE` approval and removes the schedule only after Approve |
-| Invalid args (blank prompt, bad kind/hour/minute/days/zone/timestamp, extra `project_id`, missing `schedule_id`) | `assess(args)` | Returns `RiskAssessment.DENIED`; runner blocks batch without executing |
+| Invalid syntax/range args (blank prompt, unsupported kind, bad hour/minute/days/zone, non-positive timestamp, extra `project_id`, missing `schedule_id`) | `assess(args)` | Returns `RiskAssessment.DENIED`; runner blocks batch without executing |
 | Scheduled run (`Origin.Scheduled`) in plain or Project A chat | Runner builds `LlmRequest` | `ToolRegistry.snapshot` excludes all `schedule_*` tools while retaining workspace tools for Project A |
 
 </frozen-after-approval>
