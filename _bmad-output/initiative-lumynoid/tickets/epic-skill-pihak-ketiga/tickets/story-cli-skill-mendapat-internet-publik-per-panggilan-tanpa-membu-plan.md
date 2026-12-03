@@ -3,7 +3,7 @@ title: 'Story 6.4 — Per-run public egress for isolated CLI skills'
 type: feature
 ticket: 4
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '62fb6d8ce93654ac80df33e99632550c5891241f'
 route: full
 route_source: auto
