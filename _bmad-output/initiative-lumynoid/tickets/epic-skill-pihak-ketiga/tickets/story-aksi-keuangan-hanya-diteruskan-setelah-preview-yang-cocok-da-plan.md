@@ -3,7 +3,7 @@ title: 'Story 6.5 — Approve only the previewed financial action'
 type: feature
 ticket: 5
 created: '2026-12-03'
-status: built
+status: done
 baseline_revision: '375d606133ecaa0f23dbe60b8612f1105adc4a46'
 route: full
 route_source: auto
