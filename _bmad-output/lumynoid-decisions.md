@@ -58,6 +58,10 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 
 2026-12-04 — Pemilik menetapkan CLI Linux umum, termasuk glibc, sebagai syarat lulus rilis v1. Dalam target Linux arm64 non-root, satu APK harus memasang dan menjalankan paket nyata dari chat proyek pada lingkungan musl dan glibc, tanpa VPS, terminal manual, atau APK pendamping. Kesuksesan satu CLI JavaScript di Node Android tidak menggantikan salah satu bukti Linux.
 
-### K15 — `baw` bukan syarat rilis v1
+### K15 — Instalasi `baw` tidak wajib offline
 
-2026-12-05 — Pemilik meminta Story 6.6 dilewati dan tidak lagi mewajibkan instalasi `baw` secara offline. Binance Agentic Wallet tetap contoh historis pada K5, bukan syarat penerimaan rilis; tidak ada pengganti berupa instalasi online. Dukungan skill pihak ketiga dan aturan persetujuan aksi keuangan tetap berlaku.
+2026-12-05 — Pemilik tidak lagi mewajibkan instalasi offline `baw`. Story 6.6 tetap dalam cakupan Epic 6. Jalur instalasi harus menjaga verifikasi paket dan instruksi, persetujuan pengguna, dan pemisahan sesi vendor. Aturan importer offline untuk skill umum tidak berubah.
+
+### K16 — Pemasangan dan pemakaian `baw` tanpa dialog berulang
+
+2026-12-05 — Pemilik menyetujui satu persetujuan pemasangan revisi `baw` dan satu pairing per sesi. Persetujuan pairing menyebut operasi baca-saja dan tujuan vendor yang diizinkan; operasi itu tidak meminta dialog ulang selama sesi valid. Transaksi tetap memerlukan preview yang cocok dan persetujuan terpisah. Di HP, data sesi harus terbukti tidak bisa dibaca skill lain. Pilihan runtime dan penyimpanan terbuka; spike 6.10 adalah salah satu kandidat, bukan prasyarat.
