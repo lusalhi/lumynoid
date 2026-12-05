@@ -3,7 +3,7 @@ title: 'Story 6.11 — Reuse approved skill permissions'
 type: feature
 ticket: 11
 created: '2026-12-05'
-status: built
+status: done
 baseline_revision: '8dca492f30920d85947339fadc09b197256167c4'
 route: full
 route_source: auto
@@ -98,4 +98,5 @@ Package data can propose exact offline argv, never authenticated destinations or
 - Normal native regeneration was blocked by HTTP 404 for Termux `nodejs-lts_24.22.3_aarch64.deb`. The debug, test, and diagnostic APKs assembled using the unchanged runtime cache; its manifests and asset digests matched the pinned inputs, and all 12 runtime ELFs matched the existing debug APK. `zipalign` and `apksigner verify` passed for both runnable APKs.
 - Redroid `redroid14_arm64`, Android 14/API 34: final `SkillInstallationUiTest` and `SkillRuntimeUiTest` passed **6/6**, including SAF and direct public HTTPS delivery of the same fixture, the persisted HTTPS grant, and two offline uses after each. Paired reads, failed-result redaction, public egress isolation, and the independent financial cards passed on this emulator.
 - The diagnostic APK displayed **3/3** on Redroid using the actual public HTTPS fixture (SHA-256 `8616f5ef565579264a8967a73914b85c8d4c18fe2333e6d1a9ce55f65a357d71`). The app report confirms local and HTTPS installation, public worker isolation during pairing, and denial for another skill, changed operation/destination/revision, expiry, and revoke.
-- Current debug APK SHA-256 `431b66fc1e9524308a78de76921f44d0be99bb34115a4964d72daa4c55ec827b`; diagnostic APK SHA-256 `94c32e1c799a867165048354c811a1d8bb906ea86fca2e28c280ef38ce2b50ea`. No physical handset was attached; handset acceptance remains open.
+- Implementation-time debug APK SHA-256 `431b66fc1e9524308a78de76921f44d0be99bb34115a4964d72daa4c55ec827b`; diagnostic APK SHA-256 `94c32e1c799a867165048354c811a1d8bb906ea86fca2e28c280ef38ce2b50ea`.
+- Physical handset acceptance: **3/3 PASS**, user-reported on ASUS `ASUS_AI2401_D`, Android 16/API 36, `arm64-v8a`, using the no-ADB R2 diagnostic. See the [R2 report and APK digest](../../../../plan-6-11-handset-install-replacement.md#verification) for evidence. The synthetic financial approval evidence remains from Android instrumentation; signed-release acceptance is separate in 6.8.

@@ -3,7 +3,7 @@ title: 'Story 6.11 — Replace approved skill revisions on Android'
 type: bugfix
 ticket: ''
 created: '2026-12-05'
-status: built
+status: done
 baseline_revision: '50a2e7075ec9e518a331d1b0b3f7d9ae81b24c80'
 route: oneshot
 route_source: auto
@@ -49,4 +49,12 @@ The store keeps a no-follow rollback copy and syncs regular backup files before 
 - `:data:testDebugUnitTest --tests '*InstalledSkillStoreTest'` with a process-local Linux filter denying `linkat` — all persistence and rollback cases pass under the restriction.
 - `:app:assembleSkillCheck`, `zipalign`, and `apksigner verify`; on Redroid arm64 launch without extras, run all checks, and confirm the exact local/HTTPS fixture, revision label and 3/3. Upload the resulting APK for physical re-test.
 
-Final verification: `InstalledSkillStoreTest` passed 14 tests under a process-local `EACCES` policy for hard-link creation, including restoration after a failed directory sync following replacement. `assembleSkillCheck`, `zipalign -c -P 16 4`, and `apksigner verify` passed with the unchanged verified runtime cache. Redroid arm64/API 34 opened R2 from a normal launcher intent and showed **3/3 lulus**, including the local, real HTTPS, and replacement revision checks. R2 APK SHA-256: `b2c3192d31ce6e3faead4e9cba338b978c0128959c2bfd2f73b331d7c7ff8f6b`. ASUS acceptance needs the R2 result.
+Final verification: `InstalledSkillStoreTest` passed 14 tests under a process-local `EACCES` policy for hard-link creation, including restoration after a failed directory sync following replacement. `assembleSkillCheck`, `zipalign -c -P 16 4`, and `apksigner verify` passed with the unchanged verified runtime cache. Redroid arm64/API 34 opened R2 from a normal launcher intent and showed **3/3 lulus**, including the local, real HTTPS, and replacement revision checks.
+
+**Physical handset acceptance — PASS (user report).** The no-ADB R2 diagnostic passed **3/3** on ASUS `ASUS_AI2401_D`, Android 16/API 36, `arm64-v8a`, after the earlier build scored 2/3. The distributed R2 APK SHA-256 was `b2c3192d31ce6e3faead4e9cba338b978c0128959c2bfd2f73b331d7c7ff8f6b` (verified at delivery, not hashed on the handset). The report's SHA-256 `5afa78352fdbd3b568c023a7ae7aa6fd5af6c38cced425cffa8b10752924d033` identifies the synthetic npm archive, not the APK.
+
+- **Installation and approval:** simulated Decline neither installed nor ran the skill; the same archive installed from local and HTTPS without `postinstall`. Approved offline commands and paired dummy-account reads were reused; failure output did not expose the token. Other skills, operations, destinations and revisions, plus expired or revoked sessions, were denied.
+- **Isolation and teardown:** the selected copy stayed intact, protected synthetic files and direct loopback sockets were denied, and the broker refused sends after finish, failure, cancellation, and timeout with WSS open.
+- **Per-run internet:** offline invocations before and after the public grant denied HTTPS/WSS. The approved run reached two public HTTPS hosts and WSS echo; loopback and authenticated operations were denied.
+
+This is the diagnostic APK's physical acceptance for Story 6.11. It does not replace Story 6.8's signed-release acceptance.

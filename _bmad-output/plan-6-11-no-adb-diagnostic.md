@@ -3,7 +3,7 @@ title: 'Story 6.11 diagnostic — Run all checks without ADB'
 type: feature
 ticket: ''
 created: '2026-12-05'
-status: built
+status: done
 baseline_revision: '274f06d12267802ebc88eaa987c702a597b8d64f'
 route: oneshot
 route_source: auto
@@ -45,4 +45,6 @@ The diagnostic generates the fixture once per run, downloads its exact bytes thr
 - `./gradlew :app:assembleSkillCheck` — assemble the signed diagnostic APK. Use the verified unchanged runtime cache if the pinned upstream package remains unavailable.
 - On Redroid arm64, install the diagnostic APK, launch it without an intent extra, press **Run Test**, and observe **3/3 lulus** plus the report line confirming both local and HTTPS installation. Check APK alignment and signature; deliver the APK for physical handset acceptance.
 
-After the review fix, `assembleSkillCheck`, `zipalign -c -P 16 4`, and `apksigner verify` passed using the unchanged verified runtime cache. Redroid/API 34 arm64 opened the final APK with a normal launcher intent (no extras) and showed **3/3 lulus** plus “Arsip lokal dan HTTPS yang sama diuji.” The delivered APK SHA-256 is `ce7d173b96ebbe109a6803a7b021fe77bf35e12bf475339c46c349c6b2a7ded5`. Physical handset acceptance remains open.
+After the review fix, `assembleSkillCheck`, `zipalign -c -P 16 4`, and `apksigner verify` passed using the unchanged verified runtime cache. Redroid/API 34 arm64 opened the APK with a normal launcher intent (no extras) and showed **3/3 lulus** plus “Arsip lokal dan HTTPS yang sama diuji.” The initial APK SHA-256 was `ce7d173b96ebbe109a6803a7b021fe77bf35e12bf475339c46c349c6b2a7ded5`.
+
+The initial APK reported **2/3** on the physical ASUS handset. The [R2 follow-up](plan-6-11-handset-install-replacement.md#verification) supersedes that build for handset acceptance and passed **3/3** without ADB.
