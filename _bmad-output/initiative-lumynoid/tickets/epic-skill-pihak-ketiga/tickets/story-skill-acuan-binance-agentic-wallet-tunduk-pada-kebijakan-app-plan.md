@@ -3,9 +3,7 @@ title: 'Story 6.6 — Keep the reference wallet skill inside app policy'
 type: feature
 ticket: 6
 created: '2026-12-03'
-status: draft
-blocked_at: '2026-12-03'
-blocked_reason: 'Published baw npm release does not meet the Android offline importer contract; no supported Android keyring or scoped vendor adapter identified.'
+status: dropped
 baseline_revision: '065d3fcc6c9baa78fe7c97b17104ad2f93eb725e'
 route: full
 route_source: auto

@@ -1,4 +1,4 @@
-# Epic 6 — Skill pihak ketiga. 6.1–6.6 tidak menunggu Epic 3 atau Epic 5.
+# Epic 6 — Skill pihak ketiga. 6.1–6.5 tidak menunggu Epic 3 atau Epic 5.
 
 [[entry]]
 id = 1
@@ -102,10 +102,10 @@ risk = "high"
 id = 7
 type = "story"
 title = "Refactor sweep"
-description = "Rapikan hasil Epic 6 dari plan dan temuan review untuk 6.1–6.6, 6.9, dan 6.10. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
+description = "Rapikan hasil rilis Epic 6 dari plan dan temuan review untuk 6.1–6.5 dan 6.9. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
 verify = "Suite yang mencakup instalasi, snapshot konteks, lifecycle, dan kartu aksi lulus; APK debug terbangun. Setiap temuan cleanup tercatat selesai atau punya tiket tersendiri."
 covers = []
-after = [1, 2, 3, 4, 5, 10, 6, 9]
+after = [1, 2, 3, 4, 5, 9]
 hitl = false
 risk = "low"
 
@@ -114,7 +114,7 @@ id = 8
 type = "story"
 title = "APK skill bertanda tangan lolos uji di HP"
 description = "Pertahankan tag bersama 3.9/4.7 tanpa Epic 6. Setelah penerimaan 4.7 dan browsing 5.6, integrasikan Epic 6 ke basis main, ulangi verifikasi kandidat, lalu ikuti runbook APK bertanda tangan. Pemilik mencatat bukti pengujian kandidat dan APK GitHub Releases pada perangkat yang didukung."
-verify = "Cocokkan SHA-256 dan signer APK dari GitHub Releases. Instal sebagai upgrade dan cek chat lama, lalu ulangi penemuan dan instalasi skill, penggunaan instruksi, dan uji CLI 6.4: offline sebelum izin, akses beberapa host publik setelah izin, batas file dan kredensial tetap berlaku, izin habis setelah satu panggilan. Uji persetujuan keuangan dengan fixture tanpa dana nyata. Penguji dewasa yang memenuhi syarat memverifikasi skill acuan tanpa mencatat rahasia. Catat tag, versi, digest, fingerprint, perangkat, dan hasil."
+verify = "Cocokkan SHA-256 dan signer APK dari GitHub Releases. Instal sebagai upgrade dan cek chat lama, lalu ulangi penemuan dan instalasi skill yang didukung serta penggunaan instruksinya. Pasang paket CLI fixture yang didukung lalu uji 6.4: offline sebelum izin, akses beberapa host publik setelah izin, batas file dan kredensial tetap berlaku, izin habis setelah satu panggilan. Uji persetujuan keuangan dengan fixture tanpa dana nyata. Catat tag, versi, digest, fingerprint, perangkat, dan hasil."
 references = ["docs/release.md#6-cut-a-release"]
 covers = ["R1", "R2", "R3"]
 after = [7, "4.7", "5.6"]

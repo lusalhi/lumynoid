@@ -57,3 +57,7 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 ### K14 — CLI Linux musl dan glibc wajib di v1
 
 2026-12-04 — Pemilik menetapkan CLI Linux umum, termasuk glibc, sebagai syarat lulus rilis v1. Dalam target Linux arm64 non-root, satu APK harus memasang dan menjalankan paket nyata dari chat proyek pada lingkungan musl dan glibc, tanpa VPS, terminal manual, atau APK pendamping. Kesuksesan satu CLI JavaScript di Node Android tidak menggantikan salah satu bukti Linux.
+
+### K15 — `baw` bukan syarat rilis v1
+
+2026-12-05 — Pemilik meminta Story 6.6 dilewati dan tidak lagi mewajibkan instalasi `baw` secara offline. Binance Agentic Wallet tetap contoh historis pada K5, bukan syarat penerimaan rilis; tidak ada pengganti berupa instalasi online. Dukungan skill pihak ketiga dan aturan persetujuan aksi keuangan tetap berlaku.

@@ -16,7 +16,7 @@ risk: high
 
 ## Description
 
-Pengguna memasang skill berformat Agent Skills (`SKILL.md`). Instruksinya dimuat lewat titik sambung konteks epic-hemat-kuota. Epic ini memakai siklus hidup userland dari epic-agent-shell dan membuktikan perlindungan data serta jaringan sebelum menjalankan CLI skill. Acuannya Binance Agentic Wallet (`baw`), dengan transaksi yang berhenti di preview sampai pengguna mengonfirmasi.
+Pengguna memasang skill berformat Agent Skills (`SKILL.md`). Instruksinya dimuat lewat titik sambung konteks epic-hemat-kuota. Epic ini memakai siklus hidup userland dari epic-agent-shell dan membuktikan perlindungan data serta jaringan sebelum menjalankan CLI skill.
 
 ## Outcome
 
@@ -24,7 +24,7 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 
 ## Requirements
 
-- R1 (parent R7): Pengguna memasang skill pihak ketiga berformat Agent Skills (`SKILL.md`) dari app dan agent memakai versi yang disetujui. Acuan: Binance Agentic Wallet (`baw` + `SKILL.md`), termasuk pairing oleh penguji dewasa yang memenuhi syarat dan kontrol persetujuan untuk aksi keuangan.
+- R1 (parent R7): Pengguna memasang skill pihak ketiga berformat Agent Skills (`SKILL.md`) dari app dan agent memakai versi yang disetujui.
 - R2 (parent R7; keputusan 2026-11-27): Pengguna bisa meminta instalasi dari chat cukup dengan nama skill. Lumynoid mencari kandidat lewat web, menampilkan sumber dan versi yang bisa diperiksa, lalu memasang hanya pilihan yang pengguna setujui. Link langsung tetap bisa dipakai tanpa pencarian nama.
 - R3 (parent R7, R8; keputusan 2026-11-27): Pengguna dapat menyetujui akses internet publik tanpa daftar host untuk satu eksekusi CLI skill. Izin tidak membuka akses tambahan ke workspace atau kredensial dan tidak berlaku untuk panggilan berikutnya.
 
@@ -33,7 +33,7 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Dari layar app, pengguna memasang skill yang versinya ditampilkan di kartu app. Agent memakai instruksi yang disetujui; di bawah tekanan konteks, instruksi utuh atau tugas gagal sebelum request ke model. Agen tidak dapat memasang skill sendiri.
 - Dari chat, permintaan instalasi dengan nama saja menemukan sumber melalui pencarian web yang disetujui. Jika ada beberapa kandidat yang masuk akal, pengguna memilih sumber; jika tidak ada sumber yang bisa diverifikasi atau dependensi tidak didukung, app tidak memasang dan menjelaskan alasannya. Link langsung melewati pencarian, bukan kartu instalasi.
 - Di HP target, CLI offline tanpa izin. Setelah satu kartu disetujui, panggilan bisa menjangkau beberapa tujuan publik tanpa kartu tambahan, tetapi tetap tidak bisa menjangkau jaringan lokal atau membuka data privat app, workspace, dan kredensial. Hanya file yang dipilih pada kartu tersedia sebagai salinan baca-saja. Panggilan berikutnya kembali offline tanpa izin baru.
-- `baw` dapat dipasang lewat jalur npm yang disetujui. Penguji dewasa yang memenuhi syarat memverifikasi pairing dan operasi baca-saja; kredensial tidak muncul di log, konteks model, atau skill lain.
+- Paket CLI fixture yang didukung dapat dipasang lewat jalur npm yang disetujui pengguna.
 - Pada uji terkontrol tanpa dana nyata, aksi keuangan berhenti di preview. Tanpa preview yang cocok dalam tugas yang sama atau setelah **Decline**, **execute** tidak berjalan; dengan preview yang cocok dan kartu app disetujui, hanya argumen yang disetujui diteruskan.
 - APK bertanda tangan dari GitHub Releases lolos uji instalasi dan penggunaan skill di HP. Catat tag, digest, signer, perangkat, dan hasil.
 
@@ -41,18 +41,18 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 
 - Bukan di sini: skill yang mengendalikan app lain (di luar v1).
 - Tidak perlu katalog pencarian khusus. Hasil pencarian dan isi sumber belum menjadi instruksi agent atau izin menjalankan skrip. Persetujuan pencarian tidak sekaligus menyetujui instalasi atau akses CLI.
-- Touch point milik epic ini: Binance Agentic Wallet (`baw` + `SKILL.md`).
+- Di luar cakupan rilis: integrasi Binance Agentic Wallet (`baw`), termasuk instalasi offline maupun online dan pairing vendor (K15).
 - Sebelum membuka eksekusi CLI pihak ketiga, buktikan batas akses ke data privat, kredensial skill lain, workspace, dan jaringan di HP sesuai AD-15, AD-20, dan AD-21.
 - AD-20/21: CLI hanya lewat profil skill dan kebijakan argumen; jaringan tertutup secara default. Jangan membuka shell bebas atau memakai bind mount PRoot dan dialog saja sebagai bukti isolasi.
 - Jalur yang memakai kredensial skill tetap terbatas pada operasi dan tujuan yang diatur kebijakan skill, terpisah dari mode internet umum. Gerbang aksi keuangan tetap berlaku.
-- Pengujian aksi keuangan memakai fixture tanpa dana nyata. Pairing vendor, bila diperlukan untuk penerimaan, dilakukan terpisah oleh penguji dewasa yang memenuhi syarat; jangan meminta atau mencatat materi autentikasi.
+- Pengujian aksi keuangan tidak menggunakan dana nyata atau kredensial vendor.
 
 ## References
 
 - parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, Requirements R7, R8; Constraints; Notes
 - stories — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, Stories 6.1–6.10.
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, epic `epic-skill-pihak-ketiga`
-- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21; Deferred (SkillPolicy baw)
+- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21
 - browsing — `_bmad-output/initiative-lumynoid/tickets/epic-browsing-web/epic-browsing-web.md`, aturan persetujuan query, pembacaan dan redirect.
 
 ## Notes
@@ -72,3 +72,5 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Evidence: v0.8 — [Laporan penguji ASUS `ASUS_AI2401_D` API 36](../../../../build/diagnostics/android-combined-probe-v8/asus-api36-user-report.txt), APK arm64 SHA-256 `8fb12cd36f7597ae3af352a26368a3e201f8abf52f5316491e3eb46c5522493b`. Kedelapan skenario lulus. Node Android dalam `isolatedProcess` memasang paket npm lokal tanpa skrip, hanya membaca input pilihan, dan ditolak saat membuka socket langsung atau file privat, workspace, data skill, serta kredensial dummy. Satu persetujuan mencapai `example.com`, `www.iana.org`, dan WSS echo lewat broker app. Tujuan privat dan DNS campuran ditolak; perubahan perintah/input dan scope terautentikasi tidak mendapat izin umum. WSS ditutup saat selesai, batal, timeout, dan gagal. Decline, kedaluwarsa, dan run baru menghasilkan nol koneksi broker.
 - Decision: 2026-12-01 — Probe v0.8 memenuhi prasyarat mulai 6.4 untuk kandidat satu APK dengan Node Android terisolasi dan broker egress app. Integrasikan dan ulangi penerimaan lewat `skill_run` di APK Lumynoid. Hasil fixture bukan persetujuan mengaktifkan CLI pihak ketiga: kompatibilitas CLI, operasi berkredensial nyata, dan egress di luar HTTPS GET/WSS echo belum dibuktikan. NO-GO PRoot satu UID dan penghalang workspace tulis 9.1 tetap berlaku.
 - Decision: 2026-12-04 — Fokus 6.6 dimulai lewat spike 6.10: buktikan Node Linux Alpine/musl dan keyring native dengan data dummy pada satu APK offline dan dua runner terisolasi. 6.6 menunggu bukti itu; hasil parsial atau NO-GO tidak membuka pemasangan atau sesi vendor. 6.9, Epic 9, dan guard produksi tidak berubah.
+- Dropped: 2026-12-05 — 6.6 dikeluarkan dari cakupan rilis. Pemilik tidak lagi mewajibkan pemasangan offline `baw`; tidak ada pengganti berupa pemasangan online (K15).
+- Decision: 2026-12-05 — Spike 6.10 tetap tercatat sebagai riset, bukan prasyarat 6.7, 6.8, atau rilis. Penerimaan 6.8 memakai skill dan paket CLI fixture yang didukung; aturan 6.4 dan 6.5 tetap berlaku. `SkillPolicy` khusus `baw` di Deferred arsitektur bukan pekerjaan Epic 6 yang wajib dirilis.
