@@ -53,3 +53,7 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 ### K13 — Projects di v1
 
 2026-11-22 — Pemilik produk menyetujui replan setelah membahas struktur **Project → Conversation**. Satu proyek dapat memiliki beberapa percakapan yang berbagi file, paket lokal, dan instruksi proyek, tanpa berbagi riwayat atau log chat. Chat biasa tetap tersedia tanpa proyek. Setelah konfirmasi, hapus chat menyisakan file proyek; hapus proyek membersihkan data milik proyek saja. Upgrade mempertahankan data yang sudah ada. Projects tidak menambah cakupan uji APK Epic 2 di Story 2.12.
+
+### K14 — CLI Linux musl dan glibc wajib di v1
+
+2026-12-04 — Pemilik menetapkan CLI Linux umum, termasuk glibc, sebagai syarat lulus rilis v1. Dalam target Linux arm64 non-root, satu APK harus memasang dan menjalankan paket nyata dari chat proyek pada lingkungan musl dan glibc, tanpa VPS, terminal manual, atau APK pendamping. Kesuksesan satu CLI JavaScript di Node Android tidak menggantikan salah satu bukti Linux.

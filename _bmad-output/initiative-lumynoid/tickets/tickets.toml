@@ -71,10 +71,22 @@ after = [
 ]
 
 [[epic]]
+id = 9
+slug = "epic-paket-linux"
+title = "Instalasi paket Linux dari chat"
+description = "Pengguna menyetujui, memasang, dan menjalankan CLI Linux arm64 pada lingkungan musl serta glibc dari chat proyek. Paket nyata dari repositori yang didukung memakai alur yang sama, bertahan setelah app dibuka ulang, dan terpisah antarproyek. Matriks kedua lingkungan lulus pada satu kandidat APK bertanda tangan sebelum Epic 7."
+covers = ["R14"]
+after = [
+  { epic = 2, needs = "lifecycle userland dan kartu persetujuan dari runner" },
+  { epic = 8, needs = "identitas, penyimpanan, dan lifecycle penghapusan proyek" },
+  { epic = 6, needs = "hasil evaluasi batas runtime dari spike 6.2 sebagai masukan desain, bukan rilis Epic 6 atau bukti isolasi proyek" },
+]
+
+[[epic]]
 id = 7
 slug = "epic-rilis-publik"
 title = "Lumynoid v1 terbit untuk umum"
-description = "Penguji awam menyelesaikan chat, tugas lewat tool coding di proyek, jawaban web, dan tugas terjadwal tanpa terminal atau dokumentasi. Rilis publik mengulang uji upgrade yang mempertahankan data serta alur dua chat yang berbagi file tanpa mengakses riwayat chat lain atau workspace proyek lain. Rilis v1 sebagai APK bertanda tangan di GitHub Releases; epic ini menguji integrasi, bukan mengimplementasikan Projects."
+description = "Penguji awam menyelesaikan chat, tugas lewat tool coding di proyek, jawaban web, dan tugas terjadwal tanpa terminal atau dokumentasi. Rilis publik mengulang uji upgrade dan alur dua chat di satu proyek, serta pemasangan dan eksekusi CLI Linux musl dan glibc di satu APK bertanda tangan. Epic ini menguji integrasi, bukan mengimplementasikan Projects atau runtime Linux."
 covers = ["R1"]
 after = [
   { epic = 8, needs = "Projects lulus uji migrasi dan alur dua chat untuk sesi penguji awam" },
@@ -82,16 +94,5 @@ after = [
   { epic = 4, needs = "rotasi kuota, agar penguji awam bisa memakai key gratis" },
   { epic = 5, needs = "browsing web, untuk sesi penguji awam" },
   { epic = 6, needs = "skill pihak ketiga, untuk set fitur v1 yang lengkap sebelum rilis v1" },
-]
-
-[[epic]]
-id = 9
-slug = "epic-paket-linux"
-title = "Instalasi paket Linux dari chat"
-description = "Pengguna meminta paket Linux yang kompatibel dari chat proyek, menyetujui paket dan sumbernya, lalu agent memasang dan memakainya di lingkungan proyek terisolasi. Python, Go, Git, dan FFmpeg memakai jalur yang sama, tanpa bundel per paket atau skill. Paket tetap tersedia setelah app dibuka kembali. Rilis terpisah dari Epic 7."
-covers = ["R14"]
-after = [
-  { epic = 2, needs = "lifecycle userland dan kartu persetujuan dari runner" },
-  { epic = 8, needs = "identitas, penyimpanan, dan lifecycle penghapusan proyek" },
-  { epic = 6, needs = "hasil evaluasi batas runtime dari spike 6.2 sebagai masukan desain, bukan rilis Epic 6 atau bukti isolasi proyek" },
+  { epic = 9, needs = "bukti 9.7 bahwa satu kandidat APK bertanda tangan lulus pemasangan dan eksekusi CLI Linux musl dan glibc di HP" },
 ]

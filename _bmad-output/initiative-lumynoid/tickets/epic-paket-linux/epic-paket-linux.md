@@ -16,7 +16,7 @@ risk: high
 
 ## Description
 
-Dari chat proyek, pengguna meminta paket Linux yang kompatibel. Lumy menampilkan nama paket, versi, sumber, dan proyek tujuan. Setelah disetujui, app mengunduh dan memverifikasi paket serta dependensinya, lalu memasangnya di lingkungan Linux proyek. Python, Go, Git, dan FFmpeg memakai alur yang sama: tidak perlu skill, bundel APK, atau tool instalasi khusus per paket.
+Dari chat proyek, pengguna meminta paket Linux arm64 yang kompatibel untuk lingkungan musl atau glibc. Lumy menampilkan nama paket, versi, sumber, lingkungan, dan proyek tujuan. Setelah disetujui, app mengunduh dan memverifikasi paket serta dependensinya, lalu memasang dan menjalankannya di lingkungan proyek. Python, Go, Git, dan FFmpeg memakai alur yang sama: tidak perlu skill, bundel APK, atau tool instalasi khusus per paket.
 
 ## Outcome
 
@@ -24,20 +24,20 @@ Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai
 
 ## Requirements
 
-- R1 (parent R14): Dari chat proyek, pengguna menyetujui sumber, versi, dan proyek tujuan sebelum Lumy memasang paket Linux arm64 yang kompatibel beserta dependensinya. Tidak perlu skill, bundel APK, atau tool khusus per paket.
-- R2 (parent R14): Lumy dapat memakai paket yang terpasang di proyek aktif. Paket tetap tersedia setelah app dibuka ulang dan terpisah dari proyek lain. Kegagalan instalasi tidak merusak paket yang sudah ada.
+- R1 (parent R14): Dari chat proyek, pengguna menyetujui sumber, versi, lingkungan, dan proyek tujuan sebelum Lumy memasang paket Linux arm64 yang kompatibel beserta dependensinya. App mendukung repositori musl dan glibc tanpa skill, bundel per paket, atau tool khusus per paket.
+- R2 (parent R14): Lumy menjalankan CLI yang terpasang di lingkungan proyek yang kompatibel dan menampilkan output serta statusnya. Paket tetap tersedia setelah app dibuka ulang dan terpisah dari proyek lain. Kegagalan instalasi tidak merusak paket yang sudah ada.
 
 ## Done when
 
-- Di HP arm64 dengan APK target SDK 37, pengguna meminta Python dan Go dari chat yang sama. Kartu app menunjukkan paket, versi, sumber, dan proyek; **Batal** tidak mengunduh atau memasang paket. Setelah persetujuan, Lumy menjalankan skrip Python dan mengompilasi serta menjalankan program Go. Paket tidak tersedia di APK sebelum instalasi.
+- Di satu APK target SDK 37 pada HP arm64 tanpa root, uji dari chat proyek pada musl dan glibc. Kartu menunjukkan paket, versi, sumber, lingkungan, dan proyek; **Batal** tidak mengunduh atau memasang paket. Setelah persetujuan, jalankan skrip shell dengan pipa atau proses anak, CLI Node dan Python, program Go yang dikompilasi di proyek, dan satu binary Linux yang ditautkan dinamis ke libc target. Tunjukkan input, output, kode keluar, dan hasil di workspace. Paket tidak tersedia di APK sebelum pemasangan.
 - Melalui jalur yang sama, pengguna memasang paket lain yang tidak didukung lewat kode khusus. Jika paket tidak tersedia atau tidak kompatibel, app menjelaskan kegagalannya tanpa menandai paket sebagai terpasang. Instalasi yang gagal tidak merusak paket yang sudah ada.
 - Setelah app dibuka ulang, chat lain di proyek yang sama dapat memakai paket; proyek lain tidak mendapatkannya. Menghapus proyek membersihkan paketnya tanpa memengaruhi proyek lain.
 - Di HP, eksekusi paket dapat memakai workspace aktif tetapi tidak data privat app, kredensial, atau workspace proyek lain. Unduhan butuh persetujuan install; program yang dijalankan tidak mewarisi izin internet unduhan. Jika batas tidak terbukti, jangan aktifkan eksekusi paket.
-- Terbitkan APK bertanda tangan di GitHub Releases dan ulangi alur Python dan Go pada APK tersebut. Catat versi, digest, perangkat, dan hasil.
+- Ulangi matriks musl dan glibc pada kandidat APK bertanda tangan dari GitHub Releases. Catat versi, digest, perangkat, lingkungan yang diuji, dan hasil per cek. Bukti 9.7 diperlukan sebelum Rilis Publik v1.
 
 ## Boundaries
 
-- Mulai dari repositori Alpine arm64 yang didukung. Batasnya kompatibilitas paket dan sumbernya, bukan daftar paket pilihan Lumy. Ini bukan installer APK Android, driver sistem, shell bebas, atau runner skrip instalasi dari URL sembarang.
+- Dukung repositori Alpine arm64 untuk musl dan repositori distro arm64 glibc yang dipilih berdasarkan spike 9.1. Batasnya kompatibilitas paket, ABI, dan sumber yang didukung, bukan daftar paket pilihan Lumy. Tidak menjanjikan binary lintas OS atau arsitektur, program yang butuh root atau driver, shell bebas, atau instalasi dari URL skrip sembarang. Satu APK; tidak perlu terminal manual, VPS, atau APK pendamping.
 - Epic 2 tetap punya operasi bawaan; Epic 8 tetap memiliki identitas dan siklus hidup proyek. Epic 9 memiliki paket Linux yang dipasang sesuai kebutuhan dan jalur pemakaiannya. Epic 6 tetap memiliki instalasi dan eksekusi skill; fitur ini tidak membutuhkan skill.
 - Gunakan bukti spike 6.2 untuk memilih boundary. Bukti mode CLI skill yang tidak me-mount workspace tidak menggantikan uji akses tulis ke workspace aktif dan penyimpanan persisten per proyek di Epic 9.
 
@@ -54,3 +54,4 @@ Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai
 
 - Decision: 2026-11-27 — Pengguna menempatkan instalasi paket Linux umum di Epic 9. Python dan Go adalah uji penerimaan, bukan daftar paket yang diizinkan. Epic 9 tidak menjadi prasyarat rilis publik Epic 7.
 - Decision: 2026-11-27 — 9.1 adalah tracer diagnostik di HP, dari persetujuan unduhan sampai satu paket Alpine bekerja di workspace terisolasi. Pakai bukti spike 6.2, tetapi cek akses tulis dan isolasi proyek sendiri. 9.2–9.4 membawa alur itu ke chat produk; 9.5 menutup persistensi lintas chat dan penghapusan.
+- Decision: 2026-12-04 — K14 mengganti batas Alpine-saja dan keputusan bahwa Epic 9 tidak menghalangi v1. 9.1 tetap tracer pertama dan harus membuktikan kedua lingkungan pada HP; 9.2–9.5 memakai satu alur produk untuk keduanya. 9.7 menyerahkan bukti kandidat bertanda tangan sebelum Rilis Publik, tanpa menunggu APK Epic 6. Pemilihan lingkungan glibc dan batas eksekusinya tetap keputusan teknis 9.1.
