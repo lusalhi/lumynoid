@@ -1,4 +1,4 @@
-# Epic 6 — Skill pihak ketiga. Fondasi izin 6.11 dan integrasi baw 6.6 tidak menunggu Epic 3 atau Epic 5.
+# Epic 6 — Skill pihak ketiga. Fondasi izin 6.11 tidak menunggu Epic 3 atau Epic 5.
 
 [[entry]]
 id = 1
@@ -78,7 +78,7 @@ risk = "high"
 id = 11
 type = "story"
 title = "Pengguna memakai skill dalam izin yang disetujui tanpa dialog ulang"
-description = "Pakai installer dan jalur CLI 6.4 serta gerbang keuangan 6.5. Satu kartu menampilkan sumber, revisi, dan izin sebelum memasang skill yang didukung dari artefak lokal atau unduhan online. Unduhan tidak memberi izin runtime atau menjalankan skrip yang tidak disetujui. Operasi lokal dalam izin tidak membutuhkan akun atau dialog ulang. Untuk skill berakun, persetujuan saat menghubungkan akun hanya mencakup operasi baca-saja dan tujuan layanan yang ditampilkan untuk skill, revisi, dan sesi itu. Perintah atau akses di luar izin perlu persetujuan sesuai kebijakan atau ditolak bila tidak didukung. Bagikan alur pemasangan ke 6.6 dan 6.9 serta izin sesi ke 6.6."
+description = "Pakai installer dan jalur CLI 6.4 serta gerbang keuangan 6.5. Satu kartu menampilkan sumber, revisi, dan izin sebelum memasang skill yang didukung dari artefak lokal atau unduhan online. Unduhan tidak memberi izin runtime atau menjalankan skrip yang tidak disetujui. Operasi lokal dalam izin tidak membutuhkan akun atau dialog ulang. Untuk skill berakun, persetujuan saat menghubungkan akun hanya mencakup operasi baca-saja dan tujuan layanan yang ditampilkan untuk skill, revisi, dan sesi itu. Perintah atau akses di luar izin perlu persetujuan sesuai kebijakan atau ditolak bila tidak didukung. Bagikan alur pemasangan ke 6.9."
 verify = "Di HP, pasang fixture CLI non-wallet dari artefak lokal dan sumber online, masing-masing dengan satu kartu sumber, revisi, dan izin. Pada kedua jalur, ulangi operasi lokal yang diizinkan tanpa akun atau dialog. Batal dan artefak yang berubah tidak memasang revisi; perintah atau argumen lokal yang tidak dikenal tidak berjalan dengan izin lama. Sambungkan akun dummy sekali dan lakukan dua operasi baca-saja yang diizinkan di tugas berbeda tanpa dialog. Operasi, tujuan, revisi, atau skill berbeda serta sesi yang kedaluwarsa atau dicabut tidak memakai izin lama. Jalur akun bisa menyimpan dan membaca penanda sesi dummy, tetapi skill lain dan CLI publik tidak bisa. Pada respons sukses maupun gagal, penanda tidak masuk log atau request model. Uji bahwa unggah file, hapus data, internet bebas, dan transaksi fixture 6.5 tidak lolos dengan izin pemasangan, lokal, atau sesi saja."
 references = ["docs/context-extensions.md#epic-6-local-cli-skills", "_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-20--userland-berprofil-jaringannya-tertutup-secara-default"]
 covers = ["R1", "R3"]
@@ -92,9 +92,9 @@ type = "story"
 title = "Skill acuan Binance Agentic Wallet tunduk pada kebijakan app"
 description = "Uji aturan umum 6.11 pada revisi baw dan SKILL.md yang terverifikasi. Gunakan pemasangan dan izin sesi yang sama, bukan pengecualian baw. Penguji dewasa yang memenuhi syarat melakukan pairing dan baca-saja di HP; data sesi tetap terisolasi. Gunakan gerbang 6.5 dan fixture tanpa dana nyata untuk aksi keuangan."
 verify = "Di HP, penguji yang memenuhi syarat menyetujui pemasangan sekali, melakukan pairing sekali, lalu menjalankan dua operasi baca-saja yang diizinkan tanpa dialog ulang. Sesi tidak valid tidak dapat dipakai. Dengan data dummy, jalur berwenang bisa menyimpan dan membaca sesi, skill lain tidak bisa membacanya, dan data sesi tidak muncul di log atau request model. Pada fixture tanpa dana nyata, hanya preview yang cocok dan Approve meneruskan tepat satu aksi."
-unknown = "Jalur pemasangan vendor yang didukung, akses baca-saja yang dibatasi, dan isolasi sesi di HP belum terbukti. Bukti dapat berasal dari desain mana pun yang memenuhi syarat, bukan wajib dari 6.10."
-covers = ["R1"]
-after = [5, 11]
+notes = ["Dibatalkan atas arahan pemilik (K18); riwayat story dipertahankan, bukan pekerjaan rilis."]
+covers = []
+after = []
 hitl = true
 risk = "high"
 
@@ -114,10 +114,10 @@ risk = "high"
 id = 7
 type = "story"
 title = "Refactor sweep"
-description = "Rapikan hasil rilis Epic 6 dari plan dan temuan review untuk 6.1–6.6, 6.9, dan 6.11. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
+description = "Rapikan hasil rilis Epic 6 dari plan dan temuan review untuk 6.1–6.5, 6.9, dan 6.11. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
 verify = "Suite yang mencakup instalasi, snapshot konteks, lifecycle, dan kartu aksi lulus; APK debug terbangun. Setiap temuan cleanup tercatat selesai atau punya tiket tersendiri."
 covers = []
-after = [1, 2, 3, 4, 5, 11, 6, 9]
+after = [1, 2, 3, 4, 5, 11, 9]
 hitl = false
 risk = "low"
 
@@ -126,7 +126,7 @@ id = 8
 type = "story"
 title = "APK skill bertanda tangan lolos uji di HP"
 description = "Pertahankan tag bersama 3.9/4.7 tanpa Epic 6. Setelah penerimaan 4.7 dan browsing 5.6, integrasikan Epic 6 ke basis main, ulangi verifikasi kandidat, lalu ikuti runbook APK bertanda tangan. Pemilik mencatat bukti pengujian kandidat dan APK GitHub Releases pada perangkat yang didukung."
-verify = "Cocokkan SHA-256 dan signer APK dari GitHub Releases. Instal sebagai upgrade dan cek chat lama. Ulangi penemuan nama dan link, penggunaan instruksi, serta matriks 6.11: pemasangan lokal dan online masing-masing dengan satu kartu, operasi lokal dan baca-saja tanpa dialog ulang dalam izin, penolakan akses di luar izin, dan isolasi sesi dummy. Ulangi uji 6.4: sebelum izin dan pada panggilan baru tanpa izin tidak ada koneksi; satu panggilan yang disetujui mencapai beberapa host publik tanpa membuka akses ke data privat. Ulangi uji 6.5 tanpa dana nyata. Penguji dewasa yang memenuhi syarat mengulang alur baw 6.6 tanpa mencatat rahasia. Catat tag, versi, digest, fingerprint, perangkat, dan hasil."
+verify = "Cocokkan SHA-256 dan signer APK dari GitHub Releases. Instal sebagai upgrade dan cek chat lama. Ulangi penemuan nama dan link, penggunaan instruksi, serta matriks 6.11: pemasangan lokal dan online masing-masing dengan satu kartu, operasi lokal dan baca-saja tanpa dialog ulang dalam izin, penolakan akses di luar izin, dan isolasi sesi dengan akun dummy. Ulangi uji 6.4: sebelum izin dan pada panggilan baru tanpa izin tidak ada koneksi; satu panggilan yang disetujui mencapai beberapa host publik tanpa membuka akses ke data privat. Ulangi uji konfirmasi transaksi 6.5 dengan fixture tanpa dana nyata. Catat tag, versi, digest, fingerprint, perangkat, dan hasil."
 references = ["docs/release.md#6-cut-a-release"]
 covers = ["R1", "R2", "R3"]
 after = [7, "4.7", "5.6"]

@@ -16,7 +16,7 @@ risk: high
 
 ## Description
 
-Pengguna memasang skill berformat Agent Skills (`SKILL.md`) dan memakainya tanpa mengulang persetujuan untuk operasi yang sudah tercakup dalam izin. Instruksi tetap dimuat lewat titik sambung konteks Epic 4, dan CLI tetap memakai batas eksekusi yang terbukti di HP. Binance Agentic Wallet (`baw`) menguji alur berakun dengan aturan yang sama.
+Pengguna memasang skill berformat Agent Skills (`SKILL.md`) dan memakainya tanpa mengulang persetujuan untuk operasi yang sudah tercakup dalam izin. Instruksi tetap dimuat lewat titik sambung konteks Epic 4, dan CLI tetap memakai batas eksekusi yang terbukti di HP.
 
 ## Outcome
 
@@ -33,7 +33,7 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Di HP, pengguna memasang skill lokal dan mengunduh satu revisi skill CLI dari sumber online yang didukung, masing-masing dengan satu kartu pemasangan. Revisi atau artefak yang berbeda tidak memakai persetujuan lama. Operasi lokal yang sudah diizinkan berjalan berulang tanpa akun atau dialog tambahan. Agen tidak bisa memasang sendiri; instruksi yang disetujui tetap utuh atau tugas gagal sebelum request ke model.
 - Dari chat, permintaan instalasi dengan nama saja menemukan sumber melalui pencarian web yang disetujui. Jika ada beberapa kandidat yang masuk akal, pengguna memilih sumber; jika tidak ada sumber yang bisa diverifikasi atau dependensi tidak didukung, app tidak memasang dan menjelaskan alasannya. Link langsung melewati pencarian, bukan kartu instalasi.
 - Di HP, akses internet publik tanpa daftar host hanya bekerja untuk panggilan CLI yang disetujui. Koneksi ke jaringan lokal, data privat app, workspace, dan kredensial tetap ditolak; hanya salinan baca-saja file yang dipilih untuk panggilan itu tersedia. Akses di luar izin tidak berjalan tanpa persetujuan yang sesuai, termasuk pengiriman file pengguna dan aksi merusak.
-- Dengan skill uji non-wallet, hubungkan akun dummy sekali dan jalankan operasi baca-saja yang diizinkan di dua tugas tanpa dialog ulang. Uji bahwa revisi atau tujuan berbeda, operasi di luar izin, atau sesi yang habis atau dicabut tidak bisa memakai izin lama. Ulangi alur pemasangan, pairing, dan baca-saja dengan `baw` oleh penguji dewasa yang memenuhi syarat. Dengan data dummy, buktikan di HP bahwa jalur berwenang bisa membaca sesi, skill lain tidak bisa, dan data sesi tidak muncul di log atau konteks model.
+- Dengan skill uji non-wallet, hubungkan akun dummy sekali dan jalankan operasi baca-saja yang diizinkan di dua tugas tanpa dialog ulang. Uji bahwa revisi atau tujuan berbeda, operasi di luar izin, atau sesi yang habis atau dicabut tidak bisa memakai izin lama. Buktikan di HP bahwa jalur berwenang bisa membaca sesi dummy, skill lain tidak bisa, dan data sesi tidak muncul di log atau konteks model.
 - Pada uji terkontrol tanpa dana nyata, aksi keuangan berhenti di preview. Tanpa preview yang cocok dalam tugas yang sama atau setelah **Decline**, **execute** tidak berjalan; dengan preview yang cocok dan kartu app disetujui, hanya argumen yang disetujui diteruskan.
 - APK bertanda tangan dari GitHub Releases lolos uji instalasi dan penggunaan skill di HP. Catat tag, digest, signer, perangkat, dan hasil.
 
@@ -41,18 +41,18 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 
 - Bukan di sini: skill yang mengendalikan app lain (di luar v1).
 - Tidak perlu katalog pencarian khusus. Hasil pencarian dan isi sumber belum menjadi instruksi agent atau izin menjalankan skrip. Persetujuan pencarian tidak sekaligus menyetujui instalasi atau akses CLI.
-- Touch point milik epic ini: Binance Agentic Wallet (`baw` + `SKILL.md`).
+- Di luar cakupan: integrasi dan pengujian `baw`, baik online maupun offline (K18).
 - Sebelum membuka eksekusi CLI pihak ketiga, buktikan batas akses ke data privat, kredensial skill lain, workspace, dan jaringan di HP sesuai AD-15, AD-20, dan AD-21.
 - AD-20/21: Izin unduh hanya untuk pemasangan artefak yang disetujui, bukan izin jaringan saat skill berjalan. CLI publik tetap offline tanpa izin per panggilan. Jangan membuka shell bebas atau mengandalkan bind mount PRoot dan dialog saja sebagai bukti isolasi.
 - Jalur akun terbatas pada operasi, tujuan, dan data baca-saja yang disetujui untuk skill itu; terpisah dari CLI internet umum. Izin baca-saja tidak mengizinkan unggahan, penghapusan, transaksi, atau perluasan cakupan. Cara eksekusi dan penyimpanan dinilai dari batas yang terbukti, bukan nama teknologinya.
-- Pengujian aksi keuangan memakai fixture tanpa dana nyata. Pairing vendor dilakukan terpisah oleh penguji dewasa yang memenuhi syarat; jangan meminta atau mencatat materi autentikasi.
+- Pengujian akses akun, isolasi sesi, dan aksi keuangan memakai fixture tanpa kredensial vendor atau dana nyata.
 
 ## References
 
 - parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, Requirements R7, R8; Constraints; Notes
 - stories — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, Stories 6.1–6.11.
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, epic `epic-skill-pihak-ketiga`
-- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21; Deferred (SkillPolicy baw)
+- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21
 - browsing — `_bmad-output/initiative-lumynoid/tickets/epic-browsing-web/epic-browsing-web.md`, aturan persetujuan query, pembacaan dan redirect.
 
 ## Notes
@@ -76,3 +76,6 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Decision: 2026-12-05 — K16: satu persetujuan pemasangan dan satu pairing per sesi. Pairing mengikat izin ke operasi baca-saja dan tujuan vendor yang ditampilkan, tanpa dialog ulang untuk operasi tersebut. 6.6 wajib membuktikan isolasi sesi di HP. Spike 6.10 tetap tercatat sebagai riset kandidat, tetapi bukan prasyarat 6.6, 6.7, atau rilis. Izin internet umum dan konfirmasi aksi keuangan tidak berubah.
 - Decision: 2026-12-05 — K17 memperluas alur tanpa dialog berulang ke semua skill Epic 6. 6.11 memakai installer dan jalur CLI 6.4 serta gerbang keuangan 6.5; 6.6 membuktikan alur bersama dengan `baw`, 6.9 memakai installer yang sama dari chat, dan 6.8 mengulang penerimaan di APK rilis. Bukti 6.1–6.5 dan status riset 6.10 tidak berubah.
 - Architecture follow-through: Selaraskan AD-7, AD-20, dan AD-21 dengan K17: izin sesi yang terbatas bukan pilihan “selalu izinkan” untuk egress umum, dan unduhan oleh installer bukan izin menjalankan CLI. Gerbang umum dan isolasi tetap berlaku.
+- Dropped: 2026-12-05 — Pemilik membatalkan Story 6.6 dan integrasi `baw`, bukan hanya syarat pemasangan offline (K18). Tidak ada pengganti vendor atau tiket baru.
+- Decision: 2026-12-05 — 6.7 dan 6.8 tidak menunggu 6.6. 6.8 tetap menguji alur izin umum 6.11, akses jaringan 6.4, dan konfirmasi aksi keuangan 6.5. Status dan bukti riset 6.10 tidak diubah; riset itu bukan prasyarat.
+- Architecture follow-through: K18 meniadakan pekerjaan `SkillPolicy` khusus `baw` yang masih disebut sebagai contoh dan Deferred; AD-15, AD-20, dan AD-21 tetap menjadi batas umum.

@@ -62,7 +62,7 @@ after = [
 id = 6
 slug = "epic-skill-pihak-ketiga"
 title = "Pengguna memasang skill pihak ketiga"
-description = "Pengguna memasang revisi skill SKILL.md yang didukung dari sumber lokal atau online dengan satu persetujuan yang menampilkan sumber, versi, dan izin. Dari chat, pengguna dapat mencari berdasarkan nama atau memakai link langsung. Skill lokal yang diizinkan berjalan tanpa dialog ulang; skill berakun, termasuk baw, dapat memakai operasi baca-saja yang disetujui selama sesi valid. Data sesi tetap terisolasi. Akses baru, internet umum per panggilan, dan aksi berisiko tetap butuh persetujuan yang sesuai; transaksi memerlukan preview dan konfirmasi terpisah."
+description = "Pengguna memasang revisi skill SKILL.md yang didukung dari sumber lokal atau online dengan satu persetujuan yang menampilkan sumber, versi, dan izin. Dari chat, pengguna dapat mencari berdasarkan nama atau memakai link langsung. Skill lokal yang diizinkan berjalan tanpa dialog ulang; skill berakun dapat memakai operasi baca-saja yang disetujui selama sesi valid. Uji isolasi sesi memakai akun dummy. Akses baru, internet umum per panggilan, dan aksi berisiko tetap butuh persetujuan yang sesuai; transaksi memerlukan preview dan konfirmasi terpisah. Tidak ada syarat integrasi vendor dompet."
 covers = ["R7", "R8"]
 after = [
   { epic = 2, needs = "siklus hidup runner, registry tool, dan kartu konfirmasi untuk aksi berisiko" },

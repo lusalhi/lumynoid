@@ -3,7 +3,7 @@ title: 'Story 6.6 — Keep the reference wallet skill inside app policy'
 type: feature
 ticket: 6
 created: '2026-12-03'
-status: draft
+status: dropped
 baseline_revision: '065d3fcc6c9baa78fe7c97b17104ad2f93eb725e'
 route: full
 route_source: auto
@@ -13,8 +13,6 @@ review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
 context: []
-blocked_at: "2026-12-05"
-blocked_reason: "A supported installation and scoped vendor access path with private sessions has not yet been demonstrated on Android."
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

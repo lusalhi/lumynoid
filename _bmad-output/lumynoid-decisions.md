@@ -69,3 +69,8 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 ### K17 — Satu aturan izin untuk skill pihak ketiga
 
 2026-12-05 — Pemilik menyetujui aturan yang sama untuk semua skill Epic 6. Pengguna menyetujui pemasangan sekali per revisi setelah melihat sumber, versi, dan izin. Skill yang didukung boleh diunduh online; izin unduh tidak menjadi izin jaringan saat skill berjalan. Pakai izin yang sudah ada untuk operasi lokal yang diizinkan. Jika skill membutuhkan akun, pengguna menghubungkannya dan menyetujui operasi baca-saja serta tujuan layanan untuk sesi itu; jangan tampilkan dialog ulang selama izin itu masih berlaku. Akses baru dan aksi berisiko tetap perlu persetujuan yang sesuai; internet publik tanpa daftar host tetap per panggilan, dan transaksi tetap memerlukan preview yang cocok serta konfirmasi terpisah. Buktikan batas akses di HP tanpa mewajibkan runtime atau metode penyimpanan tertentu. `baw` tetap acuan uji, bukan pengecualian.
+
+### K18 — Integrasi `baw` tidak masuk Epic 6
+
+2026-12-05 — Pemilik membatalkan integrasi Binance Agentic Wallet (`baw`), bukan hanya syarat pemasangan offline. Story 6.6 ditutup sebagai dibatalkan. Penerimaan rilis memakai skill uji umum dan akun dummy, bukan pemasangan, pairing, atau operasi pada dompet vendor. Aturan izin K17, isolasi sesi di HP, dan uji konfirmasi transaksi tanpa dana nyata tetap berlaku.
+K18 menggantikan syarat acuan `baw` pada K5, K15, K16, dan K17; format Agent Skills dan alur umum tidak berubah.
