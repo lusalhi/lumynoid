@@ -62,13 +62,27 @@ hitl = false
 risk = "high"
 
 [[entry]]
+id = 10
+type = "spike"
+title = "Buktikan keyring Linux ARM64 pada runner terisolasi di HP"
+description = "Jawab untuk 6.6: dapatkah satu APK menjalankan Node Linux Alpine/musl ARM64 dengan modul native @napi-rs/keyring 1.2.0 dan menjaga entri dummy terpisah dari runner umum? Gunakan APK diagnostik offline, dependensi dengan versi dan hash tercatat, serta dua runner dengan UID berbeda dari app dan satu sama lain. Jika memakai PRoot, ukur batasnya pada Android stock; jangan ubah guard produksi, gunakan root, atau kembali ke UID app. Jangan jalankan baw atau hubungi vendor. Catat keputusan dan batas buktinya di plan spike untuk 6.6."
+verify = "Di HP arm64 target, catat OS, UID, digest APK dan input, serta hasil setiap tahap: start runner, start Node Linux, muat modul native, dan akses backend. Penulis menyimpan dan membaca entri dummy ber-ID uji unik; saat entri masih ada, pembaca membuktikan backend berfungsi dengan entri dummy miliknya sendiri lalu ditolak atau tidak menemukan entri penulis. Penulis masih bisa membacanya sesudah cek silang. Hapus entri uji dan laporkan hanya status, bukan isi. Catat GO, NO-GO, atau belum teramati; kegagalan memuat modul di pembaca bukan bukti isolasi, dan emulator bukan bukti HP."
+notes = ["Probe ASUS v0.2 membuktikan UID terpisah, native child, dan FD file scratch; belum menguji direktori, PRoot, atau npm. Jangan ulangi baseline itu sebagai hasil baru.", "Cek tambahan: paksa timeout dan pastikan proses uji berhenti; jangan laporkan seluruh batas lulus bila tahap lanjutan belum tercapai."]
+references = ["_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/spike-buktikan-batas-eksekusi-cli-pihak-ketiga-di-hp-plan.md", "https://registry.npmjs.org/@napi-rs%2fkeyring/1.2.0"]
+covers = ["R1"]
+after = [2]
+hitl = true
+risk = "high"
+
+[[entry]]
 id = 6
 type = "story"
 title = "Skill acuan Binance Agentic Wallet tunduk pada kebijakan app"
 description = "Hubungkan paket npm dan SKILL.md Binance Agentic Wallet sebagai adaptor acuan pada installer dan jalur terautentikasi 6.4, lalu terapkan kebijakan 6.5. Jangan beri runtime internet umum akses ke sesi atau operasi vendor yang terautentikasi. Validasi aksi keuangan dengan fixture tanpa dana nyata. Pairing dan operasi baca-saja pada perangkat dilakukan oleh penguji dewasa yang memenuhi syarat."
 verify = "Di HP, pemasangan paket acuan berhasil dan penguji yang memenuhi syarat mencatat hasil pairing serta uji baca-saja tanpa membagikan kode atau kredensial. Pada fixture adaptor, jalur preview dan Decline menghasilkan nol execute, dan hanya Approve yang cocok mencapai eksekutor fixture. Data sesi tidak tampak di Log, request model atau skill lain."
+unknown = "Kandidat runtime dan backend sesi terisolasi belum terbukti. 6.6 perlu hasil positif 6.10 dan jalur vendor yang memenuhi kebijakan app; NO-GO atau bukti parsial tidak membuka story ini."
 covers = ["R1"]
-after = [5]
+after = [5, 10]
 hitl = true
 risk = "high"
 
@@ -88,10 +102,10 @@ risk = "high"
 id = 7
 type = "story"
 title = "Refactor sweep"
-description = "Rapikan hasil Epic 6 dari plan dan temuan review untuk 6.1–6.6 dan 6.9. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
+description = "Rapikan hasil Epic 6 dari plan dan temuan review untuk 6.1–6.6, 6.9, dan 6.10. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
 verify = "Suite yang mencakup instalasi, snapshot konteks, lifecycle, dan kartu aksi lulus; APK debug terbangun. Setiap temuan cleanup tercatat selesai atau punya tiket tersendiri."
 covers = []
-after = [1, 2, 3, 4, 5, 6, 9]
+after = [1, 2, 3, 4, 5, 10, 6, 9]
 hitl = false
 risk = "low"
 
