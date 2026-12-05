@@ -62,10 +62,10 @@ after = [
 id = 6
 slug = "epic-skill-pihak-ketiga"
 title = "Pengguna memasang skill pihak ketiga"
-description = "Pengguna memasang dan memakai skill berformat SKILL.md. Dari chat, nama skill dicari lewat web; link langsung juga diterima. Pengguna menyetujui sumber dan versi yang akan dipasang. Instruksi dimuat lewat titik sambung konteks Epic 4. CLI skill bisa memakai internet publik setelah persetujuan per panggilan, tanpa melonggarkan batas file atau kredensial. Untuk baw, pengguna menyetujui pemasangan sekali, melakukan pairing, lalu memakai operasi baca-saja yang diizinkan tanpa dialog ulang selama sesi valid. Pemasangan tidak wajib offline dan sesi tidak dapat dibaca skill lain. Aksi keuangan diuji tanpa dana nyata dan tetap memerlukan preview serta konfirmasi."
+description = "Pengguna memasang revisi skill SKILL.md yang didukung dari sumber lokal atau online dengan satu persetujuan yang menampilkan sumber, versi, dan izin. Dari chat, pengguna dapat mencari berdasarkan nama atau memakai link langsung. Skill lokal yang diizinkan berjalan tanpa dialog ulang; skill berakun, termasuk baw, dapat memakai operasi baca-saja yang disetujui selama sesi valid. Data sesi tetap terisolasi. Akses baru, internet umum per panggilan, dan aksi berisiko tetap butuh persetujuan yang sesuai; transaksi memerlukan preview dan konfirmasi terpisah."
 covers = ["R7", "R8"]
 after = [
-  { epic = 2, needs = "siklus hidup userland PRoot, registry tool, dan kartu konfirmasi untuk aksi keuangan" },
+  { epic = 2, needs = "siklus hidup runner, registry tool, dan kartu konfirmasi untuk aksi berisiko" },
   { epic = 4, needs = "titik sambung konteks untuk memuat instruksi skill tanpa terpangkas" },
   { epic = 5, needs = "pencarian web dan batas pembacaan sumber untuk menemukan skill dari nama di chat, serta penerimaan browsing sebelum rilis Epic 6" },
 ]

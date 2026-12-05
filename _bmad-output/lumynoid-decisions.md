@@ -65,3 +65,7 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 ### K16 — Pemasangan dan pemakaian `baw` tanpa dialog berulang
 
 2026-12-05 — Pemilik menyetujui satu persetujuan pemasangan revisi `baw` dan satu pairing per sesi. Persetujuan pairing menyebut operasi baca-saja dan tujuan vendor yang diizinkan; operasi itu tidak meminta dialog ulang selama sesi valid. Transaksi tetap memerlukan preview yang cocok dan persetujuan terpisah. Di HP, data sesi harus terbukti tidak bisa dibaca skill lain. Pilihan runtime dan penyimpanan terbuka; spike 6.10 adalah salah satu kandidat, bukan prasyarat.
+
+### K17 — Satu aturan izin untuk skill pihak ketiga
+
+2026-12-05 — Pemilik menyetujui aturan yang sama untuk semua skill Epic 6. Pengguna menyetujui pemasangan sekali per revisi setelah melihat sumber, versi, dan izin. Skill yang didukung boleh diunduh online; izin unduh tidak menjadi izin jaringan saat skill berjalan. Pakai izin yang sudah ada untuk operasi lokal yang diizinkan. Jika skill membutuhkan akun, pengguna menghubungkannya dan menyetujui operasi baca-saja serta tujuan layanan untuk sesi itu; jangan tampilkan dialog ulang selama izin itu masih berlaku. Akses baru dan aksi berisiko tetap perlu persetujuan yang sesuai; internet publik tanpa daftar host tetap per panggilan, dan transaksi tetap memerlukan preview yang cocok serta konfirmasi terpisah. Buktikan batas akses di HP tanpa mewajibkan runtime atau metode penyimpanan tertentu. `baw` tetap acuan uji, bukan pengecualian.

@@ -23,7 +23,7 @@ blocked_reason: "A supported installation and scoped vendor access path with pri
 
 **Problem:** 6.5 proves a trusted fixture, not installation or restricted access for the reference Binance Agentic Wallet skill.
 
-**Approach:** Install the exact approved vendor artifact and instructions once per revision; offline installation is not required. At pairing, present and record approval for the permitted read-only operations and vendor destinations for that session. Allow those operations on the authenticated path without another prompt while the session remains valid. Keep the public worker and 6.5 fixture execution separate.
+**Approach:** Apply the shared installation and scoped account permissions from 6.11 to the exact approved `baw` revision. One install approval, then one pairing with the named read-only operations and vendor destinations shown by the app. A valid session permits those operations without another prompt. Keep the public worker and 6.5 fixture execution separate.
 
 ## Boundaries & Constraints
 
@@ -56,8 +56,8 @@ blocked_reason: "A supported installation and scoped vendor access path with pri
 ## Tasks & Acceptance
 
 **Execution (blocked until supported vendor inputs exist):**
-- [ ] `InstalledSkillStore.kt` — verify the supported vendor artifact and instructions through an app-approved installation path. Keep general offline archive admission in `NpmSkillArchive.kt` unchanged.
-- [ ] `LumynoidApp.kt`, `AndroidCliSkillRuntime.kt`, `SkillEgress.kt` — bind the supported vendor path to the installed revision, permit scoped read-only use under a valid paired session, keep session material private, and project only allowed results.
+- [ ] Use 6.11 to install and verify the supported `baw` artifact and instructions. Do not add a wallet exception to general package admission.
+- [ ] Bind the supported `baw` vendor path to the installed revision and the shared 6.11 session rules. Keep session material private and return only allowed fields.
 - [ ] `InstalledSkillStoreTest.kt`, `SkillRunTest.kt`, `SkillRuntimeUiTest.kt` — cover exact identity, repeated permitted reads without another prompt, invalid sessions, and zero or one fixture execute. Test that the activity log, next model request, and another skill cannot obtain a synthetic session marker.
 
 **Acceptance Criteria:**
@@ -71,6 +71,7 @@ blocked_reason: "A supported installation and scoped vendor access path with pri
 
 - 2026-12-05 — Removed the offline installation requirement for the reference skill. Installation approval, session isolation, pairing, and read-only device acceptance remain required.
 - 2026-12-05 — K16: one install approval and one pairing per valid session, with repeat permitted reads. Session isolation is a handset acceptance result, not a dependency on the 6.10 experiment.
+- 2026-12-05 — K17 moves shared installation and session permissions to 6.11. This story retains `baw` compatibility and physical-handset acceptance; it does not create a second permission policy.
 
 ## Review Triage Log
 
