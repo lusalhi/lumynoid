@@ -12,6 +12,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-glibc-dipasang-tanpa-merusak-lingkungan-proyek-plan.md`
   summary: `forceDeleteTree` and `deleteWorkspaceTree` cannot empty a rootfs directory the owner cannot read or traverse.
   evidence: `Files.walkFileTree` opens a directory before `preVisitDirectory`, so `makeOwnerAccessible` runs too late; a package that leaves such a directory in staging would make cleanup and `recover` fail. Unverified: no known package creates one. Settle it with the 9.3 phone check (Python, Go, Git, FFmpeg); the fix is a walker that chmods before listing.
+  resolution: Implemented in the 'Paket mengikuti umur proyek' plan. `forceDeleteTree` now gives the owner access to each directory before listing it, never follows links, and `deleteWorkspaceTree` delegates to it. `PackageLifecycleTest` covers mode-000 directories, symlinks out of the tree, and a failed cleanup that resumes; the offline device check covers `package-plans`.
 
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-lumy-memakai-paket-yang-terpasang-tanpa-akses-shell-bebas-plan.md`
   summary: PRoot can report exit 0 for a program killed by a signal when an earlier tracee exited normally, so `shell_package_run` may mark a crash as success.
