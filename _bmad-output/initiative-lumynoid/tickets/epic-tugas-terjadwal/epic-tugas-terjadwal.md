@@ -71,3 +71,4 @@ Pengguna bisa mengandalkan asisten untuk menjalankan tugas pada waktunya, walau 
 - Decision: 2026-11-23 — 3.9 dan 4.7 wajib satu rilis APK: setelah 3.4 chat biasa selalu membawa tool `schedule_*`, sehingga butuh fallback tanpa tool dari 4.2 agar chat biasa tidak gagal pada model tanpa tools. 3.9 menunggu 4.2.
 - Decision: 2026-11-23 — Tanpa run `bmad-ux`: layar jadwal, status dijeda, dan panduan autostart memakai komponen Monochrome dan pola layar provider serta Projects yang sudah ada.
 - Decision: 2026-11-23 — Story 2.13 mendahului Epic 3. Epic ini memakai perilaku Decline dari TaskRunner bersama, bukan membuat kebijakan approval khusus penjadwal.
+- Decision: 2026-12-06 — 3.9 dan 4.7 tetap memakai APK yang sama, sekarang dalam satu rilis Epic 3–6 yang disiapkan 4.7. Syarat fallback 4.2 dan skenario uji jadwal di HP tidak berubah.

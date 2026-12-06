@@ -79,3 +79,4 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Dropped: 2026-12-05 — Pemilik membatalkan Story 6.6 dan integrasi `baw`, bukan hanya syarat pemasangan offline (K18). Tidak ada pengganti vendor atau tiket baru.
 - Decision: 2026-12-05 — 6.7 dan 6.8 tidak menunggu 6.6. 6.8 tetap menguji alur izin umum 6.11, akses jaringan 6.4, dan konfirmasi aksi keuangan 6.5. Status dan bukti riset 6.10 tidak diubah; riset itu bukan prasyarat.
 - Architecture follow-through: K18 meniadakan pekerjaan `SkillPolicy` khusus `baw` yang masih disebut sebagai contoh dan Deferred; AD-15, AD-20, dan AD-21 tetap menjadi batas umum.
+- Decision: 2026-12-06 — Epic 6 ikut tag gabungan Epic 3–6, menggantikan keputusan untuk mengecualikannya dari tag 3.9/4.7. Integrasikan dan uji skill pada kandidat sebelum tag; penerimaan 6.8 tetap menunggu hasil 4.7 dan 5.6, bukan tag baru. Matriks izin dan isolasi tidak berubah.

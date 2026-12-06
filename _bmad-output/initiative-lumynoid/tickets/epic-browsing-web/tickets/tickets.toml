@@ -1,5 +1,5 @@
 # Epic 5 — Web browsing. The owner tests the real default in 5.1 and accepts the signed release in 5.6.
-# Build and verify 5.1–5.5 on an Epic 5 branch; keep browsing out of the joint 3.9/4.7 tag.
+# Build and verify 5.1–5.5 on an Epic 5 branch; include browsing in the joint Epic 3–6 APK.
 # Rebase app/runner integration onto the Epic 3 changes before merging Epic 5.
 
 [[entry]]
@@ -65,8 +65,8 @@ risk = "low"
 id = 6
 type = "story"
 title = "APK browsing bertanda tangan lolos uji web di HP"
-description = "Setelah APK bersama Epic 3 dan 4 yang diverifikasi 4.7, pemilik mengulang alur default tanpa key dari app Android untuk kandidat Epic 5. Jangan sertakan browsing di tag APK bersama itu. Ikuti runbook rilis untuk APK bertanda tangan dari tag main, lalu pemilik memasang APK rilis dan menguji ulang alur utama; catat versi, digest, perangkat, dan hasil."
-verify = "Sebelum tag, alur cari–baca–jawab–buka sumber lulus di app Android dengan default nyata, tanpa alternatif atau key pencarian. Uji terkontrol mencakup halaman panjang dan penolakan aksi tanpa izin. Unduh APK GitHub Releases, cocokkan signer dan SHA-256, lalu ulangi alur default tanpa key pada APK itu. Dialog memperlihatkan URL sumber lengkap; Cancel tidak membuka apa pun dan Open membuka URL itu. Catat hasil dengan digest APK. Fixture atau backend opsional tidak menggantikan bukti default."
+description = "Uji default Automatic tanpa key dari app Android pada kandidat gabungan Epic 3–6 sebelum tag, tanpa menunggu penerimaan 4.7. Setelah 4.7 lulus, ulangi alur utama di HP memakai APK rilis bertanda tangan yang sama. 5.6 tidak membuat tag sendiri."
+verify = "Sebelum tag, alur cari–baca–jawab–buka sumber lulus di app Android dengan default Automatic, tanpa backend opsional atau key pencarian. Uji terkontrol mencakup halaman panjang dan penolakan aksi tanpa izin. Unduh APK gabungan dari GitHub Releases, cocokkan signer dan SHA-256 dengan bukti 4.7, lalu ulangi alur default tanpa key pada APK itu. Dialog memperlihatkan URL sumber lengkap; Cancel tidak membuka apa pun dan Open membuka URL itu. Catat hasil dengan digest APK. Fixture atau backend opsional tidak menggantikan bukti default."
 references = ["docs/release.md#6-cut-a-release"]
 covers = ["R1", "R2", "R3", "R4"]
 after = [5, "4.7"]

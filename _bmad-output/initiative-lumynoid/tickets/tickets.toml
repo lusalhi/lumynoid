@@ -1,5 +1,6 @@
 # Epic Lumynoid, urutan build.
 # Setiap epic merilis APK ke GitHub Releases.
+# Epic 3–6 memakai satu tag dan satu APK bertanda tangan; penerimaan tiap epic tetap terpisah.
 
 [[epic]]
 id = 1
