@@ -12,3 +12,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-glibc-dipasang-tanpa-merusak-lingkungan-proyek-plan.md`
   summary: `forceDeleteTree` and `deleteWorkspaceTree` cannot empty a rootfs directory the owner cannot read or traverse.
   evidence: `Files.walkFileTree` opens a directory before `preVisitDirectory`, so `makeOwnerAccessible` runs too late; a package that leaves such a directory in staging would make cleanup and `recover` fail. Unverified: no known package creates one. Settle it with the 9.3 phone check (Python, Go, Git, FFmpeg); the fix is a walker that chmods before listing.
+
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-lumy-memakai-paket-yang-terpasang-tanpa-akses-shell-bebas-plan.md`
+  summary: PRoot can report exit 0 for a program killed by a signal when an earlier tracee exited normally, so `shell_package_run` may mark a crash as success.
+  evidence: In the pinned PRoot (termux 52d65a4) `tracee/event.c` sets `last_exit_status` only in the `WIFEXITED` branch (lines 504-511) and returns it at line 460; a signalled tracee leaves the previous value, and `supervisor.c` forwards it. Medium, unverified on a phone; settle with a run such as `sh script` that spawns a child that exits 0 and then `kill -SEGV $$`. The fix is a patch to `tools/userland/proot-exitkill.patch`.
