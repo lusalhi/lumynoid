@@ -3,7 +3,7 @@ title: 'Buktikan pemasangan dan eksekusi Linux glibc pada HP'
 type: chore
 ticket: 1
 created: '2026-12-06'
-status: built
+status: done
 baseline_revision: 'abca3637be0ce407dbdaae91ceb339a975ef8686'
 route: full
 route_source: auto
@@ -60,7 +60,7 @@ context:
 - [x] `userland/src/main/assets/` dan `Rootfs.kt` -- spec rootfs kedua (glibc) dimuat terpisah, tanpa mengubah digest Alpine -- glibc dan Alpine hidup berdampingan dalam satu APK
 - [x] `userland/src/checks/kotlin/.../UserlandChecks.kt` -- cek glibc: Batal, Approve+pasang paket nyata, jalankan executable dinamis, artefak rusak, Stop/timeout
 - [x] `tools/userland-check/` -- izin INTERNET, daftar cek baru, string; hasil per cek ditampilkan untuk dicatat
-- [ ] Plan ini, bagian `## Decision` -- pilihan lingkungan, cara mengulang, hasil HP per cek, catatan untuk 9.2–9.4 (gagal juga hasil sah)
+- [x] Plan ini, bagian `## Decision` -- pilihan lingkungan, cara mengulang, hasil HP per cek, catatan untuk 9.2–9.4 (gagal juga hasil sah)
 
 **Acceptance Criteria:**
 - Given HP arm64 SDK 37, when cek dijalankan di launcher untuk glibc, then setiap cek lulus atau gagal dengan alasan tercatat, bersama perangkat, OS, dan digest APK.
@@ -128,17 +128,17 @@ Opsi guest untuk apt/dpkg, selain argv 2.5 yang tetap: `-0` (dpkg dan apt menola
 | Digest salah | Lulus. Satu bit diubah di `.deb`: apt keluar 100 dengan "Hash Sum mismatch", `dpkg --audit` bersih, status dpkg tidak berubah, `jq` tidak terpasang. Ulang tanpa gangguan berhasil. |
 | Stop/timeout | Lulus. Timeout dan batal menghentikan pohon proses dengan cucu terpisah. Saat unduhan `.deb` ditahan, batal dan timeout 20 dtk menghentikan apt dan metode `http`-nya tanpa instalasi parsial. |
 
-**Hasil HP arm64 SDK 37 (belum ada; diisi pemilik).** Perangkat: ____. OS dan patch: ____. Digest APK: ____.
+**Hasil HP arm64 (pemilik, 2026-12-06).** Perangkat: ASUS_AI2401_D, arm64-v8a, Android 16 (API 36), patch 2026-11-01, kernel 6.1.157-android14-11-geadf9a793a09-ab15952308, halaman 4 KiB, build BQ2A.250610.001.36.0210.1420.58 release-keys. APK `7f8598adc5df5e380f25797cbba0799fffd54545af110ba7cc2d8586d49444b5`, sama dengan APK emulator. Seccomp PRoot tetap aktif: cek pertama lulus pada percobaan pertama, jadi `PROOT_NO_SECCOMP=1` tidak dipakai dan tidak ada catatan seccomp-mati di laporan.
 
 | Cek | Hasil | Catatan |
 |-----|-------|---------|
-| glibc: rootfs, loader ld-linux, executable dinamis | ____ | |
-| glibc: Batal tidak membuka koneksi | ____ | |
-| glibc: apt memasang `jq`, executable menulis ke workspace | ____ | |
-| glibc: arsip digest salah ditolak, ulang berhasil | ____ | |
-| glibc: batal dan timeout menghentikan semua turunan | ____ | |
+| glibc: rootfs, loader ld-linux, executable dinamis | Lulus | Unduh rootfs 30.1 MiB, terpasang 99.3 MiB, 0 dtk. PT_INTERP `/lib/ld-linux-aarch64.so.1`, glibc 2.41, `libc.so.6` dan `ld-linux` termuat. Batal membuka 0 sumber. |
+| glibc: Batal tidak membuka koneksi | Lulus | 0 koneksi, 0 proses tamu, dpkg dan daftar apt tidak berubah. |
+| glibc: apt memasang `jq`, executable menulis ke workspace | Lulus | `jq 1.7.1-6+deb13u4`, `libjq1`, `libonig5 6.9.9-1+b1`. Unduh indeks 10.2 MB dalam 7 dtk, `.deb` 411 kB, update plus install 9 dtk. `jq-out.json` ada di workspace. Rootfs 99.3 MiB menjadi 241.3 MiB (+140.9 MiB state apt, paket +1.1 MiB). |
+| glibc: arsip digest salah ditolak, ulang berhasil | Lulus | apt keluar 100, `dpkg --audit` bersih, `jq` tidak terpasang, tidak ada arsip tersisa; ulang berhasil. |
+| glibc: batal dan timeout menghentikan semua turunan | Lulus | Cucu terpisah berhenti; saat unduhan `.deb` ditahan, batal dan timeout 20 dtk menghentikan apt dan metode `http`-nya, tanpa instalasi parsial. |
 
-Gagal juga hasil sah. Catat teks kegagalan dan, jika ada, hasil `PROOT_NO_SECCOMP=1` dari cek pertama. Keputusan 9.2–9.4 bergantung pada tabel ini, terutama cek pertama (seccomp Android 15 dan `set_robust_list`).
+**Keputusan 9.1: GO untuk Debian stable glibc di PRoot satu UID.** Perangkat sungguhan membuktikan Batal, pemasangan paket asli lewat apt, eksekusi dengan interpreter `ld-linux-aarch64.so.1` dan libc glibc, penulisan ke workspace, penolakan arsip rusak, serta penghentian proses anak. Batas bukti: satu HP (Android 16, kernel 6.1), bukan Android 15. Laporan lama tentang seccomp `set_robust_list` pada Android 15 tidak muncul di Android 16 dan belum diuji di Android 15. Cek dpkg yang terputus di tengah dan penggantian file yang sudah ada (`--link2symlink`) belum diuji.
 
 **Catatan untuk 9.2–9.4.**
 - Pemasangan ke `/usr` bersama berarti semua proyek berbagi paket. Pemisahan per proyek (9.5) butuh salinan rootfs per proyek (sekitar 100 MiB terpasang), atau `dpkg --root` per proyek, atau lapisan tulis per proyek. Belum diputuskan.
