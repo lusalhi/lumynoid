@@ -9,3 +9,6 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/spike-buktikan-pemasangan-dan-eksekusi-linux-glibc-pada-hp-plan.md`
   summary: Two Alpine launcher checks still expect `TaskFailed(APPROVAL_DENIED)` although a declined task ends as `TaskFinished` since `3aec09f`.
   evidence: The Lumynoid Test launcher reports 11/13 on Redroid; `approvalDenialThenInstallAndBuiltInOperations` and `codingReplaceRequiresCurrentApproval` fail on the old expectation. The cause is TaskRunner behaviour from before spike 9.1, not this change.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-glibc-dipasang-tanpa-merusak-lingkungan-proyek-plan.md`
+  summary: `forceDeleteTree` and `deleteWorkspaceTree` cannot empty a rootfs directory the owner cannot read or traverse.
+  evidence: `Files.walkFileTree` opens a directory before `preVisitDirectory`, so `makeOwnerAccessible` runs too late; a package that leaves such a directory in staging would make cleanup and `recover` fail. Unverified: no known package creates one. Settle it with the 9.3 phone check (Python, Go, Git, FFmpeg); the fix is a walker that chmods before listing.
