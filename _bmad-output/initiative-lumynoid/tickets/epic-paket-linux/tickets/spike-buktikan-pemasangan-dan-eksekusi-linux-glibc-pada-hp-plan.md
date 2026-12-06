@@ -118,7 +118,7 @@ Opsi guest untuk apt/dpkg, selain argv 2.5 yang tetap: `-0` (dpkg dan apt menola
 4. Mengubah lock atau paket: `LUMYNOID_ROOTFS_UPDATE=1 tools/userland/build-debian-rootfs.sh <direktori>`, tinjau selisih `debian-packages.tsv`, lalu salin `size` dan `sha256` ke `lumynoid-userland-glibc.properties`.
 5. Jika cek pertama gagal, cek itu mengulang sekali dengan `PROOT_NO_SECCOMP=1` dan melaporkan kedua hasilnya, untuk memisahkan masalah seccomp Android dari masalah glibc.
 
-**Hasil emulator (hanya pemanasan).** Redroid arm64 Android 14 (API 34), kernel 7.0.0-1017-oracle, halaman 4 KiB, SELinux dan seccomp mati, jadi risiko `set_robust_list` tidak teruji. APK `ba841b1268c5690356d9d534b692702a76ab7745ba790cc44b2dead73b8f1b84 (dijalankan ulang setelah patch review)`. Lima cek glibc lulus; launcher menunjukkan 11/13 karena dua cek Alpine lama gagal (`TaskFinished` tidak bisa di-cast ke `TaskFailed`, sebab sebelum 9.1, ditunda ke `deferred-work.md`):
+**Hasil emulator (hanya pemanasan).** Redroid arm64 Android 14 (API 34), kernel 7.0.0-1017-oracle, halaman 4 KiB, SELinux dan seccomp mati, jadi risiko `set_robust_list` tidak teruji. APK `7f8598adc5df5e380f25797cbba0799fffd54545af110ba7cc2d8586d49444b5 (tombol utama kini hanya menjalankan 5 cek glibc; lulus 5/5)`. Lima cek glibc lulus; launcher menunjukkan 11/13 karena dua cek Alpine lama gagal (`TaskFinished` tidak bisa di-cast ke `TaskFailed`, sebab sebelum 9.1, ditunda ke `deferred-work.md`):
 
 | Cek | Hasil emulator |
 |-----|----------------|
