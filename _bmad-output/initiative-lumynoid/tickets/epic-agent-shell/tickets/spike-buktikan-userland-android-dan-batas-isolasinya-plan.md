@@ -3,8 +3,7 @@ title: 'Buktikan userland Android dan batas isolasinya'
 type: chore
 ticket: 1
 created: '2026-11-20'
-status: blocked
-blocked_reason: 'PRoot, npm offline, dan cleanup lulus di Samsung API 37. Probe memakai fixture lokal dengan UID aplikasi diagnostik. Batas akses data privat, workspace lain, dan egress yang diminta Epic 2 masih terbuka untuk jalur PRoot.'
+status: done
 baseline_revision: 55d7b1b48bdd66dcaa765097aa95989bce205af0
 route: oneshot
 route_source: auto
@@ -106,3 +105,7 @@ context: []
 - [APK PRoot npm Probe](../../../../../build/diagnostics/userland/lumynoid-proot-npm-probe.apk) versi 0.2, arm64, target SDK 37, 31.236.926 B, SHA-256 `216cfd134e9da0c01ad7f763e96f9158ebd9448f9d86faf39637d605403da0aa`. Build memakai PRoot dan loader dari APK baca yang lulus pada ASUS, Alpine 3.22.8, Node 22.23.5 dan npm 11.6.4. Verifikasi tanda tangan dan alignment 16 KiB lulus. [Provenance Alpine](../../../../../build/diagnostics/proot-npm/alpine-source-provenance.tsv)
 - [Redroid API 34](../../../../../build/diagnostics/proot-npm/redroid-report.txt) melaporkan `PRoot npm: PASS`, `Workspace read/write: PASS`, `Offline npm install: PASS`, `Node script: PASS`, dan `Workspace cleanup: PASS`. Ekstraksi 602 ms, runtime 2.204 ms, exit 0. Laporan terakhir tetap muncul setelah aplikasi ditutup dan dibuka ulang. Hasil ini berlaku di emulator dengan SELinux/seccomp nonaktif.
 - Laporan penguji dari Samsung `SM-S731B` API 37 menunjukkan `PRoot npm: PASS`, `Workspace read/write: PASS`, `Offline npm install: PASS`, `Node script: PASS`, dan `Workspace cleanup: PASS`. Ekstraksi 804 ms, runtime 2.912 ms, exit 0. Alpine 3.22.8, Node 22.23.5, npm 11.6.4. npm memasang satu paket lokal dalam 2 detik. Hasil ini membuktikan kelayakan fixture PRoot dalam satu APK di HP target. Akses antar-workspace, perlindungan data privat, dan egress jalur PRoot di luar cakupan run ini.
+
+### Penutupan
+
+- 2026-12-06 — Pemilik menutup spike tanpa bukti isolasi: isolasi keamanan runtime dinilai tidak diperlukan. Hasil yang dipakai adalah kelayakan PRoot satu APK di Samsung `SM-S731B` API 37. Isolasi data privat, workspace lain, dan egress tidak dikejar lagi.

@@ -8,6 +8,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
+status: done
 risk: high
 ---
 
@@ -72,3 +73,4 @@ Pengguna menyuruh agent mengerjakan tugas nyata di HP, termasuk coding, dan sela
 - Decision: 2026-11-21 — Menggantikan keputusan 2026-11-20 tentang gate isolasi untuk 2.5 dan 2.7. 2.5 memakai hasil kompatibilitas 2.1 dan handoff lifecycle 2.4. Status 2.1 tetap mencatat hambatan shell umum dari scope awal. 2.8 tetap menjadi tracer produk dengan satu workspace stabil per percakapan.
 - Decision: 2026-11-21 — Untuk rilis awal, kontrak tool memakai operasi bertipe dengan input yang diperiksa aplikasi. AD-14 tetap menjadi acuan kemasan dan lifecycle. Profil shell bebas dan jaringan di AD-20 berlaku saat cakupan itu dibuka setelah batasnya terbukti. Penyelarasan AD-14/AD-20 dicatat untuk pembaruan arsitektur. Perlindungan kredensial AD-15 tetap berlaku.
 - Decision: 2026-11-23 — Dari laporan uji v0.4.1, Decline menutup tugas tanpa memberi tahu model. Pemilik memilih satu balasan teks otomatis tanpa tool sebagai follow-up 2.13 sebelum Epic 3 memakai gerbang yang sama. Penerimaan rilis Projects 8.8 tidak berubah; persetujuan per panggilan dan TTL AD-7 tetap berlaku.
+- Decision: 2026-12-06 — Pemilik memutuskan isolasi keamanan runtime tidak diperlukan karena terlalu rumit. 2.1 ditutup dengan hasil kompatibilitas PRoot di Samsung SM-S731B API 37 (baca/tulis, npm offline, skrip Node, cleanup). Batas data privat, workspace lain, dan egress tidak lagi menjadi syarat Epic 2 maupun Epic 9.

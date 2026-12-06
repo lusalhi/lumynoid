@@ -264,6 +264,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - Dengan izin tersebut, CLI dapat mengakses internet publik tanpa daftar host. Batas runtime tetap memblokir tujuan lokal atau privat, termasuk loopback host, serta akses ke data privat app, workspace, data skill persisten, dan kredensial. Panggilan hanya mendapat paket skill, ruang kerja sementara, dan salinan baca-saja file yang dipilih pengguna untuk panggilan itu; tidak ada mount workspace.
   - Operasi yang memakai kredensial memakai jalur terautentikasi terpisah: akses jaringan hanya untuk operasi dan tujuan yang ditetapkan kebijakan skill, dengan kartu yang sesuai. Jalur itu tidak bisa memakai izin internet umum, dan persetujuan `EGRESS` tidak menggantikan persetujuan `FINANCIAL` (AD-21).
   - Sebelum membuka CLI pihak ketiga, buktikan di HP bahwa batas file dan kredensial tetap berlaku saat jaringan publik diaktifkan dan saat proses anak berhenti. Jika batas tidak bisa ditegakkan, jangan jalankan CLI pada jalur itu; bind mount PRoot dan kartu saja bukan isolasi.
+  - Keputusan pemilik 2026-12-06: jalur `SHELL` Epic 2 dan eksekusi paket Linux Epic 9 berjalan lewat PRoot satu UID **tanpa isolasi keamanan**. Persetujuan install dan kartu runner tetap berlaku, tetapi program yang dijalankan dapat menjangkau data privat app, workspace lain, dan jaringan. Secret tetap tidak masuk env userland (AD-15). Batas isolasi di atas hanya berlaku untuk jalur `SKILL(id)` Epic 6.
 
 ### AD-21 — Skill dipasang oleh pengguna dan dijalankan lewat kebijakannya
 
