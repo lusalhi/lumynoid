@@ -3,7 +3,7 @@ title: 'Story 6.7 — Refactor skill action plumbing'
 type: refactor
 ticket: 7
 created: '2026-12-06'
-status: built
+status: done
 baseline_revision: '7d4f491dbd3dba8a091c5bcfac6ad3feddc7bed4'
 route: oneshot
 route_source: auto
