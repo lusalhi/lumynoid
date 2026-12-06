@@ -7,7 +7,7 @@ paradigm: 'hexagonal (ports & adapters) dengan event log single-writer'
 scope: 'Seluruh app Android Lumynoid v1: delapan epic di tickets.toml'
 status: final
 created: '2026-11-14'
-updated: '2026-11-22'
+updated: '2026-11-27'
 binds: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, C1, C2, C3, C5, C6, C7, C8, C9, C11, C13, C14]
 sources:
   - _bmad-output/initiative-lumynoid/initiative-lumynoid.md
@@ -209,7 +209,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - API key dan key backend pencarian disimpan lewat `SecretPort`: dideklarasikan di `:core`, diimplementasikan di `:data` dengan AES-GCM memakai kunci Android Keystore yang non-exportable, dan disimpan terpisah dari Room.
   - Modul lain hanya memegang `SecretRef`. Yang boleh mendekripsi hanya `:llm` dan `:web`.
   - Secret tidak pernah masuk `TaskEvent`, log, konteks LLM, atau env userland.
-  - Kredensial skill (mis. sesi `baw`) hanya ada di folder data skill itu, yang hanya di-mount pada profil `SKILL(id)` (AD-20).
+  - Kredensial skill hanya tersedia pada jalur terautentikasi milik skill yang bersangkutan, terpisah dari runtime dengan izin internet umum (AD-20). Jangan beri kredensial lewat file, environment, argumen, atau state yang terlihat dari mode internet umum.
 
 ### AD-16 — Penjadwalan lewat SchedulerPort, eksekusi lewat TaskRunner
 
@@ -256,14 +256,14 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 
 ### AD-20 — Userland berprofil, jaringannya tertutup secara default
 
-- **Binds:** R4, R7, R10, C8, epic-agent-shell, epic-skill-pihak-ketiga
-- **Prevents:** shell menjangkau CLI atau kredensial skill tanpa kartu `FINANCIAL`; skrip (`node`, `postinstall` npm, `bash run.sh`) mengirim data keluar tanpa kartu `EGRESS`; tugas menulis ke `/opt/skills` bersama.
+- **Binds:** R4, R7, R8, R10, C8, epic-agent-shell, epic-skill-pihak-ketiga
+- **Prevents:** skrip mengirim data sebelum persetujuan; persetujuan jaringan memberi akses workspace atau kredensial; satu skill memakai jaringan untuk melewati kebijakan skill lain.
 - **Rule:**
-  - `Userland.exec` berjalan dengan salah satu dari dua profil:
-    - `SHELL`: hanya me-mount rootfs (read-only untuk `/opt/skills`) dan `/workspace/<workspaceId>` milik tugas itu.
-    - `SKILL(id)`: seperti `SHELL`, ditambah folder data skill tersebut.
-  - Jaringan dari userland hanya lewat proxy di app dengan allowlist host (registry npm). Host lain baru terbuka untuk satu panggilan setelah kartu `EGRESS` disetujui.
-  - Jika spike epic-agent-shell membuktikan proot tidak bisa memblok socket langsung, setiap perintah `shell_` yang menjalankan kode atau klien jaringan di luar allowlist dinilai `EGRESS`.
+  - Jalur `SHELL` Epic 2 tetap untuk operasi yang ditentukan app di workspace tugas. Tidak ada shell bebas atau izin internet umum lewat jalur itu.
+  - Jalur `SKILL(id)` offline secara default. Untuk satu `skill_run`, kartu `EGRESS` menampilkan skill, perintah, input file yang dipilih pengguna, dan bahwa data yang tersedia bagi panggilan dapat dikirim ke host internet publik tanpa persetujuan per host. Izin terikat ke panggilan dan input tersebut; berhenti saat panggilan berakhir, dan tidak diwariskan ke panggilan berikutnya.
+  - Dengan izin tersebut, CLI dapat mengakses internet publik tanpa daftar host. Batas runtime tetap memblokir tujuan lokal atau privat, termasuk loopback host, serta akses ke data privat app, workspace, data skill persisten, dan kredensial. Panggilan hanya mendapat paket skill, ruang kerja sementara, dan salinan baca-saja file yang dipilih pengguna untuk panggilan itu; tidak ada mount workspace.
+  - Operasi yang memakai kredensial memakai jalur terautentikasi terpisah: akses jaringan hanya untuk operasi dan tujuan yang ditetapkan kebijakan skill, dengan kartu yang sesuai. Jalur itu tidak bisa memakai izin internet umum, dan persetujuan `EGRESS` tidak menggantikan persetujuan `FINANCIAL` (AD-21).
+  - Sebelum membuka CLI pihak ketiga, buktikan di HP bahwa batas file dan kredensial tetap berlaku saat jaringan publik diaktifkan dan saat proses anak berhenti. Jika batas tidak bisa ditegakkan, jangan jalankan CLI pada jalur itu; bind mount PRoot dan kartu saja bukan isolasi.
 
 ### AD-21 — Skill dipasang oleh pengguna dan dijalankan lewat kebijakannya
 
@@ -446,16 +446,16 @@ graph LR
     CI --> REL[GitHub Releases: APK v0.N.x / v1.0.0]
   end
   subgraph HP pengguna
-    APP[Lumynoid app] --> PX[Proxy egress app]
-    UL[Userland proot] --> PX
+    APP[Lumynoid app] --> ISO[Runtime CLI skill terisolasi]
   end
   REL -->|unduh manual| APP
   APP -->|HTTPS, key pengguna| LLM[Provider LLM: OpenAI-compatible, Anthropic, OpenRouter]
   APP -->|cari| SRCH[SearchPort: DuckDuckGo HTML, lalu SearXNG / Brave bila dikonfigurasi]
   APP -->|baca halaman| WEB[Situs web]
   APP -->|sekali, checksum| ROOTFS[Mirror rootfs upstream]
-  PX -->|allowlist| NPM[npm registry]
-  PX -->|setelah kartu EGRESS| EXT[Host lain, mis. API Binance untuk baw]
+  APP -->|artefak instalasi yang disetujui| NPM[npm registry]
+  APP -->|operasi terautentikasi sesuai kebijakan skill| VENDOR[API vendor]
+  ISO -->|izin EGRESS untuk satu panggilan| EXT[Internet publik]
 ```
 
 - Tidak ada server Lumynoid. Lingkungan: `debug` (`.debug`, boleh emulator x86_64 tanpa shell) dan `release` (arm64-v8a, ditandatangani).
@@ -468,7 +468,7 @@ graph LR
 lumynoid/
   core/        # TaskRunner, loop, ToolRegistry, gerbang, ContextAssembler, TaskEvent, semua port
   llm/         # adapter OpenAI-compatible & Anthropic, LlmRouter, RouterState, ProviderAdmin
-  userland/    # launcher proot, profil SHELL/SKILL, proxy egress, rootfs installer, tool shell_*
+  userland/    # launcher proot, profil SHELL/SKILL, batas file/jaringan, rootfs installer, tool shell_*
   web/         # SearchPort + backend, fetch + ekstraksi, tool web_*
   skills/      # parser SKILL.md, installer, SkillPolicy, tool skill_run
   scheduler/   # ScheduledTask, alarm, receiver re-arm, tool schedule_*
@@ -500,8 +500,7 @@ lumynoid/
 | Item | Diputuskan oleh / saat |
 | --- | --- |
 | Distro rootfs (Alpine musl vs Debian glibc), commit proot, alternatif proroot; bukti W^X di perangkat API 37 | Spike pembuka epic-agent-shell, dalam batas AD-14 dan AD-25 |
-| Apakah proot bisa memblok socket langsung | Spike epic-agent-shell; jika tidak bisa, berlaku fallback AD-20 |
-| Heuristik risiko perintah shell dan isi allowlist proxy | epic-agent-shell, dalam batas default-deny AD-7 dan AD-20 |
+| Penegakan isolasi file, kredensial, dan jaringan sebelum dan sesudah izin internet umum | Spike 6.2 di HP target, dalam batas AD-14, AD-15, dan AD-20 |
 | Isi `SkillPolicy` untuk `baw` dan budget instruksi per skill | epic-skill-pihak-ketiga, dalam batas AD-21 |
 | Kebijakan rotasi, cooldown, dan sumber angka kuota per provider | epic-hemat-kuota, dalam batas AD-12 dan AD-23 |
 | Preset provider dan model gratis yang andal untuk tool calling | epic-chat-dan-provider / epic-hemat-kuota; butuh uji sendiri |
