@@ -53,3 +53,24 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 ### K13 — Projects di v1
 
 2026-11-22 — Pemilik produk menyetujui replan setelah membahas struktur **Project → Conversation**. Satu proyek dapat memiliki beberapa percakapan yang berbagi file, paket lokal, dan instruksi proyek, tanpa berbagi riwayat atau log chat. Chat biasa tetap tersedia tanpa proyek. Setelah konfirmasi, hapus chat menyisakan file proyek; hapus proyek membersihkan data milik proyek saja. Upgrade mempertahankan data yang sudah ada. Projects tidak menambah cakupan uji APK Epic 2 di Story 2.12.
+
+### K14 — CLI Linux musl dan glibc wajib di v1
+
+2026-12-04 — Pemilik menetapkan CLI Linux umum, termasuk glibc, sebagai syarat lulus rilis v1. Dalam target Linux arm64 non-root, satu APK harus memasang dan menjalankan paket nyata dari chat proyek pada lingkungan musl dan glibc, tanpa VPS, terminal manual, atau APK pendamping. Kesuksesan satu CLI JavaScript di Node Android tidak menggantikan salah satu bukti Linux.
+
+### K15 — Instalasi `baw` tidak wajib offline
+
+2026-12-05 — Pemilik tidak lagi mewajibkan instalasi offline `baw`. Story 6.6 tetap dalam cakupan Epic 6. Jalur instalasi harus menjaga verifikasi paket dan instruksi, persetujuan pengguna, dan pemisahan sesi vendor. Aturan importer offline untuk skill umum tidak berubah.
+
+### K16 — Pemasangan dan pemakaian `baw` tanpa dialog berulang
+
+2026-12-05 — Pemilik menyetujui satu persetujuan pemasangan revisi `baw` dan satu pairing per sesi. Persetujuan pairing menyebut operasi baca-saja dan tujuan vendor yang diizinkan; operasi itu tidak meminta dialog ulang selama sesi valid. Transaksi tetap memerlukan preview yang cocok dan persetujuan terpisah. Di HP, data sesi harus terbukti tidak bisa dibaca skill lain. Pilihan runtime dan penyimpanan terbuka; spike 6.10 adalah salah satu kandidat, bukan prasyarat.
+
+### K17 — Satu aturan izin untuk skill pihak ketiga
+
+2026-12-05 — Pemilik menyetujui aturan yang sama untuk semua skill Epic 6. Pengguna menyetujui pemasangan sekali per revisi setelah melihat sumber, versi, dan izin. Skill yang didukung boleh diunduh online; izin unduh tidak menjadi izin jaringan saat skill berjalan. Pakai izin yang sudah ada untuk operasi lokal yang diizinkan. Jika skill membutuhkan akun, pengguna menghubungkannya dan menyetujui operasi baca-saja serta tujuan layanan untuk sesi itu; jangan tampilkan dialog ulang selama izin itu masih berlaku. Akses baru dan aksi berisiko tetap perlu persetujuan yang sesuai; internet publik tanpa daftar host tetap per panggilan, dan transaksi tetap memerlukan preview yang cocok serta konfirmasi terpisah. Buktikan batas akses di HP tanpa mewajibkan runtime atau metode penyimpanan tertentu. `baw` tetap acuan uji, bukan pengecualian.
+
+### K18 — Integrasi `baw` tidak masuk Epic 6
+
+2026-12-05 — Pemilik membatalkan integrasi Binance Agentic Wallet (`baw`), bukan hanya syarat pemasangan offline. Story 6.6 ditutup sebagai dibatalkan. Penerimaan rilis memakai skill uji umum dan akun dummy, bukan pemasangan, pairing, atau operasi pada dompet vendor. Aturan izin K17, isolasi sesi di HP, dan uji konfirmasi transaksi tanpa dana nyata tetap berlaku.
+K18 menggantikan syarat acuan `baw` pada K5, K15, K16, dan K17; format Agent Skills dan alur umum tidak berubah.

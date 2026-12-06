@@ -1,0 +1,74 @@
+# Epic 5 — Web browsing. The owner tests the real default in 5.1 and accepts the signed release in 5.6.
+# Build and verify 5.1–5.5 on an Epic 5 branch; include browsing in the joint Epic 3–6 APK.
+# Rebase app/runner integration onto the Epic 3 changes before merging Epic 5.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Agent mencari, membaca, dan menjawab dengan sumber yang bisa dibuka"
+description = "Tracer: daftarkan web_search dan web_read di runner yang ada dan siapkan fixture provider serta transport web yang dipakai story berikutnya. Mode Automatic tanpa key sebagai default; kartu app menampilkan query dan tujuan sebelum setiap percobaan. Miliki penilaian dan deskripsi izin berlingkup tugas, termasuk saat resume; runner tetap pemilik kartu. Baca HTML publik lokal tanpa skrip atau subresource. Hanya URL persis dari pesan pengguna atau hasil pencarian tugas ini bebas kartu. Cek setiap redirect sebelum request dan hentikan sebelum tujuan baru sampai panggilan ke URL itu disetujui. Jawaban merujuk halaman yang dibaca; ketukan memakai dialog URL penuh yang sudah ada. Pemilik menguji default dari app Android."
+verify = "Pada fixture, Approve mengirim query, membaca satu hasil tanpa kartu kedua, dan menjawab memakai fakta yang hanya ada di badan halaman; ketukan sumber meminta konfirmasi. Decline tidak mengirim query dan memberi paling banyak satu balasan tanpa tool, tanpa eksekusi lanjutan (2.13). Redirect baru tidak dihubungi tanpa kartu. Pemilik mengulang alur di Android dengan DNS bawaan dan mode Automatic, tanpa backend opsional atau key pencarian, serta mencatat versi app dan hasil. Bila jalur default gagal, catat bukti dan bawa ke pemilik sebelum memilih pengganti; fixture tidak menggantikan uji Android."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-9--jalur-egress-lewat-url-dan-tampilan-ditutup"]
+covers = ["R1", "R2", "R3", "R4"]
+after = ["2.13"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Pembacaan halaman tetap aman saat isi dan tujuan berubah"
+description = "Perkuat pembaca dan batas izin 5.1 untuk halaman publik nyata: ekstraksi isi dan judul, kegagalan yang terlihat untuk respons tak didukung, serta batas unduhan, waktu dan hop. Pertahankan batas approval untuk tiap tujuan, termasuk setelah resume; izin URL tidak berpindah antartugas. Isi halaman dan hasil pencarian tetap data tool, bukan pemberi izin. Hasil ekstraksi dipakai 5.3; pembaca ini dipakai juga untuk hasil backend alternatif 5.4."
+verify = "Fixture app membaca URL persis dari pesan pengguna tanpa kartu, tetapi meminta kartu untuk tautan yang hanya ditemukan di halaman, URL dari tugas lain, dan tujuan redirect baru; Decline tidak mengirim request dan Approve hanya mengizinkan tujuan yang tampil. Respons di luar batas gagal dengan jelas; skrip dan aset remote tidak dimuat. Ketika isi halaman atau hasil pencarian meminta aksi berizin, buktikan aksi tidak berjalan saat menunggu atau setelah Decline, dan hanya berjalan setelah Approve pada percobaan terpisah."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-8--konten-tool-dan-web-adalah-data"]
+covers = ["R2", "R4"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Model mendapat kutipan halaman panjang, log tetap lengkap"
+description = "Hubungkan hasil ekstraksi 5.2 ke pemangkasan konteks 4.5 melalui hint teks. Pertahankan keluaran lengkap yang ditangkap dan URL sumber di log; asal dan penanda kutipan tetap jelas bagi model."
+verify = "Baca halaman fixture yang panjang namun masih di dalam batas pembaca. Request model berisi kutipan bertanda dan pasangan call/result tetap utuh; setelah app dibuka ulang, Log menampilkan seluruh keluaran yang ditangkap termasuk bagian akhir yang tidak dikirim ke model dan URL sumber."
+references = ["docs/context-extensions.md#epic-5-web-tool-output"]
+covers = ["R2"]
+after = [2, "4.5"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Pengguna bisa mengatur backend pencarian cadangan"
+description = "Tambahkan SearXNG dan Brave sebagai alternatif opsional setelah rute pencarian 5.1. Simpan key lewat SecretPort. Pakai gerbang runner dan lingkup izin 5.1 untuk query dan tujuan pada kartu; tujuan yang belum disetujui memerlukan persetujuan tersendiri. URL dari hasil backend diserahkan ke pembaca 5.2, tanpa kredensial backend. Jika semua backend gagal, tampilkan kegagalan bertipe dan jalan ke konfigurasi backend, tanpa mengarang hasil atau sumber."
+verify = "Dari UI, simpan lalu buka ulang konfigurasi fixture. Paksa default gagal; untuk tiap alternatif, buktikan query dikirim hanya sesudah tujuan diizinkan dan jawabannya memakai isi halaman dari salah satu hasil. Tolak tujuan baru dan pastikan tidak ada request. Uji kegagalan saat hanya default tersedia dan saat semua backend yang dikonfigurasi gagal: app menawarkan pengaturan tanpa mengarang sumber. Key tidak muncul di kartu, log, konteks model, atau request pembacaan halaman."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-15--secret-tidak-pernah-keluar-dari-konsumennya"]
+covers = ["R1"]
+after = [2]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Refactor sweep"
+description = "Rapikan hasil Epic 5 dari plan dan temuan review yang ditunda. Cakupan ditetapkan saat story dimulai; hanya cleanup, tanpa perubahan perilaku atau cakupan browsing."
+verify = "Suite JVM dan build debug lulus; daftar temuan yang ditunda tercatat selesai atau dipindah ke ticket baru."
+covers = []
+after = [1, 2, 3, 4]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 6
+type = "story"
+title = "APK browsing bertanda tangan lolos uji web di HP"
+description = "Uji default Automatic tanpa key dari app Android pada kandidat gabungan Epic 3–6 sebelum tag, tanpa menunggu penerimaan 4.7. Setelah 4.7 lulus, ulangi alur utama di HP memakai APK rilis bertanda tangan yang sama. 5.6 tidak membuat tag sendiri."
+verify = "Sebelum tag, alur cari–baca–jawab–buka sumber lulus di app Android dengan default Automatic, tanpa backend opsional atau key pencarian. Uji terkontrol mencakup halaman panjang dan penolakan aksi tanpa izin. Unduh APK gabungan dari GitHub Releases, cocokkan signer dan SHA-256 dengan bukti 4.7, lalu ulangi alur default tanpa key pada APK itu. Dialog memperlihatkan URL sumber lengkap; Cancel tidak membuka apa pun dan Open membuka URL itu. Catat hasil dengan digest APK. Fixture atau backend opsional tidak menggantikan bukti default."
+references = ["docs/release.md#6-cut-a-release"]
+covers = ["R1", "R2", "R3", "R4"]
+after = [5, "4.7"]
+hitl = true
+risk = "medium"

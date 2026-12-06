@@ -1,0 +1,134 @@
+# Epic 6 — Skill pihak ketiga. Fondasi izin 6.11 tidak menunggu Epic 3 atau Epic 5.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Pengguna memasang skill instruksi-saja dan agent memakainya"
+description = "Tracer: dari layar app, pengguna memilih skill fixture SKILL.md tanpa CLI. Kartu instal buatan app menampilkan identitas dan versi, runner mencatat persetujuan dan hasil, lalu app menyimpan versi yang disetujui beserta hash. Chat memakai instruksi skill yang terpasang melalui slot Pinned dari 4.5. Hanya pengguna bisa memulai instalasi. Katalog versi terpasang dan alur kartu ini dipakai 6.3 dan 6.4."
+verify = "Buka app Android, tolak kartu instal fixture dan pastikan skill tidak terpasang. Ulangi dengan Approve; setelah relaunch, chat dengan provider fixture menjawab memakai penanda dari SKILL.md dan Log menampilkan hasil instalasi. Uji bahwa permintaan model untuk memasang skill tidak memulai instalasi dan tidak ada CLI yang dijalankan."
+references = ["docs/context-extensions.md#epic-6-pinned-skill-instructions"]
+covers = ["R1"]
+after = ["2.8", "4.5"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "spike"
+title = "Buktikan batas eksekusi CLI pihak ketiga di HP"
+description = "Gunakan hasil 2.1 dan lifecycle 2.5 sebagai bukti kompatibilitas, bukan bukti isolasi. Dengan data dummy dan endpoint milik penguji, buktikan boundary Node/npm dan proses anak untuk jalur offline dan jalur internet publik yang disetujui. Pada jalur internet umum, berikan hanya paket skill, ruang sementara, dan salinan baca-saja input yang dipilih; jangan mount workspace atau kredensial. Catat desain yang lulus untuk 6.4 atau tahan story jika batas gagal atau belum teramati. Tidak membuka eksekusi skill produk."
+verify = "Pada HP arm64 target dan APK target SDK 37, catat OS, digest, dan hasil per cek. Tanpa izin endpoint publik tidak menerima trafik; dengan izin uji, satu panggilan menjangkau dua host publik tanpa daftar host sebelumnya. Dalam mode itu, endpoint privat/lokal, data app, workspace, data skill persisten dan fixture kredensial tetap tidak dapat dijangkau; file yang dipilih terbaca sebagai salinan baca-saja. Catat proses anak berhenti dan izin berakhir pada selesai, cancel dan timeout. Emulator atau hasil tidak teramati bukan bukti di HP."
+notes = ["Evaluasi 6.2 ditutup dengan NO-GO untuk rilis CLI lewat PRoot satu UID. Hasil diagnostik tidak meloloskan syarat rilis 6.4 atau batas proyek 9.1."]
+references = ["_bmad-output/initiative-lumynoid/tickets/epic-agent-shell/tickets/spike-buktikan-userland-android-dan-batas-isolasinya-plan.md"]
+covers = ["R1", "R3"]
+after = ["2.5"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Instruksi skill tetap utuh sepanjang tugas dan di bawah batas konteks"
+description = "Lanjutkan jalur Pinned dari 6.1: snapshot instruksi skill aktif yang hash-nya cocok saat tugas dimulai. Terapkan batas instruksi per skill dan masukkan seluruh instruksi ke estimasi konteks sebelum mengurangi riwayat. Snapshot yang sama berlaku di tiap putaran, pergantian provider, repair dan resume approval. Jangan muat kredensial atau versi yang belum disetujui."
+verify = "Tangkap request fixture dengan riwayat panjang dan beberapa skill. Riwayat lama boleh dibuang, tetapi instruksi proyek dan skill tetap utuh dan urut. Perubahan skill saat kartu menunggu tidak mengganti snapshot tugas semula; tugas baru memakai versi baru yang disetujui. Hash yang tidak cocok tidak pernah dikirim. Jika konteks wajib melebihi budget, app gagal jelas tanpa memanggil provider."
+references = ["docs/context-extensions.md#epic-6-pinned-skill-instructions"]
+covers = ["R1"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "CLI skill mendapat internet publik per panggilan tanpa membuka file atau kredensial"
+description = "Integrasikan batas runtime yang terbukti ke skill_run dan lanjutkan instalasi 6.1 untuk paket npm. Evaluasi 6.2 menolak PRoot satu UID sebagai batas isolasi. Kartu EGRESS milik app menyebutkan skill, perintah, input file yang dipilih pengguna, dan akses internet publik tanpa daftar host untuk panggilan itu. Terus tegakkan batas file, kredensial, dan jaringan lokal; jangan jalankan CLI jika batas gagal. Script instal mati secara default dan tidak mewarisi izin internet. Operasi terautentikasi lewat jalur terpisah yang hanya mengizinkan operasi dan tujuan sesuai kebijakan skill untuk dipakai 6.5 dan 6.6."
+verify = "Di HP, jalankan paket fixture melalui app: sebelum Approve, setelah Decline atau kedaluwarsa, dan pada panggilan baru tanpa izin, endpoint publik tidak menerima request. Approve mengizinkan beberapa host publik untuk panggilan yang tampil, tanpa akses ke jaringan lokal, workspace, dan kredensial; ganti input atau perintah setelah kartu dibuat dan buktikan izin lama tidak berlaku. Script instal yang tidak disetujui tidak berjalan. Jalur terautentikasi fixture tidak bisa menggunakan izin umum. Setelah selesai, batal, timeout atau gagal, tidak ada proses yang masih memegang izin."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-20--userland-berprofil-jaringannya-tertutup-secara-default"]
+covers = ["R1", "R3"]
+after = [2, 3, "2.13"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Aksi keuangan hanya diteruskan setelah preview yang cocok dan konfirmasi"
+description = "Dengan fixture tanpa dana nyata, pasang kebijakan aksi keuangan pada jalur terautentikasi dari 6.4. App mencatat preview sukses terikat ke tugas, versi skill dan argumen; kartu app merangkum aset, jumlah, tujuan dan jaringan. Tanpa preview yang cocok, aksi ditolak sebelum kartu. Validasi ulang saat melanjutkan tugas dan jangan replay setelah proses mati."
+verify = "Fixture mencatat nol execute sebelum Approve dan pada kasus hanya punya izin EGRESS, Decline, preview gagal, preview dari tugas lain, data berubah, persetujuan kedaluwarsa atau proses mati. Pada kasus Approve yang sah, hanya satu panggilan dengan aksi yang sama dengan preview sampai ke fixture. Teks keluaran skill tidak bisa membuat kartu atau memberi izin."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-21--skill-dipasang-oleh-pengguna-dan-dijalankan-lewat-kebijakannya"]
+covers = ["R1"]
+after = [4]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 10
+type = "spike"
+title = "Buktikan keyring Linux ARM64 pada runner terisolasi di HP"
+description = "Jawab untuk 6.6: dapatkah satu APK menjalankan Node Linux Alpine/musl ARM64 dengan modul native @napi-rs/keyring 1.2.0 dan menjaga entri dummy terpisah dari runner umum? Gunakan APK diagnostik offline, dependensi dengan versi dan hash tercatat, serta dua runner dengan UID berbeda dari app dan satu sama lain. Jika memakai PRoot, ukur batasnya pada Android stock; jangan ubah guard produksi, gunakan root, atau kembali ke UID app. Jangan jalankan baw atau hubungi vendor. Catat keputusan dan batas buktinya di plan spike untuk 6.6."
+verify = "Di HP arm64 target, catat OS, UID, digest APK dan input, serta hasil setiap tahap: start runner, start Node Linux, muat modul native, dan akses backend. Penulis menyimpan dan membaca entri dummy ber-ID uji unik; saat entri masih ada, pembaca membuktikan backend berfungsi dengan entri dummy miliknya sendiri lalu ditolak atau tidak menemukan entri penulis. Penulis masih bisa membacanya sesudah cek silang. Hapus entri uji dan laporkan hanya status, bukan isi. Catat GO, NO-GO, atau belum teramati; kegagalan memuat modul di pembaca bukan bukti isolasi, dan emulator bukan bukti HP."
+notes = ["Probe ASUS v0.2 membuktikan UID terpisah, native child, dan FD file scratch; belum menguji direktori, PRoot, atau npm. Jangan ulangi baseline itu sebagai hasil baru.", "Cek tambahan: paksa timeout dan pastikan proses uji berhenti; jangan laporkan seluruh batas lulus bila tahap lanjutan belum tercapai.", "Dropped: 2026-12-06 — Pemilik menghentikan spike ini setelah integrasi wallet 6.6 dibatalkan (K18). 6.10 bukan prasyarat rilis. Bukti diagnostik tetap tercatat di plan; isolasi keyring belum terbukti."]
+references = ["_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/spike-buktikan-batas-eksekusi-cli-pihak-ketiga-di-hp-plan.md", "https://registry.npmjs.org/@napi-rs%2fkeyring/1.2.0"]
+covers = ["R1"]
+after = [2]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 11
+type = "story"
+title = "Pengguna memakai skill dalam izin yang disetujui tanpa dialog ulang"
+description = "Pakai installer dan jalur CLI 6.4 serta gerbang keuangan 6.5. Satu kartu menampilkan sumber, revisi, dan izin sebelum memasang skill yang didukung dari artefak lokal atau unduhan online. Unduhan tidak memberi izin runtime atau menjalankan skrip yang tidak disetujui. Operasi lokal dalam izin tidak membutuhkan akun atau dialog ulang. Untuk skill berakun, persetujuan saat menghubungkan akun hanya mencakup operasi baca-saja dan tujuan layanan yang ditampilkan untuk skill, revisi, dan sesi itu. Perintah atau akses di luar izin perlu persetujuan sesuai kebijakan atau ditolak bila tidak didukung. Bagikan alur pemasangan ke 6.9."
+verify = "Di HP, pasang fixture CLI non-wallet dari artefak lokal dan sumber online, masing-masing dengan satu kartu sumber, revisi, dan izin. Pada kedua jalur, ulangi operasi lokal yang diizinkan tanpa akun atau dialog. Batal dan artefak yang berubah tidak memasang revisi; perintah atau argumen lokal yang tidak dikenal tidak berjalan dengan izin lama. Sambungkan akun dummy sekali dan lakukan dua operasi baca-saja yang diizinkan di tugas berbeda tanpa dialog. Operasi, tujuan, revisi, atau skill berbeda serta sesi yang kedaluwarsa atau dicabut tidak memakai izin lama. Jalur akun bisa menyimpan dan membaca penanda sesi dummy, tetapi skill lain dan CLI publik tidak bisa. Pada respons sukses maupun gagal, penanda tidak masuk log atau request model. Uji bahwa unggah file, hapus data, internet bebas, dan transaksi fixture 6.5 tidak lolos dengan izin pemasangan, lokal, atau sesi saja."
+references = ["docs/context-extensions.md#epic-6-local-cli-skills", "_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-20--userland-berprofil-jaringannya-tertutup-secara-default"]
+covers = ["R1", "R3"]
+after = [4, 5]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Skill acuan Binance Agentic Wallet tunduk pada kebijakan app"
+description = "Uji aturan umum 6.11 pada revisi baw dan SKILL.md yang terverifikasi. Gunakan pemasangan dan izin sesi yang sama, bukan pengecualian baw. Penguji dewasa yang memenuhi syarat melakukan pairing dan baca-saja di HP; data sesi tetap terisolasi. Gunakan gerbang 6.5 dan fixture tanpa dana nyata untuk aksi keuangan."
+verify = "Di HP, penguji yang memenuhi syarat menyetujui pemasangan sekali, melakukan pairing sekali, lalu menjalankan dua operasi baca-saja yang diizinkan tanpa dialog ulang. Sesi tidak valid tidak dapat dipakai. Dengan data dummy, jalur berwenang bisa menyimpan dan membaca sesi, skill lain tidak bisa membacanya, dan data sesi tidak muncul di log atau request model. Pada fixture tanpa dana nyata, hanya preview yang cocok dan Approve meneruskan tepat satu aksi."
+notes = ["Dibatalkan atas arahan pemilik (K18); riwayat story dipertahankan, bukan pekerjaan rilis."]
+covers = []
+after = []
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Pengguna meminta instalasi skill dari nama atau link di chat"
+description = "Hanya permintaan pengguna yang memulai alur. Nama saja memakai pencarian dan persetujuan query Epic 5; pengguna memilih sumber bila hasil ambigu. Link langsung melewati pencarian, bukan pemeriksaan sumber. Periksa SKILL.md dan metadata untuk revisi tetap dari sumber yang didukung tanpa menjalankan skrip atau memperlakukan hasil sebagai instruksi. Teruskan sumber dan revisi terpilih ke satu kartu pemasangan 6.11; jangan meminta persetujuan runtime hanya untuk memasang."
+verify = "Pada fixture Android, nama saja menemukan kandidat dan hanya revisi terpilih sampai ke kartu pemasangan; Decline pencarian tidak mengirim query. Link langsung tidak mengirim query. Satu kartu pemasangan menampilkan sumber, revisi, dan izin; Approve memasang revisi itu, Batal tidak mengubah daftar. Tolak sumber tak terverifikasi, perubahan artefak, dan dependensi yang tidak didukung; instruksi di hasil tidak bisa memulai instalasi."
+references = ["_bmad-output/initiative-lumynoid/tickets/epic-browsing-web/epic-browsing-web.md"]
+covers = ["R1", "R2"]
+after = [11, "5.2"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Refactor sweep"
+description = "Rapikan hasil rilis Epic 6 dari plan dan temuan review untuk 6.1–6.5, 6.9, dan 6.11. Cakupan cleanup ditetapkan saat story dimulai; jangan mengubah kebijakan izin, cakupan skill, atau mengurangi bukti isolasi."
+verify = "Suite yang mencakup instalasi, snapshot konteks, lifecycle, dan kartu aksi lulus; APK debug terbangun. Setiap temuan cleanup tercatat selesai atau punya tiket tersendiri."
+covers = []
+after = [1, 2, 3, 4, 5, 11, 9]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 8
+type = "story"
+title = "APK skill bertanda tangan lolos uji di HP"
+description = "Integrasikan Epic 6 ke main untuk APK gabungan Epic 3–6 dan ulangi verifikasi kandidat sebelum tag, tanpa menunggu penerimaan APK bertanda tangan. Setelah 4.7 dan 5.6 lulus, pemilik mengulang matriks skill pada APK GitHub Releases yang sama, tanpa tag tambahan."
+verify = "Cocokkan SHA-256 dan signer APK gabungan dengan bukti 4.7 dan 5.6. Uji upgrade dari rilis sebelumnya tanpa hapus data dan cek chat lama. Ulangi penemuan nama dan link, penggunaan instruksi, serta matriks 6.11: pemasangan lokal dan online masing-masing dengan satu kartu, operasi lokal dan baca-saja tanpa dialog ulang dalam izin, penolakan akses di luar izin, dan isolasi sesi dengan akun dummy. Ulangi uji 6.4: sebelum izin dan pada panggilan baru tanpa izin tidak ada koneksi; satu panggilan yang disetujui mencapai beberapa host publik tanpa membuka akses ke data privat. Ulangi uji konfirmasi transaksi 6.5 dengan fixture tanpa dana nyata. Catat bukti kandidat serta tag, versi, digest, fingerprint, perangkat, dan hasil APK rilis."
+references = ["docs/release.md#6-cut-a-release"]
+covers = ["R1", "R2", "R3"]
+after = [7, "4.7", "5.6"]
+hitl = true
+risk = "high"
