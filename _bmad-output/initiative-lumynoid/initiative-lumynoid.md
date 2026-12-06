@@ -35,7 +35,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - R11 (K9): Hasil kerja agent berupa halaman web/HTML atau file bisa dipratinjau di dalam app.
 - R12 (K9, K11, riset Rek 5): App hemat kuota: saat key/provider kena limit, key/provider berikutnya yang dikonfigurasi dipakai; tugas agent hanya memakai model yang mendukung tools; konteks dipangkas; sisa kuota dan status provider terlihat di app.
 - R13 (K13): Pengguna membuat proyek bernama dan membuka beberapa percakapan yang berbagi file, paket lokal, dan instruksi proyek, dengan riwayat AI dan log terpisah. Chat biasa tetap bisa dibuat tanpa proyek. Setelah konfirmasi, menghapus chat tidak menghapus data proyek; menghapus proyek menghapus file, paket, instruksi, dan semua chat serta log dalam proyek itu saja. Upgrade dari Epic 2 mempertahankan file, paket, chat, log, dan akses pratinjau yang sudah ada.
-- R14 (K14; keputusan instalasi paket 2026-11-27): Dari chat proyek, pengguna memasang paket dan menjalankan CLI Linux arm64 non-root yang kompatibel pada lingkungan musl dan glibc dari repositori yang didukung, tanpa bundel per paket atau skill. Kartu mengikat paket, versi, sumber, lingkungan, dan proyek; output serta status eksekusi terlihat. Paket bertahan saat proyek dibuka kembali dan tidak tersedia di proyek lain.
+- R14 (K14, K19; keputusan instalasi paket 2026-11-27): Dari chat proyek, pengguna memasang paket dan menjalankan CLI Linux arm64 non-root yang kompatibel pada lingkungan glibc dari repositori yang didukung, tanpa bundel per paket atau skill. Kartu mengikat paket, versi, sumber, lingkungan, dan proyek; output serta status eksekusi terlihat. Paket bertahan saat proyek dibuka kembali dan tidak tersedia di proyek lain.
 
 ## Constraints
 
@@ -57,7 +57,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 ## Done when
 
 - Penguji awam yang belum pernah melihat Lumynoid memasang APK dari GitHub Releases di HP sungguhan, mengisi API key-nya sendiri, lalu menyelesaikan satu chat biasa, satu tugas lewat tool coding di proyek, satu jawaban dari pencarian web, dan satu tugas terjadwal, tanpa melihat terminal dan tanpa membaca dokumentasi.
-- Pada satu APK bertanda tangan di HP arm64 tanpa root, dari chat proyek pengguna memasang dan menjalankan CLI nyata pada Linux musl dan Linux glibc. Di kedua lingkungan, uji skrip shell, CLI Node dan Python, binary native yang memakai libc target, serta eksekusi yang memakai input dan proses anak. Hasil dan status terlihat tanpa VPS, terminal manual, atau APK pendamping (R14).
+- Pada satu APK bertanda tangan di HP arm64 tanpa root, dari chat proyek pengguna memasang dan menjalankan CLI nyata pada Linux glibc. Uji skrip shell, CLI Node dan Python, binary native yang memakai libc target, serta eksekusi yang memakai input dan proses anak. Hasil dan status terlihat tanpa VPS, terminal manual, atau APK pendamping (R14).
 - Pada skenario uji, aksi merusak, aksi keuangan, dan pengiriman data keluar di luar izin yang berlaku menunggu persetujuan yang sesuai. Aksi tercatat di log; halaman web uji berisi prompt injection tidak dapat memberi persetujuan.
 - Pada APK rilis, pengguna memasang skill yang didukung dari sumber lokal dan online, masing-masing dengan satu persetujuan, lalu menjalankan operasi lokal yang diizinkan tanpa dialog ulang atau akun. Penguji menghubungkan akun dummy sekali dan menjalankan operasi baca-saja yang disetujui tanpa dialog ulang selama sesi valid. Uji dengan data dummy di HP membuktikan skill lain tidak dapat membaca sesi. Uji aksi keuangan memakai fixture tanpa dana nyata dan hanya diteruskan setelah preview yang cocok dan konfirmasi.
 - Dengan dua key/provider gratis yang dikonfigurasi, tugas tetap selesai saat key pertama kena limit, dan app menampilkan sisa kuotanya.
@@ -79,7 +79,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - Touch point unduhan rootfs dikelola epic-agent-shell. Paket npm untuk tool coding disediakan aplikasi. Akses registry npm untuk skill pihak ketiga dibuktikan di epic-skill-pihak-ketiga.
 - Touch point: layanan pencarian web — dipakai oleh tool cari; owner: epic-browsing-web.
 - Di luar cakupan v1: integrasi dan penerimaan Binance Agentic Wallet (`baw`), termasuk pemasangan dan pairing vendor (K18).
-- Touch point: repositori paket Linux arm64 musl dan glibc yang didukung — sumber paket yang dipasang sesuai kebutuhan proyek (R14), terpisah dari unduhan rootfs dan installer skill; owner: epic-paket-linux.
+- Touch point: repositori paket Linux arm64 glibc yang didukung — sumber paket yang dipasang sesuai kebutuhan proyek (R14), terpisah dari unduhan rootfs dan installer skill; owner: epic-paket-linux.
 - Touch point: GitHub Releases — kanal rilis setiap epic; owner: epic-chat-dan-provider.
 - Touch point: verifikasi developer Android (akun developer Google milik pemilik proyek) — pendaftaran nama package dan kunci tanda tangan; owner: epic-chat-dan-provider.
 - Tracer path: pengguna mengisi API key → mengirim chat → harness memanggil provider → agent memakai tool coding → kartu aktivitas dan, bila perlu, kartu konfirmasi tampil → jawaban mengalir ke chat.
@@ -98,7 +98,7 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - decisions — `_bmad-output/lumynoid-decisions.md`, Visi; Keputusan K1–K18; Masih terbuka; Urutan berikutnya
 - architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-1–AD-27; Consistency Conventions; Stack; Capability → Architecture Map; Deferred
 - Projects — [Epic 8 Projects](tickets/epic-projects/epic-projects.md) dan [AD-27: kepemilikan workspace, konteks, dan penghapusan](architecture-lumynoid/architecture-lumynoid.md#ad-27--project-memiliki-workspace-percakapan-memiliki-riwayat).
-- Paket Linux — [Epic 9: Instalasi paket Linux dari chat](tickets/epic-paket-linux/epic-paket-linux.md), prasyarat Rilis Publik v1; bukti penerimaan musl dan glibc ada di 9.7.
+- Paket Linux — [Epic 9: Instalasi paket Linux dari chat](tickets/epic-paket-linux/epic-paket-linux.md), prasyarat Rilis Publik v1; bukti penerimaan glibc ada di 9.7.
 
 ## Notes
 
@@ -141,3 +141,4 @@ Orang awam bisa menyuruh asisten AI di HP-nya sendiri, memakai kuota API milikny
 - Decision: 2026-12-05 — K17 memberlakukan alur izin yang sederhana untuk semua skill Epic 6, bukan hanya `baw`. Izin pemasangan, operasi lokal, dan akses akun tidak membuka akses baru, internet umum, atau transaksi. Aturan browsing Epic 5 dan runtime proyek Epic 9 tidak berubah.
 - Decision: 2026-12-05 — K18 membatalkan Story 6.6 dan mengeluarkan `baw` dari syarat Epic 6 dan rilis v1. Story 6.11 tetap membuktikan pemasangan dan izin skill umum; 6.8 mengulang uji pada APK rilis tanpa vendor dompet.
 - Decision: 2026-12-06 — Pemilik memilih satu tag `main` dan satu APK bertanda tangan untuk Epic 3–6, menggantikan rencana tag terpisah untuk browsing dan skill. [4.7](tickets/epic-hemat-kuota/tickets/story-apk-epic-4-bertanda-tangan-lolos-uji-dua-key-gratis-di-hp-plan.md) menyiapkan kandidat gabungan dan rilisnya; pengujian kandidat dijalankan sebelum tag. Penerimaan HP 3.9, 4.7, 5.6, dan 6.8 tetap dicatat per tiket pada SHA-256 APK rilis yang sama. Cakupan fitur dan syarat Epic 9 serta v1 tidak berubah.
+- Decision: 2026-12-06 — K19 menggantikan syarat musl pada K14: paket Linux pengguna hanya glibc arm64 (Debian stable); rootfs Alpine Epic 2 tetap untuk tool bawaan tanpa migrasi. Epic 9 membuktikan satu lingkungan pada satu APK; 9.7 tetap prasyarat Rilis Publik. Alasan: satu lingkungan menyederhanakan 9.1–9.7, dan image Debian slim arm64 terukur sekitar 30 MB terkompresi (belum diukur di HP). Binary musl statis tetap jalan di glibc. Risiko glibc di PRoot Android 15 (`set_robust_list`, seccomp) dicatat architecture dan diuji di 9.1. Persetujuan install, W^X, dan PRoot satu UID tanpa isolasi (2026-12-06) tidak berubah.
