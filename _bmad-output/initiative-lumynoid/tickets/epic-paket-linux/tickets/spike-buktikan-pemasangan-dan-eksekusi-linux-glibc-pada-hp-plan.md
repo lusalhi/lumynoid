@@ -3,14 +3,14 @@ title: 'Buktikan pemasangan dan eksekusi Linux glibc pada HP'
 type: chore
 ticket: 1
 created: '2026-12-06'
-status: draft
-baseline_revision: '1876f7ec2037c8f427706381fd66e91f7e1ce2cf'
+status: built
+baseline_revision: 'abca3637be0ce407dbdaae91ceb339a975ef8686'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/epic-paket-linux.md'
@@ -56,10 +56,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tools/userland/` -- skrip dan lock rootfs Debian minbase arm64 yang deterministik, mengikuti pola Alpine -- basis lingkungan glibc
-- [ ] `userland/src/main/assets/` dan `Rootfs.kt` -- spec rootfs kedua (glibc) dimuat terpisah, tanpa mengubah digest Alpine -- glibc dan Alpine hidup berdampingan dalam satu APK
-- [ ] `userland/src/checks/kotlin/.../UserlandChecks.kt` -- cek glibc: Batal, Approve+pasang paket nyata, jalankan executable dinamis, artefak rusak, Stop/timeout
-- [ ] `tools/userland-check/` -- izin INTERNET, daftar cek baru, string; hasil per cek ditampilkan untuk dicatat
+- [x] `tools/userland/` -- skrip dan lock rootfs Debian minbase arm64 yang deterministik, mengikuti pola Alpine -- basis lingkungan glibc
+- [x] `userland/src/main/assets/` dan `Rootfs.kt` -- spec rootfs kedua (glibc) dimuat terpisah, tanpa mengubah digest Alpine -- glibc dan Alpine hidup berdampingan dalam satu APK
+- [x] `userland/src/checks/kotlin/.../UserlandChecks.kt` -- cek glibc: Batal, Approve+pasang paket nyata, jalankan executable dinamis, artefak rusak, Stop/timeout
+- [x] `tools/userland-check/` -- izin INTERNET, daftar cek baru, string; hasil per cek ditampilkan untuk dicatat
 - [ ] Plan ini, bagian `## Decision` -- pilihan lingkungan, cara mengulang, hasil HP per cek, catatan untuk 9.2–9.4 (gagal juga hasil sah)
 
 **Acceptance Criteria:**
@@ -69,18 +69,92 @@ context:
 
 ## Implementation Notes
 
+- Rootfs glibc: `tools/userland/build-debian-rootfs.sh` (mmdebstrap, `--variant=minbase`, arm64) dengan `debian-inputs.lock` (snapshot, keyring dan digest-nya, epoch) dan `debian-packages.tsv` (78 paket, versi, SHA-256 `.deb`). Skrip gagal jika daftar paket atau digest arsip berbeda dari lock dan `lumynoid-userland-glibc.properties`. Dua build berturut-turut menghasilkan digest yang sama.
+- `Rootfs.kt`: `RootfsSpec.load(assets, properties)` dengan default Alpine; spec glibc dimuat dari `lumynoid-userland-glibc.properties`. Properti, digest, dan alur Alpine tidak berubah.
+- `UserlandRuntime.kt`: `startWorkspaceGuest` dan parameter `prootOptions` (default kosong, argv Alpine tetap identik) agar instance kedua bisa memakai `-0`, bind `/proc`, dan PATH sbin. Tidak ada tool produk baru.
+- `userland/build.gradle.kts`: `buildGlibcRootfs` dan `stageGlibcFixture`, hanya dipanggil oleh `mergeDebugAssets` launcher. CI dan `:userland:assembleDebugAndroidTest` tidak membutuhkan mmdebstrap atau akses ke snapshot.debian.org.
+- `UserlandChecks.kt` dan `GlibcSupport.kt`: lima cek glibc yang mengembalikan temuan untuk laporan. `AptProxy` adalah proxy loopback yang menghitung koneksi, permintaan, dan `.deb` yang diubah, menyajikan `.deb` yang diubah satu bit, atau menahan unduhan. Hanya `deb.debian.org` yang bisa dicapai, dan hop hulunya HTTPS.
+- Launcher: izin INTERNET (hanya di manifest launcher), hasil per cek disertai temuan, perangkat, OS, kernel, ukuran halaman, build, dan SHA-256 APK, dan setiap hasil ditulis ke logcat (tag `LumynoidChecks`). Cek glibc tidak ditambahkan ke instrumentation karena butuh INTERNET dan fixture Debian.
+- Perintah verifikasi pada plan ini menulis `:userland-check:assembleDebug`, tetapi path proyeknya `:userland-check`.
+- Dua cek Alpine lama gagal di build ini, bukan karena perubahan ini: `approvalDenialThenInstallAndBuiltInOperations` dan `codingReplaceRequiresCurrentApproval` mengharapkan `TaskFailed(APPROVAL_DENIED)`, padahal sejak `3aec09f` (teks alternatif setelah Tolak) tugas berakhir `TaskFinished`. Cek glibc memakai `assertDeclined`, yang menerima keduanya dan memeriksa bahwa persetujuan ditolak dan tool tidak berjalan.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Review pass 1 (quick, Opus subagent): 0 high, 4 medium, 3 low patched, 4 rejected.
+
+| Finding | Verdict / route | Evidence and change |
+| --- | --- | --- |
+| Hasil HP kosong, AC 1 belum terpenuhi | false / rejected | Plan menahan task HP tanpa centang dan Verification menyebut run pemilik; status `in-review` tidak mengklaim AC terpenuhi. Penerimaan HP dinilai di present. |
+| Timeout 5 dtk tidak membuktikan unduhan ditahan | medium / patch | Cek batal menunggu `stalled`, cek timeout tidak. Bila apt butuh >5 dtk sebelum meminta `.deb`, hasil lulus tanpa bukti. Perpanjang deadline dan tegaskan `stalled.count == 0`. |
+| Penegasan arsip diubah tidak pernah disajikan terlalu lemah | medium / patch | `proxy.requests` menghitung semua GET termasuk indeks `apt-get update`. Hitung respons `.deb` yang diubah terpisah dan tegaskan > 0. |
+| `PROOT_NO_SECCOMP` hanya dicoba di cek 1 | medium / patch | Jika seccomp merusak glibc, cek 2–5 gagal karena sebab yang sama dan 9.2–9.4 tidak tahu apakah apt, dpkg, dan jq jalan tanpa seccomp. Bila ulang di cek 1 berhasil, cek berikutnya memakai `PROOT_NO_SECCOMP=1` dan mencatatnya. |
+| `keyring_url` memakai pool live | medium / patch | Versi keyring bisa hilang dari pool sehingga build gagal. Berkas yang sama ada di snapshot.debian.org dan digest `9ea7778e…c7fac` cocok (dicek). Ganti URL. |
+| Perangkat, OS, dan digest APK tidak bisa disalin | low / patch | `details` memakai `textIsSelectable`, `device` tidak; penguji harus mengetik SHA-256 64 karakter. Tambahkan `textIsSelectable` ke `device`. |
+| Logcat memotong hasil panjang | low / patch | `Log.i` memotong sekitar 4 KB; pesan gagal cek 1 memuat dua blok tail. Pecah per potongan. |
+| `AptProxy.bytes` dan `apkDigest` tidak pernah dibaca | low / patch | Hapus dua properti mati dan sesuaikan catatan. |
+| Loop STALL tidak mendeteksi apt menutup koneksi | low / rejected | `Socket.isClosed` memang tidak berubah saat peer menutup; thread dan koneksi upstream tertahan sampai `Fixture.close()`, yang menutup proxy. Tidak ada dampak di luar satu run uji. |
+| `lumynoid-userland-glibc.properties` ikut APK produk | low / rejected | Plan menamai lokasi itu; berkas 4 baris tanpa efek. Memindahkannya butuh source set baru. |
+| Catatan Implementation Notes menyebut path yang sama dua kali | low / rejected | Perbaikannya mengedit plan build ini. |
+| Dua cek Alpine lama gagal di launcher (11/13) | medium / defer | Dilaporkan implementer: `approvalDenialThenInstallAndBuiltInOperations` dan `codingReplaceRequiresCurrentApproval` masih mengharapkan `APPROVAL_DENIED`, padahal sejak `3aec09f` task ditolak berakhir `TaskFinished`. Ada sebelum perubahan ini. |
 
 ## Design Notes
 
 Alasan memakai instance `UserlandRuntime` kedua: constructor sudah menerima `RootfsInstaller` terpisah, jadi spike tidak memperkenalkan abstraksi lingkungan produk. Abstraksi itu keputusan 9.2–9.3 setelah hasil di sini.
 
+## Decision
+
+**Lingkungan.** Debian stable (trixie 13.8) arm64 `minbase`, dirakit dengan mmdebstrap dari `snapshot.debian.org` 20261121T100000Z. Trust anchor adalah `debian-archive-keyring_2025.1_all.deb` yang digest-nya dipin di `debian-inputs.lock`. Arsip: `lumynoid-rootfs-debian-trixie-minbase-20261121-r1-arm64.tar.gz`, 31,598,273 byte, SHA-256 `9abe69af1d07826ba8c6b9c9dcd6e380eaf7926891b37117f10026778faf1407`, terpasang 99.3 MiB. Dokumentasi, manual, dan terjemahan dikecualikan lewat `dpkg.cfg.d` (tanpa itu arsip 47.6 MB). Rootfs Alpine Epic 2 tidak berubah (SHA-256 `333bcbdb...f006`).
+
+**Cara kerja.** Paket dipasang oleh `apt-get install` di dalam PRoot: tanda tangan Release diverifikasi apt (`debian-archive-keyring`), digest `.deb` diverifikasi apt sebelum dpkg berjalan. Sumber: `http://deb.debian.org/debian` (`trixie`, `trixie-updates`) dan `debian-security` (`trixie-security`), bukan snapshot. HTTP dipilih agar rootfs tidak membutuhkan `ca-certificates`; integritas datang dari tanda tangan. Tidak ada fallback unduhan di sisi app karena apt/dpkg berjalan tanpa root di PRoot.
+
+Opsi guest untuk apt/dpkg, selain argv 2.5 yang tetap: `-0` (dpkg dan apt menolak berjalan tanpa root), `--link2symlink` (dpkg membuat hard link saat mengganti file, dan Android dapat menolak `link()`), bind `/proc`, `/dev/urandom`, `/dev/zero`, PATH `/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin` (dpkg menolak berjalan jika `ldconfig` tidak ada di PATH), `HOME=/root`, `DEBIAN_FRONTEND=noninteractive`. Rootfs membawa `apt.conf.d/99lumynoid` (`APT::Sandbox::User "root"`, tanpa recommends), `resolv.conf` tetap (1.1.1.1, 8.8.8.8, karena Android tidak punya `/etc/resolv.conf`), `hosts`, dan `hostname`.
+
+**Mengulang.**
+1. Prasyarat build: `mmdebstrap`, `sudo -n`, `curl`, `dpkg-deb`, dan `qemu-user-static` jika bukan arm64.
+2. `./gradlew :userland-check:assembleDebug` membangun rootfs Debian dan APK **Lumynoid Test**. Rootfs yang dihasilkan harus cocok dengan `lumynoid-userland-glibc.properties`.
+3. `adb install -r tools/userland-check/build/outputs/apk/debug/userland-check-debug.apk`, buka **Lumynoid Test** di Wi-Fi, ketuk **Jalankan tes**. Lima cek terakhir (berawalan "glibc:") adalah cek spike ini. Laporan di layar bisa dipilih dan disalin; logcat tag `LumynoidChecks` memuat hasil yang sama.
+4. Mengubah lock atau paket: `LUMYNOID_ROOTFS_UPDATE=1 tools/userland/build-debian-rootfs.sh <direktori>`, tinjau selisih `debian-packages.tsv`, lalu salin `size` dan `sha256` ke `lumynoid-userland-glibc.properties`.
+5. Jika cek pertama gagal, cek itu mengulang sekali dengan `PROOT_NO_SECCOMP=1` dan melaporkan kedua hasilnya, untuk memisahkan masalah seccomp Android dari masalah glibc.
+
+**Hasil emulator (hanya pemanasan).** Redroid arm64 Android 14 (API 34), kernel 7.0.0-1017-oracle, halaman 4 KiB, SELinux dan seccomp mati, jadi risiko `set_robust_list` tidak teruji. APK `ba841b1268c5690356d9d534b692702a76ab7745ba790cc44b2dead73b8f1b84 (dijalankan ulang setelah patch review)`. Lima cek glibc lulus; launcher menunjukkan 11/13 karena dua cek Alpine lama gagal (`TaskFinished` tidak bisa di-cast ke `TaskFailed`, sebab sebelum 9.1, ditunda ke `deferred-work.md`):
+
+| Cek | Hasil emulator |
+|-----|----------------|
+| Rootfs: Batal, persetujuan, executable dinamis | Lulus. Batal membuka 0 sumber dan 0 instalasi. `/bin/sh`, `getconf` (glibc 2.41), `LD_TRACE_LOADED_OBJECTS` memuat `/lib/ld-linux-aarch64.so.1` dan `libc.so.6`. PT_INTERP `/lib/ld-linux-aarch64.so.1`. |
+| Batal paket | Lulus. 0 koneksi, 0 proses tamu, status dpkg dan daftar apt tidak berubah. |
+| Pasang `jq` | Lulus. `jq 1.7.1-6+deb13u4`, `libjq1`, `libonig5 6.9.9-1+b1`. Unduh `.deb` 411 kB, +1.3 MB terpasang; indeks apt 10.2 MB. `jq` dinamis menulis `jq-out.json` di workspace. |
+| Digest salah | Lulus. Satu bit diubah di `.deb`: apt keluar 100 dengan "Hash Sum mismatch", `dpkg --audit` bersih, status dpkg tidak berubah, `jq` tidak terpasang. Ulang tanpa gangguan berhasil. |
+| Stop/timeout | Lulus. Timeout dan batal menghentikan pohon proses dengan cucu terpisah. Saat unduhan `.deb` ditahan, batal dan timeout 20 dtk menghentikan apt dan metode `http`-nya tanpa instalasi parsial. |
+
+**Hasil HP arm64 SDK 37 (belum ada; diisi pemilik).** Perangkat: ____. OS dan patch: ____. Digest APK: ____.
+
+| Cek | Hasil | Catatan |
+|-----|-------|---------|
+| glibc: rootfs, loader ld-linux, executable dinamis | ____ | |
+| glibc: Batal tidak membuka koneksi | ____ | |
+| glibc: apt memasang `jq`, executable menulis ke workspace | ____ | |
+| glibc: arsip digest salah ditolak, ulang berhasil | ____ | |
+| glibc: batal dan timeout menghentikan semua turunan | ____ | |
+
+Gagal juga hasil sah. Catat teks kegagalan dan, jika ada, hasil `PROOT_NO_SECCOMP=1` dari cek pertama. Keputusan 9.2–9.4 bergantung pada tabel ini, terutama cek pertama (seccomp Android 15 dan `set_robust_list`).
+
+**Catatan untuk 9.2–9.4.**
+- Pemasangan ke `/usr` bersama berarti semua proyek berbagi paket. Pemisahan per proyek (9.5) butuh salinan rootfs per proyek (sekitar 100 MiB terpasang), atau `dpkg --root` per proyek, atau lapisan tulis per proyek. Belum diputuskan.
+- Tiap pemasangan membutuhkan `apt-get update`: 10.2 MB unduhan dan sekitar 141 MiB `var/lib/apt/lists` dan `var/cache/apt` (cache `pkgcache.bin`). Paket `jq` sendiri hanya 1.1 MiB. Hapus daftar dan cache setelah pasang, atau terima biayanya.
+- `apt-get update` keluar 0 walau semua indeks gagal diunduh (hanya peringatan `W:`); gunakan `--error-on=any`. Tanpa itu kegagalan baru muncul sebagai "Unable to locate package".
+- Kartu persetujuan harus muncul sebelum `apt-get update` (egress). Daftar paket dan ukuran ("Need to get") baru diketahui setelah update, jadi kartu persetujuan sebelum update hanya bisa menunjukkan nama paket, sumber, dan lingkungan, kecuali alurnya dibagi dua persetujuan.
+- Apt mengunduh langsung dari `deb.debian.org` dan resolver guest memakai `resolv.conf` yang dibakukan, bukan DNS Android. Hasilnya di HP menentukan apakah DNS privat atau VPN perlu ditangani.
+- `-0` sendiri cukup untuk memasang `jq` di Redroid; `--link2symlink` dipertahankan karena dpkg memakai hard link saat mengganti file yang sudah ada (misalnya `libc6`), yang tidak diuji.
+- Membatalkan saat unduhan menghentikan apt dan metode `http` tanpa meninggalkan instalasi parsial; membatalkan di tengah dpkg tidak diuji.
+- HTTPS ke mirror butuh `ca-certificates` dan membuat proxy uji tidak bisa menyajikan arsip yang diubah (CONNECT).
+- Build rootfs glibc membutuhkan mmdebstrap, sudo, dan snapshot.debian.org; belum ada di CI. Pin ke snapshot menjaga digest tetap sama, tetapi paket yang dipasang pengguna datang dari arsip hidup.
+
 ## Verification
 
 **Commands:**
-- `./gradlew :userland:testDebugUnitTest :tools:userland-check:assembleDebug` -- expected: BUILD SUCCESSFUL
+- `./gradlew :userland:testDebugUnitTest :userland-check:assembleDebug` -- expected: BUILD SUCCESSFUL
 
 **Manual checks (if no CLI):**
 - Pemilik menjalankan **Lumynoid Test** di HP arm64 SDK 37 dan melaporkan hasil per cek; emulator saja tidak cukup.
