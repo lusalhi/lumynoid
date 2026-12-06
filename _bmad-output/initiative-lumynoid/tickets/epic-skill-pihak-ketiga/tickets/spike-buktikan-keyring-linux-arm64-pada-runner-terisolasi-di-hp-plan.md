@@ -3,7 +3,7 @@ title: 'Spike 6.10 — Isolated Linux ARM64 keyring on Android'
 type: feature
 ticket: 10
 created: '2026-12-04'
-status: in-progress
+status: dropped
 baseline_revision: '065d3fcc6c9baa78fe7c97b17104ad2f93eb725e'
 route: full
 route_source: auto
@@ -87,7 +87,7 @@ context: []
 
 - Android 16 / SDK 36. App UID `10387`, writer UID `99845`, reader UID `99846`; all three differ. The reader service bound but did not start its child process.
 - Writer reached `NODE_OK` and `ADDON_OK`, then `FAIL WRITER_BACKEND`, exit `1`. Neither cleanup was confirmed. Sanitized stderr mentioned PRoot and a permission error; that does not identify the failing operation or the OS cause.
-- NO-GO for this candidate: PRoot ran the pinned Linux ARM64 Node and loaded the native addon in the isolated writer, but successful synthetic storage and cross-runner isolation were not demonstrated. `WRITER_BACKEND` combines entry creation, write, and readback; distinguish those stages before choosing a fix. Timeout cleanup was not exercised. Keep 6.10 in progress and 6.6 blocked.
+- NO-GO for this candidate: PRoot ran the pinned Linux ARM64 Node and loaded the native addon in the isolated writer, but successful synthetic storage and cross-runner isolation were not demonstrated. `WRITER_BACKEND` combines entry creation, write, and readback; the failing stage was not distinguished in this result. Timeout cleanup was not exercised.
 
 **Probe v2 (handset result pending):**
 
@@ -99,7 +99,7 @@ context: []
 
 - Android 16 / SDK 36. App UID `10387`, writer UID `99851`, reader UID `99852`. The isolated writer reached `NODE_OK` and `ADDON_OK`, then `FAIL WRITER_ENTRY`, exit `1`.
 - The native `Entry` constructor failed before the fixture attempted a write or readback. The reader did not start and cleanup was not confirmed. The filtered PRoot permission hint does not identify the native error or which Linux backend was selected.
-- NO-GO for this credential backend on the tested candidate; no cross-runner result. This does not negate the observed isolated Linux Node startup and native addon load. 6.10 stays in progress and 6.6 stays blocked.
+- NO-GO for this credential backend on the tested candidate; no cross-runner result. This does not negate the observed isolated Linux Node startup and native addon load.
 
 **File-only candidate v3 (owner requested; handset result pending):**
 
@@ -112,4 +112,4 @@ context: []
 
 - Android 16 / SDK 36. App UID `10388`, writer UID `99869`, reader UID `99870`. The isolated writer reached `NODE_OK` and then `FAIL WRITER_DIR EACCES`, exit `1`.
 - The writer was denied permission to create its test directory under the runner's default temporary root. The probe did not write a file or start the reader. The report does not identify which permission rule caused the denial.
-- NO-GO for the default temporary directory on this candidate. This does not negate Linux Node startup or rule out other ways of providing a dedicated writable directory. File persistence, the built-in vendor fallback, and cross-runner access remain unverified. 6.10 stays in progress and 6.6 stays blocked.
+- NO-GO for the default temporary directory on this candidate. This does not negate Linux Node startup or rule out other ways of providing a dedicated writable directory. File persistence, the built-in vendor fallback, and cross-runner access remain unverified.
