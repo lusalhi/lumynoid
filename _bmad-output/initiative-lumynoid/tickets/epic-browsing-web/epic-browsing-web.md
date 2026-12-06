@@ -9,6 +9,7 @@ companions:
   - docs/context-extensions.md
 after: []
 refined: true
+status: done
 risk: medium
 ---
 
@@ -66,3 +67,4 @@ Pengguna mendapat jawaban dari web terkini beserta sumbernya, tanpa agent mengen
 - Decision: 2026-11-26 — Kerjakan dan verifikasi 5.1–5.5 di branch Epic 5 tanpa menunggu Epic 3. Tag bersama 3.9/4.7 tidak membawa browsing. Rebase integrasi app dan runner ke perubahan Epic 3 sebelum merge Epic 5; 5.6 menunggu 4.7.
 - Decision: 2026-11-29 — [Automatic (no API key)](../../plan-keyless-web-search.md) menggantikan DuckDuckGo HTML sebagai default untuk 5.1 dan 5.6 setelah DuckDuckGo gagal di HP dan pemilik memilih jalur anonim. Automatic merotasi Exa, Parallel, Firecrawl, dan Keenable; tiap percobaan tetap butuh persetujuan untuk query dan tujuan persis. DuckDuckGo tetap pilihan manual. Bukti 5.1: pemilik lulus di Android dengan DNS bawaan, lewat Exa di mode Automatic. Uji APK bertanda tangan 5.6 tetap terpisah.
 - Decision: 2026-12-06 — Epic 5 ikut tag gabungan Epic 3–6, menggantikan keputusan bahwa browsing memakai tag terpisah. Uji kandidat Android dengan default Automatic tanpa key tetap wajib sebelum tag dan tidak menunggu penerimaan 4.7. Uji HP 5.6 memakai APK yang sama setelah penerimaan 4.7.
+- Decision: 2026-12-06 — Pemilik menandai 5.6 done tanpa tag dan tanpa uji APK bertanda tangan di HP. Epic ditutup tanpa bukti penerimaan rilis.

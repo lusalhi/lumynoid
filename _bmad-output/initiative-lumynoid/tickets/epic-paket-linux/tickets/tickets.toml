@@ -6,7 +6,6 @@ type = "spike"
 title = "Buktikan pemasangan dan eksekusi Linux musl dan glibc pada HP"
 description = "Tracer diagnostik: gunakan runtime PRoot dan lifecycle 2.5; isolasi keamanan tidak diperlukan (keputusan 2026-12-06). Di satu APK pada HP arm64 tanpa root, pilih kandidat lingkungan Alpine musl dan satu distro glibc yang didukung. Untuk masing-masing, setujui paket nyata yang belum dibundel, unduh dan verifikasi, pasang, lalu jalankan executable dinamis dengan libc target dan tulis hasil ke workspace uji. Patuhi W^X. Catat pilihan, cara mengulang uji, serta hasil untuk 9.2–9.4."
 verify = "Di HP arm64 dan APK target SDK 37, untuk setiap lingkungan Batal tidak mengunduh paket; Approve memasang paket asli dari repositori terkait, executable memakai interpreter ELF dan libc yang sesuai, dan menghasilkan file di workspace aktif. Proses anak berhenti saat batal atau timeout. Catat perangkat, OS, digest APK, lingkungan dan hasil per cek; emulator saja tidak cukup."
-unknown = "Belum ada kandidat terbukti untuk kedua libc dalam satu APK dengan akses tulis workspace aktif. PRoot satu UID dipakai tanpa isolasi keamanan."
 references = ["_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml"]
 covers = ["R1", "R2"]
 after = ["2.5", "6.2"]
