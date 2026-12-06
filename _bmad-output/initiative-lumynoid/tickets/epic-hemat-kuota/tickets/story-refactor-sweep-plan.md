@@ -3,7 +3,7 @@ title: '4.6 — Epic 4 refactor sweep'
 type: refactor
 ticket: 6
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: 'c55d45882ae4f01380eeca63bb34275cb1b3bc9f'
 route: oneshot
 route_source: auto

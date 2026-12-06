@@ -3,7 +3,7 @@ title: 'Story 5.4 — Pengguna bisa mengatur backend pencarian cadangan'
 type: feature
 ticket: '4'
 created: '2026-11-26'
-status: built
+status: done
 baseline_revision: '171509f36b30142ffeffdf1078355e82495890b8'
 route: full
 route_source: auto

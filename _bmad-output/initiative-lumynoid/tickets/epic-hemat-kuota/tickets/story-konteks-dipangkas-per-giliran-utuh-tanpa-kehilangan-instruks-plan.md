@@ -3,7 +3,7 @@ title: '4.4 — Trim model context without losing project instructions'
 type: feature
 ticket: 4
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: '8ea584b3c8d5b1020d488d4d7acfc8e789de55bc'
 route: full
 route_source: auto

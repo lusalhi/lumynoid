@@ -3,7 +3,7 @@ title: '4.3 — Show provider status and remaining quota'
 type: feature
 ticket: 3
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: '92b7b0b2b431dcf83b682d260f5a2da253e5a479'
 route: full
 route_source: auto

@@ -3,7 +3,7 @@ title: '4.5 — Shorten long tool output in model context'
 type: feature
 ticket: 5
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: '8644887b846c38d35a87d5b6574efe0dcd6aa83e'
 route: full
 route_source: auto

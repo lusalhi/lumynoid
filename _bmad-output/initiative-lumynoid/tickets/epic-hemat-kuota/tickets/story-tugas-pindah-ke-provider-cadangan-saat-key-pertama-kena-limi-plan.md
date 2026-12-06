@@ -3,7 +3,7 @@ title: '4.1 — Continue a task on a backup provider'
 type: feature
 ticket: 1
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: '90ff5c8e9b796f341b94fb2017919fa22c043372'
 route: full
 route_source: auto

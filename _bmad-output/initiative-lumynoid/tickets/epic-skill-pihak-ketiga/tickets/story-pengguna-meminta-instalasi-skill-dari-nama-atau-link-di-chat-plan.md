@@ -3,7 +3,7 @@ title: 'Story 6.9 — Install a skill by name or link from chat'
 type: feature
 ticket: 9
 created: '2026-12-05'
-status: built
+status: done
 baseline_revision: '800284654c9cba7e63090884b21dd34eb7620a73'
 route: full
 route_source: auto

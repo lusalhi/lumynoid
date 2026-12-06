@@ -3,7 +3,7 @@ title: 'Story 5.2 — Pembacaan halaman tetap aman saat isi dan tujuan berubah'
 type: feature
 ticket: '2'
 created: '2026-11-26'
-status: built
+status: done
 baseline_revision: '70a00780bcd5a379722106f4dfe87dabee1a2a48'
 route: full
 route_source: auto

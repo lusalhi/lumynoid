@@ -3,7 +3,7 @@ title: 'Story 5.3 — Model mendapat kutipan halaman panjang, log tetap lengkap'
 type: feature
 ticket: '3'
 created: '2026-11-26'
-status: built
+status: done
 baseline_revision: 'bf81d33d2bd9d6d4182c37a85eaacfcb1eb30149'
 route: oneshot
 route_source: auto

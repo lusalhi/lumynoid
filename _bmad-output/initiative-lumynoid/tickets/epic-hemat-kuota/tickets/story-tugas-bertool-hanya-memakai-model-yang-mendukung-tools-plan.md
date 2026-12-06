@@ -3,7 +3,7 @@ title: '4.2 — Route tool requests to models that support tools'
 type: feature
 ticket: 2
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: '97ba57364b548544fb7981e8329949a8e7d9c2f6'
 route: full
 route_source: auto
