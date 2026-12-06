@@ -3,7 +3,7 @@ title: 'Jadwal harian dan mingguan tetap terpasang setelah HP restart'
 type: feature
 ticket: '2'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: 'dd1d3a5dd21924020d432c9467cb86908f891b88'
 route: full
 route_source: auto

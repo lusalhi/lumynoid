@@ -3,7 +3,7 @@ title: 'Permission, battery, and autostart onboarding for schedules'
 type: feature
 ticket: '7'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'c0b02adfe0bc988659ff8e5dc2f2a869054e50ce'
 route: full
 route_source: auto

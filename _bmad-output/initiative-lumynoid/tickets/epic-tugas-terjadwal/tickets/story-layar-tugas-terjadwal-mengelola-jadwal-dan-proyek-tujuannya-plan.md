@@ -3,7 +3,7 @@ title: 'Scheduled tasks screen manages schedules and target projects'
 type: feature
 ticket: '3'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '5ff58571d3da3a969866afa67ca1fe2a8effe7f3'
 route: full
 route_source: auto

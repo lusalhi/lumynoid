@@ -3,7 +3,7 @@ title: 'Scheduled runs awaiting approval or failing notify the user'
 type: feature
 ticket: '5'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '1c4e1ac3d20e0da11e567ebb07103b244e9b3a47'
 route: full
 route_source: auto

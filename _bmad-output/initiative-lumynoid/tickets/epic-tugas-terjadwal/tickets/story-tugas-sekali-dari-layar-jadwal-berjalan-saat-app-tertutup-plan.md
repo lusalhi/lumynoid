@@ -3,7 +3,7 @@ title: 'Tugas sekali dari layar jadwal berjalan saat app tertutup'
 type: feature
 ticket: '1'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: 'd1f95a20ab47f04a9ee433eaa1db612122243254'
 route: full
 route_source: auto
