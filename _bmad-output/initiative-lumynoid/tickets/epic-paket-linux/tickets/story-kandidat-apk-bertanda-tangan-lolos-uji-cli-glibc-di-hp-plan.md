@@ -33,6 +33,9 @@ Oneshot: a two-line version bump; the rest is the release run and the owner's ph
 - `v0.4.1` (2026-11-23) is the last release: `versionCode` 7, Room schema 7. This candidate has schema 9 and is the first signed APK carrying Epics 3–6 as well as Epic 9.
 - The release job that builds and publishes the Debian rootfs has never run (`docs/release.md` step 6). If it rejects the tag, delete the tag, fix, and cut again.
 
+- Released 2026-12-07: PR #21 merged and tagged `v0.5.0` at `62eb9357263c30fe963aa8db261fc4d27237918e`; release run 47777607219 passed `verify`, `build` and `publish`; pre-release https://github.com/lusalhi/lumynoid/releases/tag/v0.5.0.
+- Downloaded assets: all 8 `SHA256SUMS` entries OK; APK SHA-256 `d43b00ad043453d467d55c7e2965a12d0170952f51d54c266865af6e374f1536`; signer `193903aa562f76b088b0f0ae605c7b21635c47591d9edc9356a0b4ed2873dcb4` passes `check_release.py apk` (package, versionCode 8, arm64-v8a only); rootfs 31,598,273 bytes, SHA-256 matches the pin.
+
 ## Release steps (after the owner confirms)
 
 ```
@@ -68,7 +71,7 @@ Review pass 1 (quick, omp openai-codex/gpt-6.2-sol high): 5 findings, 1 false, 4
 **Manual checks (HP arm64, pemilik).** Catat revisi, versi, digest, signer, perangkat, lingkungan, dan hasil per cek.
 
 0. Sebelum memperbarui: di `v0.4.1` bertanda tangan, jalankan setup runtime (Alpine) dan satu operasi bawaan di sebuah proyek. Catat chat dan proyek yang ada, serta ukuran data app di Pengaturan Android.
-1. Pasang `v0.5.0` di atasnya tanpa uninstall. Buka app: chat, proyek, dan provider tetap ada, dan sebelum setup apa pun ukuran data app turun (Alpine terhapus). Cocokkan SHA-256 APK dengan `SHA256SUMS`.
+1. Pasang `v0.5.0` di atasnya tanpa uninstall. Buka app: chat, proyek, dan provider tetap ada, tunggu sekitar 1 menit (penghapusan Alpine berjalan di background), lalu sebelum setup apa pun cek bahwa ukuran data app turun. Cocokkan SHA-256 APK dengan `SHA256SUMS`.
 2. Operasi bawaan: satu kartu setup; `versions` = `v22.23.5` dan `10.9.9`; `shell_npm_install` dan formatter JSON berhasil.
 3. Chat proyek baru: minta `python3`. Kartu menunjukkan paket, versi, sumber, lingkungan, proyek. Tolak: tidak ada unduhan. Minta lagi, lalu setujui: terpasang.
 4. Pasang `nodejs`, `golang-go`, `git`, `ffmpeg`. Jalankan: skrip shell dengan stdin, pipa, dan proses anak; CLI Python dan Node; program Go yang dikompilasi di proyek; `git` dan `ffmpeg` (biner dinamis glibc). Output, kode keluar, dan berkas hasil di workspace benar, termasuk satu yang gagal. Biner Go `GOARCH=amd64` gagal dijalankan tanpa jatuh ke jalur lain.
