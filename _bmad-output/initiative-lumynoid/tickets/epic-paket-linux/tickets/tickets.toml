@@ -68,13 +68,24 @@ hitl = false
 risk = "low"
 
 [[entry]]
+id = 8
+type = "story"
+title = "Operasi bawaan berjalan di rootfs Debian dan Alpine dihapus"
+description = "Pindahkan Node, npm, dan formatter bawaan Epic 2 dari rootfs Alpine ke lingkungan glibc Debian milik Epic 9, lalu hapus Alpine dari app, build, rilis, dan cek. Perilaku operasi bawaan tidak berubah: Node 22 dan npm yang dipin, pemasangan npm bertanda digest, formatter, dan aturan persetujuan Epic 2. Node bawaan tidak tersalin ke tiap akar paket proyek. Perangkat dengan Alpine lama menghapusnya saat pembaruan dan mengunduh glibc saat pertama dipakai. Skill runtime Epic 6 tetap di luar cakupan. Pemilik menjalankan cek HP."
+verify = "Di HP arm64 tanpa Alpine di APK, rilis, atau penyimpanan app, shell_npm_install dan formatter JSON bawaan memberi hasil yang sama seperti sebelumnya; pemasangan 9.3 dan eksekusi 9.4 tetap lulus dan ukuran akar paket proyek tidak naik karena Node. Pada perangkat dengan Alpine lama, setelah pembaruan Alpine terhapus dan operasi bawaan jalan setelah satu unduhan glibc. Uji persetujuan dan hapus workspace Epic 2 lulus di Debian."
+covers = []
+after = [6]
+hitl = true
+risk = "high"
+
+[[entry]]
 id = 7
 type = "story"
 title = "Kandidat APK bertanda tangan lolos uji CLI glibc di HP"
-description = "Rilis kandidat APK bertanda tangan dari tag main sesuai runbook. Pemilik memasang APK dari GitHub Releases, mengulang alur pemasangan dan matriks CLI 9.4 pada glibc, serta cek persistensi paket per proyek. Hasil menjadi prasyarat Rilis Publik v1; kandidat ini tidak menunggu APK Epic 6."
-verify = "Di HP arm64, cocokkan signer dan SHA-256 APK unduhan. Dari chat proyek baru buktikan Batal tidak mengunduh, pasang paket setelah persetujuan, dan jalankan matriks 9.4 dengan glibc. Setelah restart, chat lain di proyek yang sama masih bisa memakai paket dan proyek lain tidak bisa. Catat revisi, versi, digest, signer, perangkat, lingkungan, dan hasil per cek."
+description = "Rilis kandidat APK bertanda tangan dari tag main sesuai runbook. Pemilik memasang APK dari GitHub Releases, mengulang alur pemasangan dan matriks CLI 9.4 pada glibc, operasi bawaan Epic 2 pada glibc (9.8), serta cek persistensi paket per proyek. Hasil menjadi prasyarat Rilis Publik v1; kandidat ini tidak menunggu APK Epic 6."
+verify = "Di HP arm64, cocokkan signer dan SHA-256 APK unduhan. Dari chat proyek baru buktikan Batal tidak mengunduh, pasang paket setelah persetujuan, dan jalankan matriks 9.4 dengan glibc. Jalankan shell_npm_install dan formatter bawaan tanpa Alpine. Setelah restart, chat lain di proyek yang sama masih bisa memakai paket dan proyek lain tidak bisa. Catat revisi, versi, digest, signer, perangkat, lingkungan, dan hasil per cek."
 references = ["docs/release.md#6-cut-a-release"]
 covers = ["R1", "R2"]
-after = [6]
+after = [6, 8]
 hitl = true
 risk = "high"
