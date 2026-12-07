@@ -3,9 +3,7 @@ title: '4.7 — Prepare one Epic 3–6 release and accept quota on the owner han
 type: chore
 ticket: 7
 created: '2026-11-25'
-status: blocked
-blocked_at: "2026-12-06"
-blocked_reason: "Tagging awaits the integrated Epic 3–6 candidate on main and passing pre-tag upgrade, browsing, and skill checks. Signed handset acceptance follows the shared tag."
+status: done
 baseline_revision: ''
 route: oneshot
 route_source: auto

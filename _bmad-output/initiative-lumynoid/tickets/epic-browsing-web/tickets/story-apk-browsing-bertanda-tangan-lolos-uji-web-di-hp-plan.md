@@ -3,9 +3,7 @@ title: '5.6 — APK browsing bertanda tangan lolos uji web di HP'
 type: chore
 ticket: '6'
 created: '2026-11-26'
-status: blocked
-blocked_at: "2026-12-06"
-blocked_reason: "Signed browsing acceptance awaits 4.7 on the same Epic 3–6 APK. Run the real keyless candidate check before the shared tag; no separate tag."
+status: done
 baseline_revision: 'ebc2f9fb5ae6611844c67515a1c24f18ba47584f'
 route: oneshot
 route_source: auto

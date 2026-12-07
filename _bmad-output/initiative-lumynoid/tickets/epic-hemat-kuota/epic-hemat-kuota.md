@@ -8,6 +8,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
+status: done
 risk: medium
 ---
 
@@ -70,3 +71,4 @@ Pengguna dengan key gratis tetap bisa menyelesaikan beberapa tugas sehari dan ta
 - Decision: 2026-11-23 — Epic 4 dikerjakan paralel dengan Epic 3. Migrasi Room mulai dari versi 7: lane yang merge lebih dulu memakai versi berikutnya, lane lain rebase dan menomori ulang migrasinya sebelum merge. Epic ini tidak mengubah signature `TaskRunner.submit`, titik yang dipanggil alarm Epic 3. Rilis kedua epic wajib digabung dalam satu APK (lihat Decision "3.9 dan 4.7 wajib satu rilis APK" di `epic-tugas-terjadwal.md` dan Decision validasi breakdown di file ini).
 - Decision: 2026-11-22 — Pemangkasan menggunakan sumber instruksi proyek dan batas riwayat per percakapan yang ditetapkan Epic 8, tanpa mendefinisikan ulang kepemilikan konteks.
 - Decision: 2026-12-06 — 4.7 menyiapkan satu tag dan satu APK bertanda tangan untuk Epic 3–6. Integrasikan keempat epic dan uji kandidat sebelum tag; penerimaan jadwal, kuota, web, dan skill tetap punya hasil terpisah pada APK dengan SHA-256 yang sama.
+- Decision: 2026-12-06 — Pemilik menandai 4.7 done tanpa tag dan tanpa uji APK bertanda tangan di HP. Epic ditutup tanpa bukti penerimaan rilis.

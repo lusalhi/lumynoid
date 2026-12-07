@@ -74,3 +74,8 @@ Lumynoid adalah app Android **open source dan gratis** untuk **orang awam**: ins
 
 2026-12-05 — Pemilik membatalkan integrasi Binance Agentic Wallet (`baw`), bukan hanya syarat pemasangan offline. Story 6.6 ditutup sebagai dibatalkan. Penerimaan rilis memakai skill uji umum dan akun dummy, bukan pemasangan, pairing, atau operasi pada dompet vendor. Aturan izin K17, isolasi sesi di HP, dan uji konfirmasi transaksi tanpa dana nyata tetap berlaku.
 K18 menggantikan syarat acuan `baw` pada K5, K15, K16, dan K17; format Agent Skills dan alur umum tidak berubah.
+
+### K19 — Paket pengguna Linux hanya glibc
+
+2026-12-06 — Pemilik menyederhanakan K14: paket dan CLI Linux yang dipasang pengguna dari chat proyek hanya memakai lingkungan glibc arm64 (Debian stable). Lingkungan musl tidak lagi menjadi syarat v1. Rootfs Alpine milik Epic 2 tetap untuk Node, npm, dan operasi coding bawaan, tanpa migrasi. Satu APK harus memasang dan menjalankan paket nyata dari chat proyek tanpa VPS, terminal manual, atau APK pendamping. Keputusan ini mengikuti pengukuran bahwa image Debian slim arm64 berukuran sekitar 30 MB terkompresi.
+K19 menggantikan syarat musl pada K14; syarat glibc, W^X, persetujuan install, dan keputusan PRoot satu UID tanpa isolasi keamanan (2026-12-06) tidak berubah.
