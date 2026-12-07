@@ -34,3 +34,15 @@
 - source_plan: `_bmad-output/initiative-lumynoid/plan-pr21-review-findings.md`
   summary: Remaining PR #21 review items are text drift (#9-#14, #17, #18, #20, #21, #29-#32, #34, #35), the API 36 versus 37 handset criterion (#15, owner decision) and test tooling (#22, #23).
   evidence: Triaged 2026-12-07. This replaces the "others are unverified" note above: #4, #5, #16, #24-#26 and #33 are handled by the source plan; #1-#3, #6-#8 and #19 need no action; #27 and #28 have their own entries. The text drift items were not checked one by one.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
+  summary: Restyle the unchecked Switch to the design's off state (white thumb with shadow, fill-strong track, no outline) where provider and web-search switches are restyled in 10.4/10.5.
+  evidence: With the 10.1 theme, stock M3 draws the unchecked thumb and border in `outline` (#cfcfcf on #e9e9e9 light, #3b3b3b on #242424 dark), about 1.3:1; per-screen switch styling is out of 10.1's scope.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
+  summary: The framework date and time pickers in ScheduleScreen show platform fonts, not Geist; consider Compose pickers when 10.5 restyles the schedule form.
+  evidence: `ScheduleScreen.kt:549-585` opens `DatePickerDialog`/`TimePickerDialog`; 10.1 themes their colours only, and their headers and clock faces use fixed sans-serif text appearances.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
+  summary: Owner decision on contrast of the design's border-strong token for unfocused input borders (about 1.6:1 light, 1.8:1 dark, under the 3:1 non-text guideline).
+  evidence: Default `OutlinedTextField`s in `Screens.kt:209-215` and `ProviderScreens.kt:349-383` draw `outline` = border-strong, the same colour as the Foundations Field Box.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
+  summary: In light mode the provider screen's active-model label and Edit button (pink on a default M3 Card, fill-strong) are about 4.1:1; 10.5 should put them on design cards (bg) or use signal-text.
+  evidence: `ProviderScreens.kt:133-150` uses `primary` text inside a default `Card` (`surfaceContainerHighest` = #e9e9e9); #d61f69 on #e9e9e9 is about 4.06:1.
