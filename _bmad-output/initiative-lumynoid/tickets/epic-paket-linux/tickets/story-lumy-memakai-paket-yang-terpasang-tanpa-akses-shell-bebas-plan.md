@@ -3,7 +3,7 @@ title: 'Lumy memakai paket yang terpasang tanpa akses shell bebas'
 type: feature
 ticket: 4
 created: '2026-12-06'
-status: built
+status: done
 baseline_revision: '3ae422d447bfc88040685bf9dd636a0375663832'
 route: full
 route_source: auto

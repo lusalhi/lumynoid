@@ -3,7 +3,7 @@ title: 'Pengguna meninjau dan menyetujui paket yang diminta dari chat'
 type: feature
 ticket: 2
 created: '2026-12-06'
-status: built
+status: done
 baseline_revision: '248e78c7e656e6178aca4783cb309bf69a22352a'
 route: full
 route_source: auto

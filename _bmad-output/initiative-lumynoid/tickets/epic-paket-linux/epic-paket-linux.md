@@ -9,6 +9,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
+status: done
 risk: high
 ---
 
@@ -58,3 +59,4 @@ Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai
 - Decision: 2026-12-06 — Pemilik memutuskan isolasi keamanan tidak diperlukan karena terlalu rumit. Eksekusi paket memakai PRoot satu UID; syarat penolakan akses data privat app, kredensial, workspace tetangga, dan egress dihapus dari 9.1, 9.4, dan 9.7. Persetujuan install, verifikasi artefak, pemisahan paket per proyek, dan penghentian proses anak tetap berlaku. Menggantikan syarat isolasi di keputusan 2026-11-27.
 - Decision: 2026-12-06 — K19 menggantikan K14: paket pengguna hanya glibc arm64 (Debian stable); musl tidak lagi menjadi lingkungan paket. Alasan: satu lingkungan menyederhanakan 9.1–9.7; Debian slim arm64 terukur sekitar 30 MB terkompresi. Rootfs Alpine Epic 2 tetap untuk tool bawaan tanpa migrasi. Menggantikan sisi musl pada keputusan 2026-12-04; persetujuan install, verifikasi, pemisahan per proyek, dan PRoot satu UID tidak berubah.
 - Decision: 2026-12-07 — Pemilik memutuskan Alpine dihapus sebelum kandidat 9.7: operasi bawaan Epic 2 (Node, npm, formatter) pindah ke lingkungan glibc Debian milik Epic 9 lewat story 9.8, dan rootfs Alpine dihapus dari app, build, rilis, dan cek. Menggantikan batas "tanpa migrasi" pada K19; requirement R1 dan R2 tidak berubah. Node 22 dan npm yang dipin dipertahankan, Node tidak tersalin ke tiap akar paket proyek, dan instalasi lama menghapus Alpine saat pembaruan. Skill runtime Epic 6 tetap di luar cakupan.
+- Decision: 2026-12-07 — Epic 9 ditutup: pemilik melaporkan cek HP pada `v0.5.0` aman. Rincian per cek tidak dicatat; matriks CLI diulang pada kandidat v1 (Epic 7).

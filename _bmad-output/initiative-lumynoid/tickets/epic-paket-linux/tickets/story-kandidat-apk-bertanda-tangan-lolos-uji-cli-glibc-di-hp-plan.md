@@ -3,7 +3,7 @@ title: 'Kandidat APK bertanda tangan lolos uji CLI glibc di HP'
 type: chore
 ticket: '7'
 created: '2026-12-07'
-status: in-progress
+status: done
 baseline_revision: 'bb7123332052951dad1ae6b784419b77784a1ead'
 route: oneshot
 route_source: auto
@@ -35,6 +35,8 @@ Oneshot: a two-line version bump; the rest is the release run and the owner's ph
 
 - Released 2026-12-07: PR #21 merged and tagged `v0.5.0` at `62eb9357263c30fe963aa8db261fc4d27237918e`; release run 47777607219 passed `verify`, `build` and `publish`; pre-release https://github.com/lusalhi/lumynoid/releases/tag/v0.5.0.
 - Downloaded assets: all 8 `SHA256SUMS` entries OK; APK SHA-256 `d43b00ad043453d467d55c7e2965a12d0170952f51d54c266865af6e374f1536`; signer `193903aa562f76b088b0f0ae605c7b21635c47591d9edc9356a0b4ed2873dcb4` passes `check_release.py apk` (package, versionCode 8, arm64-v8a only); rootfs 31,598,273 bytes, SHA-256 matches the pin.
+
+- 2026-12-07 — Pemilik melaporkan cek `v0.5.0` di HP sudah dilakukan dan aman. Hasil per cek, perangkat, dan versi Android tidak dicatat.
 
 ## Release steps (after the owner confirms)
 

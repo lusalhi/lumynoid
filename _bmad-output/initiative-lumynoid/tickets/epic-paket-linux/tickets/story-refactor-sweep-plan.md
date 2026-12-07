@@ -3,7 +3,7 @@ title: 'Refactor sweep'
 type: refactor
 ticket: '6'
 created: '2026-12-07'
-status: built
+status: done
 baseline_revision: '24f50eee60e18922cf3ba3c2de4025bc25e5c1bf'
 route: oneshot
 route_source: auto

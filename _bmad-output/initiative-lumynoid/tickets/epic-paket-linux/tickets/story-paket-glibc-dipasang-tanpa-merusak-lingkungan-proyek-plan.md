@@ -3,7 +3,7 @@ title: 'Paket glibc dipasang tanpa merusak lingkungan proyek'
 type: feature
 ticket: 3
 created: '2026-12-06'
-status: built
+status: done
 baseline_revision: 'e31dc63246e449d57831d9b2cf59b9517da122e7'
 route: full
 route_source: auto

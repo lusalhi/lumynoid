@@ -3,7 +3,7 @@ title: 'Operasi bawaan berjalan di rootfs Debian dan Alpine dihapus'
 type: feature
 ticket: 8
 created: '2026-12-07'
-status: built
+status: done
 baseline_revision: 'c2133463a4f06ab10be2e2d173b12e03c479226c'
 route: full
 route_source: auto

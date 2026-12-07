@@ -3,7 +3,7 @@ title: 'Paket mengikuti umur proyek, bukan umur percakapan'
 type: feature
 ticket: 5
 created: '2026-12-06'
-status: built
+status: done
 baseline_revision: '0f4fc1e785bfccf7d177a9add743147596a2250a'
 route: full
 route_source: auto
