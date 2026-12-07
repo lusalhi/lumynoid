@@ -46,3 +46,6 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
   summary: In light mode the provider screen's active-model label and Edit button (pink on a default M3 Card, fill-strong) are about 4.1:1; 10.5 should put them on design cards (bg) or use signal-text.
   evidence: `ProviderScreens.kt:133-150` uses `primary` text inside a default `Card` (`surfaceContainerHighest` = #e9e9e9); #d61f69 on #e9e9e9 is about 4.06:1.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-percakapan-proyek-settings-dan-skills-punya-layar-sesuai-des-plan.md`
+  summary: Remove the now-unused skill input descriptor (fd 3 slot, `hasInput` launch field, empty "Selected input" staging) from IsolatedSkillWorker, SkillRuntimeService and bootstrap.cjs.
+  evidence: 10.4 deleted selected-file input; the worker still stages an always-empty descriptor (IsolatedSkillWorker.kt:75, 188). Changing the fd layout needs a device run of the isolated skill process, so it waits for 10.6.
