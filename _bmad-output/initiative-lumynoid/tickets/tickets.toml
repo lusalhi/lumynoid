@@ -84,6 +84,18 @@ after = [
 ]
 
 [[epic]]
+id = 10
+slug = "epic-tampilan-desain"
+title = "App tampil sesuai desain Lumynoid"
+description = "Layar yang sudah ada dan ikon app mengikuti desain Wonder 'Lumynoid — Monochrome + Pink' dalam mode terang dan gelap, tanpa fitur baru. Aksi di menu chat dikumpulkan di layar Settings dan Skills."
+covers = ["R15"]
+after = [
+  { epic = 3, needs = "layar jadwal dan panduan izin yang akan ditata ulang" },
+  { epic = 6, needs = "skill terpasang dan jalur pemasangannya untuk layar Skills" },
+  { epic = 8, needs = "layar proyek dan dialog penghapusan yang akan ditata ulang" },
+]
+
+[[epic]]
 id = 7
 slug = "epic-rilis-publik"
 title = "Lumynoid v1 terbit untuk umum"
@@ -95,5 +107,6 @@ after = [
   { epic = 4, needs = "rotasi kuota, agar penguji awam bisa memakai key gratis" },
   { epic = 5, needs = "browsing web, untuk sesi penguji awam" },
   { epic = 6, needs = "skill pihak ketiga, untuk set fitur v1 yang lengkap sebelum rilis v1" },
+  { epic = 10, needs = "tampilan sesuai desain pada APK yang dilihat penguji awam" },
   { epic = 9, needs = "bukti 9.7 bahwa satu kandidat APK bertanda tangan lulus pemasangan dan eksekusi CLI Linux glibc di HP" },
 ]

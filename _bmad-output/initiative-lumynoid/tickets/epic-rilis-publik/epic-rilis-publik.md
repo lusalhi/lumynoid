@@ -47,3 +47,4 @@ Orang awam bisa menemukan, memasang, dan memakai Lumynoid v1 dari GitHub Release
 - Decision: 2026-11-22 — Rilis Publik menunggu Epic 8 untuk uji integrasi Projects; implementasi dan uji penerimaan fitur tetap milik Epic 8.
 - Decision: 2026-12-04 — Rilis Publik juga menunggu kandidat bertanda tangan 9.7 dan mengulang matriks CLI musl serta glibc pada kandidat v1. Implementasi dan bukti pertama tetap milik Epic 9.
 - Decision: 2026-12-06 — K19: matriks CLI Linux pada kandidat v1 hanya glibc; musl tidak lagi menjadi syarat. Menggantikan sisi musl pada keputusan 2026-12-04.
+- Decision: 2026-12-07 — Rilis Publik menunggu Epic 10 (R15): penguji awam melihat tampilan sesuai desain. Kandidat v1 juga menjadi rilis bertanda tangan pertama Epic 10.

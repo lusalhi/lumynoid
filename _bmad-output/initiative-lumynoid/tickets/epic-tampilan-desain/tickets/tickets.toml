@@ -1,0 +1,69 @@
+# Epic 10 — Tampilan sesuai desain "Lumynoid — Monochrome + Pink"; prasyarat Epic 7.
+
+[[entry]]
+id = 1
+type = "story"
+title = "App memakai warna, font, dan ikon Lumynoid"
+description = "Tema terang dan gelap dari token desain menggantikan warna dinamis, termasuk latar jendela saat app dibuka. Bundel Geist dan Geist Mono beserta teks lisensinya (OFL-1.1, cek saat mengambil). Pasang ikon launcher adaptif dari design/logo/api-bot. Sediakan komponen bersama (tombol, app bar, kartu) dan ikon Lucide, set yang dipakai desain, beserta lisensinya; story 2-5 memakai komponen dan ikon ini."
+verify = "Di HP pemilik, ikon Lumynoid tampil di launcher; app memakai pink, monokrom, dan Geist dalam mode terang dan gelap sesuai halaman Foundations; mengganti wallpaper tidak mengubah warna. Tes yang ada lulus."
+covers = ["R1"]
+after = []
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Pengguna baru disambut dan memilih provider dalam dua langkah"
+description = "Layar sambutan, pilih layanan AI, lalu isi key, memakai preset, form, tes koneksi, dan penyimpanan yang sudah ada."
+verify = "Dari instalasi bersih di HP, tiga layar cocok dengan artboard Welcome, Choose Provider, dan Enter Key dalam terang dan gelap; pengguna sampai ke jawaban pertama tanpa keluar app, juga lewat URL custom dan Save anyway."
+covers = ["R1"]
+after = [1]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Chat dan kartu agent tampil sesuai desain"
+description = "Tata ulang top bar, pesan, markdown, kartu aktivitas dan persetujuan, status tugas, kolom ketik, dialog link, serta pesan gagal. Kartu keuangan dan jadwal memakai gaya kartu persetujuan yang sama. Aksi menu chat tetap bisa dicapai sampai 10.4 memindahkannya."
+verify = "Di HP, bandingkan dengan halaman Chat, Agent (Agent Task In Chat, Workspace Setup Sheet, Task Stopped States), Web, dan Schedule Approval In Chat dalam terang dan gelap. Setujui dan tolak satu aksi; kartu menampilkan panggilan lengkap."
+covers = ["R1"]
+after = [2]
+hitl = true
+risk = "high"
+done_checkpoint = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Percakapan, proyek, Settings, dan Skills punya layar sesuai desain"
+description = "Tata ulang daftar percakapan (termasuk bagian Needs you dari data persetujuan yang sudah ada) dan layar proyek. Buat layar Settings untuk pengaturan yang sudah ada dan layar Skills untuk skill terpasang serta jalur pemasangan dan akun yang sudah ada, menggantikan item di menu chat."
+verify = "Di HP, bandingkan dengan halaman Projects, Settings, dan Skills (Library dan Install Review) dalam terang dan gelap. Setiap aksi menu chat lama masih bisa dilakukan, dan hapus chat serta proyek berperilaku sama."
+covers = ["R1"]
+after = [3, "6.11", "8.8"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Jadwal, provider, log, dan pratinjau tampil sesuai desain"
+description = "Tata ulang layar jadwal, form dan panduan izinnya, layar provider dan kuota, log aksi, dan pratinjau. Web Search tidak punya artboard dan hanya mengikuti komponen bersama."
+verify = "Di HP, bandingkan dengan halaman Scheduled, Providers & Quota, Action Log, dan Html Preview dalam terang dan gelap; buat satu jadwal dan ubah satu provider."
+covers = ["R1"]
+after = [4, "3.9"]
+hitl = true
+risk = "medium"
+done_checkpoint = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Refactor sweep"
+description = "Bersihkan sisa komponen dan gaya lama serta temuan review yang ditunda di epic ini; tanpa perubahan tampilan atau perilaku."
+verify = "Tes yang ada lulus, dan layar yang tersentuh terlihat sama seperti sebelum sweep."
+covers = ["R1"]
+after = [1, 2, 3, 4, 5]
+hitl = false
+risk = "low"
