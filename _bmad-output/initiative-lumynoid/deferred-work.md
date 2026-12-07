@@ -30,3 +30,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-kandidat-apk-bertanda-tangan-lolos-uji-cli-glibc-di-hp-plan.md`
   summary: Triage the remaining cubic review findings on PR #21, starting with `inlineShell` missing value-taking options such as `bash --rcfile <file>`, `readMarker` letting I/O errors escape, UTF-8 cut at the output limit, and the stale phone-check text in README.
   evidence: PR #21 has 35 cubic comments. Checked before the v0.5.0 merge and not release blockers: the mode-000 copy case (`/workspace` is in the rootfs archive), the Node pin (matches nodejs.org SHASUMS256 and size), and installer replacement (a valid install returns early). The others are unverified.
+
+- source_plan: `_bmad-output/initiative-lumynoid/plan-pr21-review-findings.md`
+  summary: Remaining PR #21 review items are text drift (#9-#14, #17, #18, #20, #21, #29-#32, #34, #35), the API 36 versus 37 handset criterion (#15, owner decision) and test tooling (#22, #23).
+  evidence: Triaged 2026-12-07. This replaces the "others are unverified" note above: #4, #5, #16, #24-#26 and #33 are handled by the source plan; #1-#3, #6-#8 and #19 need no action; #27 and #28 have their own entries. The text drift items were not checked one by one.
