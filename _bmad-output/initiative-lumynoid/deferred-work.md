@@ -9,6 +9,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/spike-buktikan-pemasangan-dan-eksekusi-linux-glibc-pada-hp-plan.md`
   summary: Two Alpine launcher checks still expect `TaskFailed(APPROVAL_DENIED)` although a declined task ends as `TaskFinished` since `3aec09f`.
   evidence: The Lumynoid Test launcher reports 11/13 on Redroid; `approvalDenialThenInstallAndBuiltInOperations` and `codingReplaceRequiresCurrentApproval` fail on the old expectation. The cause is TaskRunner behaviour from before spike 9.1, not this change.
+  resolution: Fixed in the 'Refactor sweep' plan (9.6). Both checks now accept a declined task ending as `TaskFinished` or `TaskFailed(APPROVAL_DENIED)`; they passed on the Redroid emulator.
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-glibc-dipasang-tanpa-merusak-lingkungan-proyek-plan.md`
   summary: `forceDeleteTree` and `deleteWorkspaceTree` cannot empty a rootfs directory the owner cannot read or traverse.
   evidence: `Files.walkFileTree` opens a directory before `preVisitDirectory`, so `makeOwnerAccessible` runs too late; a package that leaves such a directory in staging would make cleanup and `recover` fail. Unverified: no known package creates one. Settle it with the 9.3 phone check (Python, Go, Git, FFmpeg); the fix is a walker that chmods before listing.
@@ -17,3 +18,4 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-lumy-memakai-paket-yang-terpasang-tanpa-akses-shell-bebas-plan.md`
   summary: PRoot can report exit 0 for a program killed by a signal when an earlier tracee exited normally, so `shell_package_run` may mark a crash as success.
   evidence: In the pinned PRoot (termux 52d65a4) `tracee/event.c` sets `last_exit_status` only in the `WIFEXITED` branch (lines 504-511) and returns it at line 460; a signalled tracee leaves the previous value, and `supervisor.c` forwards it. Medium, unverified on a phone; settle with a run such as `sh script` that spawns a child that exits 0 and then `kill -SEGV $$`. The fix is a patch to `tools/userland/proot-exitkill.patch`.
+  disposition: Reviewed in 9.6 and left out of the cleanup sweep because it changes runtime behavior and needs a native build and a phone run; it needs its own ticket.
