@@ -9,7 +9,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
-status: done
+status: in-progress
 risk: high
 ---
 
@@ -17,30 +17,30 @@ risk: high
 
 ## Description
 
-Dari chat proyek, pengguna meminta paket Linux arm64 yang kompatibel untuk lingkungan glibc. Lumy menampilkan nama paket, versi, sumber, lingkungan, dan proyek tujuan. Setelah disetujui, app mengunduh dan memverifikasi paket serta dependensinya, lalu memasang dan menjalankannya di lingkungan proyek. Python, Go, Git, dan FFmpeg memakai alur yang sama: tidak perlu skill, bundel APK, atau tool instalasi khusus per paket.
+Dari chat proyek, pengguna meminta paket Linux arm64 yang kompatibel untuk lingkungan glibc. Lumy menampilkan nama paket, versi, sumber, lingkungan, dan proyek tujuan. Setelah disetujui, app mengunduh dan memverifikasi paket serta dependensinya, lalu memasangnya sekali di satu lingkungan glibc bersama dan menjalankannya dari chat proyek mana pun. Pengguna juga bisa menghapus paket dari chat. Python, Go, Git, dan FFmpeg memakai alur yang sama: tidak perlu skill, bundel APK, paket bawaan app, atau tool instalasi khusus per paket.
 
 ## Outcome
 
-Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai terminal atau mengubah sistem Android.
+Pengguna memasang paket sekali lalu memakainya di semua proyek tanpa memakai terminal atau mengubah sistem Android.
 
 ## Requirements
 
-- R1 (parent R14): Dari chat proyek, pengguna menyetujui sumber, versi, lingkungan, dan proyek tujuan sebelum Lumy memasang paket Linux arm64 yang kompatibel beserta dependensinya. App mendukung repositori glibc tanpa skill, bundel per paket, atau tool khusus per paket.
-- R2 (parent R14): Lumy menjalankan CLI yang terpasang di lingkungan proyek yang kompatibel dan menampilkan output serta statusnya. Paket tetap tersedia setelah app dibuka ulang dan terpisah dari proyek lain. Kegagalan instalasi tidak merusak paket yang sudah ada.
+- R1 (parent R14): Dari chat proyek, pengguna menyetujui paket, versi, sumber, dan lingkungan sebelum Lumy memasang paket Linux arm64 yang kompatibel beserta dependensinya, atau menghapus paket terpasang. App mendukung repositori glibc tanpa paket bawaan app, skill, bundel per paket, atau tool khusus per paket.
+- R2 (parent R14): Lumy menjalankan CLI yang terpasang dan menampilkan output serta statusnya. Paket dipasang sekali di satu lingkungan bersama: tetap tersedia setelah app dibuka ulang, langsung bisa dipakai di semua proyek, dan tidak terhapus saat proyek dihapus. Kegagalan instalasi atau penghapusan tidak merusak paket yang sudah ada.
 
 ## Done when
 
-- Di satu APK target SDK 37 pada HP arm64 tanpa root, uji dari chat proyek pada lingkungan glibc. Kartu menunjukkan paket, versi, sumber, lingkungan, dan proyek; **Batal** tidak mengunduh atau memasang paket. Setelah persetujuan, jalankan skrip shell dengan pipa atau proses anak, CLI Node dan Python, program Go yang dikompilasi di proyek, dan satu binary Linux yang ditautkan dinamis ke libc target. Tunjukkan input, output, kode keluar, dan hasil di workspace. Paket tidak tersedia di APK sebelum pemasangan.
+- Di satu APK target SDK 37 pada HP arm64 tanpa root, uji dari chat proyek pada lingkungan glibc. Kartu menunjukkan paket, versi, sumber, dan lingkungan; **Batal** tidak mengunduh atau memasang paket. Setelah persetujuan, jalankan skrip shell dengan pipa atau proses anak, CLI Node dan Python, program Go yang dikompilasi di proyek, dan satu binary Linux yang ditautkan dinamis ke libc target. Tunjukkan input, output, kode keluar, dan hasil di workspace. APK tidak membawa Node, npm, atau paket bawaan lain; paket tidak tersedia sebelum pemasangan.
 - Melalui jalur yang sama, pengguna memasang paket lain yang tidak didukung lewat kode khusus. Jika paket tidak tersedia atau tidak kompatibel, app menjelaskan kegagalannya tanpa menandai paket sebagai terpasang. Instalasi yang gagal tidak merusak paket yang sudah ada.
-- Setelah app dibuka ulang, chat lain di proyek yang sama dapat memakai paket; proyek lain tidak mendapatkannya. Menghapus proyek membersihkan paketnya tanpa memengaruhi proyek lain.
-- Unduhan dan pemasangan paket butuh persetujuan install. Eksekusi berjalan di workspace aktif lewat PRoot satu UID tanpa batas isolasi keamanan terhadap data privat app, workspace lain, atau jaringan (keputusan 2026-12-06); pemisahan paket per proyek bersifat fungsional, bukan keamanan.
-- Ulangi matriks glibc pada kandidat APK bertanda tangan dari GitHub Releases. Catat versi, digest, perangkat, lingkungan yang diuji, dan hasil per cek. Bukti 9.7 diperlukan sebelum Rilis Publik v1.
+- Paket yang dipasang dari proyek A langsung dapat dijalankan dari chat proyek B tanpa unduh ulang, juga setelah app dibuka ulang. Menghapus proyek A tidak menghapus paket. Menghapus paket dari chat membuatnya hilang dari semua proyek tanpa merusak paket lain.
+- Unduhan dan pemasangan paket butuh persetujuan install. Eksekusi berjalan di workspace aktif lewat PRoot satu UID tanpa batas isolasi keamanan terhadap data privat app, workspace lain, atau jaringan (keputusan 2026-12-06); lingkungan paket dipakai bersama semua proyek (keputusan 2026-12-08).
+- Ulangi matriks glibc pada kandidat APK bertanda tangan dari GitHub Releases. Catat versi, digest, perangkat, lingkungan yang diuji, dan hasil per cek. Bukti 9.7 diperlukan sebelum Rilis Publik v1; perilaku 9.9–9.11 diuji ulang pada kandidat v1 (Epic 7).
 
 ## Boundaries
 
-- Dukung repositori distro arm64 glibc (Debian stable, dikonfirmasi spike 9.1). Rootfs Alpine dihapus (9.8): Node, npm, dan operasi bawaan Epic 2 berjalan di lingkungan glibc yang sama tanpa menjadi daftar paket pengguna. Batasnya kompatibilitas paket, ABI, dan sumber yang didukung, bukan daftar paket pilihan Lumy. Tidak menjanjikan binary lintas OS atau arsitektur, program yang butuh root atau driver, shell bebas, atau instalasi dari URL skrip sembarang. Satu APK; tidak perlu terminal manual, VPS, atau APK pendamping.
-- Epic 2 tetap memiliki perilaku operasi bawaan; 9.8 hanya memindahkan runtime-nya ke glibc tanpa mengubah perilaku, pinned Node/npm, atau aturan persetujuan. Epic 8 tetap memiliki identitas dan siklus hidup proyek. Epic 9 memiliki paket Linux yang dipasang sesuai kebutuhan dan jalur pemakaiannya. Epic 6 tetap memiliki instalasi dan eksekusi skill; fitur ini tidak membutuhkan skill.
-- Runtime memakai PRoot satu UID dari Epic 2 tanpa isolasi keamanan. 9.1 tetap membuktikan akses tulis ke workspace aktif dan penyimpanan persisten per proyek.
+- Dukung repositori distro arm64 glibc (Debian stable, dikonfirmasi spike 9.1). Rootfs Alpine dihapus (9.8). App tidak membawa paket bawaan (9.11); Node milik runtime skill Epic 6 tetap dan tidak terlihat sebagai paket pengguna. Satu versi per paket untuk semua proyek; versi berbeda per proyek di luar cakupan. Penghapusan paket hanya lewat chat, tanpa layar Settings. Batasnya kompatibilitas paket, ABI, dan sumber yang didukung, bukan daftar paket pilihan Lumy. Tidak menjanjikan binary lintas OS atau arsitektur, program yang butuh root atau driver, shell bebas, atau instalasi dari URL skrip sembarang. Satu APK; tidak perlu terminal manual, VPS, atau APK pendamping.
+- Operasi bawaan Epic 2 (npm terpin dan formatter) dihapus oleh 9.11, bukan dipindah. Epic 8 tetap memiliki identitas dan siklus hidup proyek; penghapusan proyek tidak lagi membersihkan paket. Epic 9 memiliki paket Linux yang dipasang sesuai kebutuhan dan jalur pemakaiannya. Epic 6 tetap memiliki instalasi dan eksekusi skill; fitur ini tidak membutuhkan skill.
+- Runtime memakai PRoot satu UID dari Epic 2 tanpa isolasi keamanan. Workspace tetap per proyek; lingkungan paket bersama.
 
 ## References
 
@@ -49,7 +49,7 @@ Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai
 - architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-7, AD-14, AD-15, AD-20, AD-27. Implementasi batas runtime proyek ditentukan dari bukti 9.1; izin internet CLI skill tidak berlaku untuk paket proyek.
 - runtime — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, spike 6.2
 - release — `docs/release.md#6-cut-a-release`
-- stories — `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/tickets.toml`, Stories 9.1–9.7.
+- stories — `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/tickets.toml`, Stories 9.1–9.12.
 
 ## Notes
 
@@ -60,3 +60,6 @@ Pengguna memperluas kemampuan Lumy di satu proyek sesuai kebutuhan tanpa memakai
 - Decision: 2026-12-06 — K19 menggantikan K14: paket pengguna hanya glibc arm64 (Debian stable); musl tidak lagi menjadi lingkungan paket. Alasan: satu lingkungan menyederhanakan 9.1–9.7; Debian slim arm64 terukur sekitar 30 MB terkompresi. Rootfs Alpine Epic 2 tetap untuk tool bawaan tanpa migrasi. Menggantikan sisi musl pada keputusan 2026-12-04; persetujuan install, verifikasi, pemisahan per proyek, dan PRoot satu UID tidak berubah.
 - Decision: 2026-12-07 — Pemilik memutuskan Alpine dihapus sebelum kandidat 9.7: operasi bawaan Epic 2 (Node, npm, formatter) pindah ke lingkungan glibc Debian milik Epic 9 lewat story 9.8, dan rootfs Alpine dihapus dari app, build, rilis, dan cek. Menggantikan batas "tanpa migrasi" pada K19; requirement R1 dan R2 tidak berubah. Node 22 dan npm yang dipin dipertahankan, Node tidak tersalin ke tiap akar paket proyek, dan instalasi lama menghapus Alpine saat pembaruan. Skill runtime Epic 6 tetap di luar cakupan.
 - Decision: 2026-12-07 — Epic 9 ditutup: pemilik melaporkan cek HP pada `v0.5.0` aman. Rincian per cek tidak dicatat; matriks CLI diulang pada kandidat v1 (Epic 7).
+- Decision: 2026-12-08 — Pemilik memutuskan app tidak membawa paket bawaan dan paket dipasang di satu lingkungan bersama untuk semua proyek. Hapus proyek tidak menghapus paket; paket dihapus lewat tool chat berkartu persetujuan; instalasi per proyek lama dibuang saat pembaruan, pengguna memasang ulang. Alasan: agent tidak bisa memakai Node 22 bawaan sehingga memasang Node kedua dari Debian (~493 MB), dan paket per proyek memaksa unduh ulang. Menggantikan pemisahan per proyek (2026-11-27, 2026-12-06) dan 'Node 22 dan npm yang dipin dipertahankan' (2026-12-07). Epic dibuka lagi; 9.1–9.8 tidak diubah.
+- Decision: 2026-12-08 — Re-slice: tracer 9.9 (lingkungan bersama, risiko terbesar: migrasi dan kunci lintas proyek), lalu 9.10 (hapus paket) dan 9.11 (tanpa paket bawaan), ditutup 9.12 refactor sweep. Satu jalur berurutan karena ketiganya menyentuh `:userland` yang sama.
+- Note: 2026-12-08 — Architecture AD-27 (paket per workspace, hapus proyek menghapus paket, adopsi `coding-installs`) usang; perbarui lewat `bmad-architecture` sebelum 9.9 dibangun.

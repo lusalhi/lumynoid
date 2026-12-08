@@ -75,7 +75,7 @@ after = [
 id = 9
 slug = "epic-paket-linux"
 title = "Instalasi paket Linux dari chat"
-description = "Pengguna menyetujui, memasang, dan menjalankan CLI Linux arm64 pada lingkungan glibc dari chat proyek. Paket nyata dari repositori yang didukung memakai alur yang sama, bertahan setelah app dibuka ulang, dan terpisah antarproyek. Matriks glibc lulus pada satu kandidat APK bertanda tangan sebelum Epic 7."
+description = "Pengguna menyetujui, memasang, menjalankan, dan menghapus CLI Linux arm64 pada lingkungan glibc dari chat proyek. Paket nyata dari repositori yang didukung memakai alur yang sama, dipasang sekali di satu lingkungan bersama, bertahan setelah app dibuka ulang, dan bisa dipakai di semua proyek. App tidak membawa paket bawaan. Matriks glibc lulus pada satu kandidat APK bertanda tangan sebelum Epic 7."
 covers = ["R14"]
 after = [
   { epic = 2, needs = "lifecycle userland dan kartu persetujuan dari runner" },

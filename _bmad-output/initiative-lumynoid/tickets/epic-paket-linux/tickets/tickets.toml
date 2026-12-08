@@ -89,3 +89,47 @@ covers = ["R1", "R2"]
 after = [6, 8]
 hitl = true
 risk = "high"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Paket dipasang sekali dan dipakai di semua proyek"
+description = "Tracer replan 2026-12-08. Ganti akar paket per proyek (9.3, 9.5) dengan satu lingkungan glibc bersama. Rencana, pemasangan, dan eksekusi dari chat proyek mana pun memakai lingkungan itu, sementara /workspace tetap workspace proyek yang aktif. Kartu paket menampilkan paket, versi, sumber, dan lingkungan, tanpa proyek. Pemasangan dan eksekusi dari proyek berbeda tidak boleh saling merusak: pemasangan mengunci lingkungan, dan rencana yang dibuat sebelum lingkungan berubah tidak bisa dipasang. Hapus proyek tidak menyentuh paket. Saat pembaruan, akar paket per proyek lama dihapus tanpa dipindah, dan pengguna memasang ulang; file workspace proyek tetap utuh. Chat biasa tetap tanpa tool paket. Pemilik menjalankan cek HP."
+verify = "Di HP arm64, pasang paket dari chat proyek A, lalu jalankan programnya dari chat proyek B tanpa unduh ulang; output memakai workspace B. Setelah restart, paket masih jalan dari kedua proyek. Hapus proyek A: paket tetap jalan dari B. Rencana basi setelah instalasi lain ditolak dengan alasan jelas; instalasi gagal tidak merusak paket lama. Pada HP dengan akar paket per proyek dari versi lama, setelah pembaruan akar lama hilang dan file workspace tiap proyek utuh."
+covers = ["R1", "R2"]
+after = [7]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Pengguna menghapus paket dari chat"
+description = "Tambahkan tool penghapusan paket pada chat proyek dengan kartu persetujuan buatan app. Kartu menampilkan paket yang diminta, dependensi yang ikut terhapus, dan perkiraan ruang yang dibebaskan. Batal tidak mengubah apa pun. Paket dasar Debian dan paket yang tidak terpasang ditolak dengan alasan jelas. Penghapusan memakai kunci lingkungan 9.9; kegagalan atau Stop tidak meninggalkan lingkungan rusak. Hasil tercatat di Log. Tanpa layar Settings."
+verify = "Dari chat proyek, minta hapus paket yang dipasang di 9.9. Kartu menampilkan paket, dependensi yang ikut terhapus, dan ruang yang dibebaskan; Batal tidak mengubah apa pun. Setelah disetujui, programnya tidak bisa dijalankan dari proyek mana pun, sedangkan paket lain tetap jalan. Permintaan menghapus paket dasar Debian atau paket yang tidak terpasang ditolak dengan alasan; Log menunjukkan hasil sebenarnya."
+covers = ["R1", "R2"]
+after = [9]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 11
+type = "story"
+title = "App tanpa Node dan paket bawaan"
+description = "Hapus Node 22 yang dipin (unduhan, aset, dan runtime bawaan), npm bawaan, `@lumynoid/json-tools`, tool `shell_npm_install` dan `shell_run_script` beserta kartu, string, dan ceknya, serta cek versi Node di `runtime_probe`. Saat pembaruan, folder Node dan instalasi npm lama (`coding-installs`) dihapus; adopsi upgrade Epic 8 tidak lagi bergantung pada folder itu. Node runtime skill Epic 6 tetap. Untuk tugas coding, agent memakai paket yang dipasang pengguna (9.9). Pemilik menjalankan cek HP."
+verify = "APK, rilis, dan penyimpanan app tidak lagi memuat Node 22 atau `@lumynoid/json-tools`; daftar tool agent tidak memuat `shell_npm_install` atau `shell_run_script`; `runtime_probe` lulus tanpa Node. Pada HP dengan versi lama, setelah pembaruan folder Node dan instalasi npm lama hilang, dan chat serta file proyek tetap terbuka. Skill Epic 6 yang terpasang tetap jalan. Dari chat proyek baru, agent memasang nodejs dari Debian lalu menjalankan skrip Node di workspace."
+covers = ["R1"]
+after = [10]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 12
+type = "story"
+title = "Refactor sweep lingkungan bersama"
+description = "Rapikan temuan dari 9.9–9.11 tanpa memperluas sumber unduhan, melemahkan persetujuan, atau mengubah batas runtime. Tetapkan cakupan cleanup dari review saat story dimulai."
+verify = "Uji pemasangan, penghapusan, eksekusi lintas proyek, dan upgrade lulus; APK debug terbangun. Temuan cleanup tercatat selesai atau punya tiket tersendiri."
+covers = []
+after = [9, 10, 11]
+hitl = false
+risk = "low"
