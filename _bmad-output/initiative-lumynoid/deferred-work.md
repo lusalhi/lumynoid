@@ -49,3 +49,10 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-percakapan-proyek-settings-dan-skills-punya-layar-sesuai-des-plan.md`
   summary: Remove the now-unused skill input descriptor (fd 3 slot, `hasInput` launch field, empty "Selected input" staging) from IsolatedSkillWorker, SkillRuntimeService and bootstrap.cjs.
   evidence: 10.4 deleted selected-file input; the worker still stages an always-empty descriptor (IsolatedSkillWorker.kt:75, 188). Changing the fd layout needs a device run of the isolated skill process, so it waits for 10.6.
+
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-dipasang-sekali-dan-dipakai-di-semua-proyek-plan.md`
+  summary: Shared apt lists let one project's plan refresh the index that another project's pending install reuses, so a pinned version can disappear before install.
+  evidence: Review 9.9 #3; PackagePlans install reuses non-empty apt/lists. Fails safely (nothing changed); fix could keep lists per plan or re-plan automatically.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-dipasang-sekali-dan-dipakai-di-semua-proyek-plan.md`
+  summary: Add a device check that installs a real package from project A and runs it from project B with B's workspace at /workspace.
+  evidence: Review 9.9 #6; UserlandChecks only asserts package-env survives project deletion. Candidate for 9.12.
