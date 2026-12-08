@@ -46,7 +46,7 @@ Pengguna memasang paket sekali lalu memakainya di semua proyek tanpa memakai ter
 
 - parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, R14, R8, C7, C8
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, Epic 9
-- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-7, AD-14, AD-15, AD-20, AD-27. Implementasi batas runtime proyek ditentukan dari bukti 9.1; izin internet CLI skill tidak berlaku untuk paket proyek.
+- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-7, AD-14, AD-15, AD-20, AD-27, AD-28 (lingkungan paket bersama). Implementasi batas runtime proyek ditentukan dari bukti 9.1; izin internet CLI skill tidak berlaku untuk paket proyek.
 - runtime — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, spike 6.2
 - release — `docs/release.md#6-cut-a-release`
 - stories — `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/tickets.toml`, Stories 9.1–9.12.
@@ -62,4 +62,4 @@ Pengguna memasang paket sekali lalu memakainya di semua proyek tanpa memakai ter
 - Decision: 2026-12-07 — Epic 9 ditutup: pemilik melaporkan cek HP pada `v0.5.0` aman. Rincian per cek tidak dicatat; matriks CLI diulang pada kandidat v1 (Epic 7).
 - Decision: 2026-12-08 — Pemilik memutuskan app tidak membawa paket bawaan dan paket dipasang di satu lingkungan bersama untuk semua proyek. Hapus proyek tidak menghapus paket; paket dihapus lewat tool chat berkartu persetujuan; instalasi per proyek lama dibuang saat pembaruan, pengguna memasang ulang. Alasan: agent tidak bisa memakai Node 22 bawaan sehingga memasang Node kedua dari Debian (~493 MB), dan paket per proyek memaksa unduh ulang. Menggantikan pemisahan per proyek (2026-11-27, 2026-12-06) dan 'Node 22 dan npm yang dipin dipertahankan' (2026-12-07). Epic dibuka lagi; 9.1–9.8 tidak diubah.
 - Decision: 2026-12-08 — Re-slice: tracer 9.9 (lingkungan bersama, risiko terbesar: migrasi dan kunci lintas proyek), lalu 9.10 (hapus paket) dan 9.11 (tanpa paket bawaan), ditutup 9.12 refactor sweep. Satu jalur berurutan karena ketiganya menyentuh `:userland` yang sama.
-- Note: 2026-12-08 — Architecture AD-27 (paket per workspace, hapus proyek menghapus paket, adopsi `coding-installs`) usang; perbarui lewat `bmad-architecture` sebelum 9.9 dibangun.
+- Decision: 2026-12-08 — Architecture diperbarui: AD-28 baru (satu lingkungan paket, kunci mutasi, rencana basi ditolak, hapus paket `DESTRUCTIVE`); AD-5, AD-20, AD-25, AD-27 diselaraskan. 9.9–9.11 dibangun dalam batas AD-28.
