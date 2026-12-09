@@ -7,7 +7,7 @@ paradigm: 'hexagonal (ports & adapters) dengan event log single-writer'
 scope: 'Seluruh app Android Lumynoid v1: delapan epic di tickets.toml'
 status: final
 created: '2026-11-14'
-updated: '2026-12-08'
+updated: '2026-12-09'
 binds: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, C1, C2, C3, C5, C6, C7, C8, C9, C11, C13, C14]
 sources:
   - _bmad-output/initiative-lumynoid/initiative-lumynoid.md
@@ -53,7 +53,7 @@ graph TD
   data --> core
 ```
 
-Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lintas adapter dipenuhi lewat port di `:core` dan dirakit di `:app`.
+Panah berarti "boleh bergantung". `:web` dan `:skills` adalah batas logis yang kodenya kini ada di `:app` (web, resolver dan installer skill) dan `:core` + `:data` (katalog skill); resolver HTTP skill tinggal di `:app` bersama klien web sampai modul dipisah lewat perubahan spine. Adapter tidak saling bergantung. Kebutuhan lintas adapter dipenuhi lewat port di `:core` dan dirakit di `:app`.
 
 ## Invariants & Rules
 
@@ -105,8 +105,8 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 | Secret | `SecretPort` (impl `:data`) / epic-chat-dan-provider |
 | RouterState (rotasi, cooldown, sisa kuota) | `:llm` LlmRouter / epic-hemat-kuota |
 | ScheduledTask | `:scheduler` / epic-tugas-terjadwal |
-| InstalledSkill, SkillPolicy | `:skills` / epic-skill-pihak-ketiga |
-| Rootfs, workspace, data skill di userland | `:userland` / epic-agent-shell |
+| InstalledSkill, rencana pemasangan skill, salinan tak berubah per revisi beserta manifest | pemilik skill: `:core` SkillCatalog + `:data` / epic-skill-pihak-ketiga |
+| Rootfs, workspace proyek, workspace sementara chat biasa, salinan kerja skill di `/skills` (sekali pakai per userland) | `:userland` / epic-agent-shell, epic-projects, epic-skill-pihak-ketiga |
 | Lingkungan paket Linux bersama (AD-28) | `:userland` / epic-paket-linux |
 
 ### AD-6 — Kontrak tool dan registry
@@ -129,6 +129,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - `RiskClass ∈ {READ_ONLY, LOCAL_WRITE, DESTRUCTIVE, FINANCIAL, EGRESS, PERSISTENT}`, plus putusan `DENIED`.
   - Empat kelas terakhir (`DESTRUCTIVE`, `FINANCIAL`, `EGRESS`, `PERSISTENT`) memancarkan `ApprovalRequested`, dan tugas masuk `AWAITING_APPROVAL` (AD-22) sampai `ApprovalResolved` datang dari kartu app.
   - Args yang tidak bisa dinilai diperlakukan butuh konfirmasi. Heuristik berbasis teks (mis. teks perintah) hanya boleh menaikkan kelas risiko, tidak pernah menurunkannya.
+  - `FINANCIAL` tetap sebagai nilai tersimpan agar event lama terbaca (AD-19); v1 tidak punya tool yang menghasilkannya sejak keputusan 2026-12-09. Konvensi format jumlah `FINANCIAL` hanya berlaku bila produser baru ditambah lewat perubahan spine.
   - Persetujuan berlaku per panggilan; v1 tidak punya "selalu izinkan".
   - Setiap approval kedaluwarsa setelah `APPROVAL_TTL = 12 jam`, lalu tugas berakhir `TaskFailed(APPROVAL_EXPIRED)`.
   - `schedule_create` dan `schedule_update` berkelas `PERSISTENT`; kartunya menampilkan teks input tugas secara penuh.
@@ -148,7 +149,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - Setiap hop redirect dinilai ulang dengan aturan yang sama.
   - Markdown asisten tidak me-render HTML mentah dan tidak mengambil gambar remote otomatis; gambar remote tampil sebagai tautan.
   - Setiap tautan keluar yang diketuk pengguna dibuka lewat dialog app yang menampilkan URL penuh.
-  - Teks query `web_search` dikirim hanya ke backend pencarian yang dikonfigurasi.
+  - Teks query `web_search` dikirim hanya ke backend pencarian yang dikonfigurasi. Query nama skill dikirim hanya lewat `skill_search` ke skills.sh (`EGRESS`, AD-21).
 
 ### AD-10 — Kartu hanya dari event bertipe
 
@@ -187,7 +188,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 - **Rule:**
   - `ContextAssembler` di `:core` menyusun setiap `LlmRequest` dari event log percakapan tugas. Versi awal dibuat di Story 1.7; Epic Projects menambah instruksi proyek ke jalur itu tanpa menunggu pemangkasan (AD-27).
   - Epic Hemat Kuota memiliki pemangkasan dan memperkenalkan `ContextContributor` dengan dua kelas:
-    - `Pinned`: system prompt, instruksi skill aktif (AD-21), dan instruksi proyek setelah AD-27. Tidak dipangkas, tetapi dibatasi budget.
+    - `Pinned`: system prompt, indeks skill terpasang (AD-21), dan instruksi proyek setelah AD-27. Tidak dipangkas, tetapi dibatasi budget.
     - `Trimmable`: riwayat dan output tool, dipangkas menurut `TruncationPolicy` per `truncationHint`.
   - Unit pemangkasan adalah giliran utuh: `AssistantMessage` beserta semua `ToolCallRequested` dan `ToolResult` pasangannya.
   - Pemangkasan hanya berlaku untuk konteks; event log selalu menyimpan output penuh.
@@ -195,9 +196,9 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 ### AD-14 — Siklus hidup userland terikat tugas
 
 - **Binds:** R4, R7, R11, C6, C7, C8, epic-agent-shell, epic-skill-pihak-ketiga
-- **Prevents:** proses Linux hidup di luar tugas; tiap epic memanggil proot dengan caranya sendiri; pelanggaran W^X.
+- **Prevents:** proses Linux hidup di luar tugas; tiap epic memanggil proot dengan caranya sendiri; skill membawa runtime kedua di luar PRoot; pelanggaran W^X.
 - **Rule:**
-  - Semua eksekusi Linux lewat `Userland.exec(profile, cmd, cwd, env, timeout)` di `:userland`.
+  - Semua eksekusi Linux, termasuk skrip dan CLI skill, lewat `Userland.exec(cmd, cwd, env, timeout)` di `:userland` dengan satu profil. App tidak membawa runtime eksekusi lain (keputusan 2026-12-09).
   - Binary proot dan loader dikirim sebagai `.so` di `jniLibs/arm64-v8a`, diekstrak saat instal (`useLegacyPackaging = true`), lalu dieksekusi dari `nativeLibraryDir`. Binary di rootfs hanya berjalan lewat loader proot. Tidak ada `execve` langsung terhadap file di direktori yang bisa ditulis app.
   - Rootfs diunduh saat pertama dipakai ke folder berversi di `filesDir` dan diverifikasi dengan checksum yang tertanam di build.
   - Userland dinyalakan lazy saat tool shell pertama dalam tugas. Saat tugas selesai, gagal, dibatalkan, atau masuk `AWAITING_APPROVAL`, userland dimatikan beserta semua proses anaknya.
@@ -210,7 +211,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - API key dan key backend pencarian disimpan lewat `SecretPort`: dideklarasikan di `:core`, diimplementasikan di `:data` dengan AES-GCM memakai kunci Android Keystore yang non-exportable, dan disimpan terpisah dari Room.
   - Modul lain hanya memegang `SecretRef`. Yang boleh mendekripsi hanya `:llm` dan `:web`.
   - Secret tidak pernah masuk `TaskEvent`, log, konteks LLM, atau env userland.
-  - Kredensial skill hanya tersedia pada jalur terautentikasi milik skill yang bersangkutan, terpisah dari runtime dengan izin internet umum (AD-20). Jangan beri kredensial lewat file, environment, argumen, atau state yang terlihat dari mode internet umum.
+  - App tidak menyimpan, meminta, atau menyuntikkan kredensial untuk skill (keputusan 2026-12-09). Kredensial yang dipakai program pihak ketiga dikelola program itu sendiri di workspace atau lingkungan paket, tanpa perlindungan dari app (C8).
 
 ### AD-16 — Penjadwalan lewat SchedulerPort, eksekusi lewat TaskRunner
 
@@ -218,7 +219,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 - **Prevents:** tugas dari chat dan dari layar disimpan dengan bentuk berbeda; scheduler mengubah loop; alarm hilang setelah update atau saat izin dicabut; run ganda.
 - **Rule:**
   - Tugas terjadwal dibuat hanya lewat `SchedulerPort.create()`, baik dari layar maupun dari tool `schedule_create` (berkelas `PERSISTENT`).
-  - `ScheduledTask.schedule` adalah sealed `Once | Daily | Weekly` dalam waktu lokal + `zoneId`. Setiap tugas terjadwal memiliki percakapan hasil khusus. Dari chat proyek, percakapan hasil menjadi anggota proyek asal; dari chat biasa tetap tanpa proyek. Untuk jadwal yang dibuat dari layar, proyek ditentukan oleh pilihan pengguna atau tidak ada. Workspace selalu di-resolve lewat AD-27.
+  - `ScheduledTask.schedule` adalah sealed `Once | Daily | Weekly` dalam waktu lokal + `zoneId`. Setiap tugas terjadwal memiliki percakapan hasil khusus. Dari chat proyek, percakapan hasil menjadi anggota proyek asal; dari chat biasa tetap tanpa proyek dan memakai `ChatScratch` percakapan hasil itu (AD-27). Untuk jadwal yang dibuat dari layar, proyek ditentukan oleh pilihan pengguna atau tidak ada. Workspace selalu di-resolve lewat AD-27.
   - Alurnya: exact alarm → receiver → `AgentService` → `TaskRunner.submit(origin = SCHEDULED(scheduleId), runKey = scheduleId + fireTime)`. `runKey` yang sama tidak pernah dieksekusi dua kali.
   - Alarm berikutnya dihitung saat fire. Alarm dipasang ulang pada `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, dan `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`.
   - Jadwal yang terlewat (HP mati, alarm terlambat) mendapat paling banyak satu run susulan.
@@ -243,7 +244,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - Navigasi keluar diblok dan tidak pernah diserahkan ke app lain. Akses file dan content dimatikan, dan CSP yang melarang koneksi jaringan disuntikkan.
   - JavaScript mati secara default dan hanya dinyalakan pengguna per preview dari kartu.
   - Path di-resolve kanonik dan harus berada di dalam workspace; symlink yang keluar dari workspace ditolak. File non-HTML dipratinjau oleh viewer di dalam app.
-  - Setelah Projects, setiap preview baru memverifikasi event artefak terhadap percakapan asal dan memperoleh workspace dari keanggotaan yang tersimpan. Workspace yang sudah tidak aktif atau tidak dapat di-resolve tidak boleh dibaca; ID workspace dari pemanggil tidak menjadi otoritas.
+  - Setelah Projects, setiap preview baru memverifikasi event artefak terhadap percakapan asal dan memperoleh workspace dari keanggotaan yang tersimpan, atau dari workspace sementara milik chat biasa itu (AD-27). Workspace yang sudah tidak aktif atau tidak dapat di-resolve tidak boleh dibaca; ID workspace dari pemanggil tidak menjadi otoritas.
 
 ### AD-19 — Persistensi tunggal dengan migrasi wajib
 
@@ -255,27 +256,28 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - `TaskEvent` disimpan sebagai JSON bervesi. Subtipe yang tidak dikenal di-decode menjadi `TaskEvent.Unknown` dan tidak pernah membuat crash.
   - Payload event di atas 256 KB disimpan sebagai blob file milik `:data` (`EventBlobRef{id, size, sha256}`); event menyimpan referensinya plus potongan awal.
 
-### AD-20 — Userland berprofil, jaringannya tertutup secara default
+### AD-20 — Userland satu jalur, tanpa isolasi keamanan
 
-- **Binds:** R4, R7, R8, R10, C8, epic-agent-shell, epic-skill-pihak-ketiga
-- **Prevents:** skrip mengirim data sebelum persetujuan; persetujuan jaringan memberi akses workspace atau kredensial; satu skill memakai jaringan untuk melewati kebijakan skill lain.
+- **Binds:** R4, R7, R8, R10, R14, C8, epic-agent-shell, epic-paket-linux, epic-skill-pihak-ketiga
+- **Prevents:** skill dan paket memakai dua jalur eksekusi dengan aturan persetujuan berbeda; kartu yang menyembunyikan apa yang dijalankan; pengguna mengira PRoot adalah batas keamanan.
 - **Rule:**
-  - Jalur `SHELL` menjalankan satu program per panggilan dari lingkungan paket bersama (AD-28), dengan workspace tugas di `/workspace` dan kartu per panggilan. Tidak ada shell bebas dan tidak ada operasi bawaan app di jalur itu.
-  - Jalur `SKILL(id)` offline secara default. Untuk satu `skill_run`, kartu `EGRESS` menampilkan skill, perintah, input file yang dipilih pengguna, dan bahwa data yang tersedia bagi panggilan dapat dikirim ke host internet publik tanpa persetujuan per host. Izin terikat ke panggilan dan input tersebut; berhenti saat panggilan berakhir, dan tidak diwariskan ke panggilan berikutnya.
-  - Dengan izin tersebut, CLI dapat mengakses internet publik tanpa daftar host. Batas runtime tetap memblokir tujuan lokal atau privat, termasuk loopback host, serta akses ke data privat app, workspace, data skill persisten, dan kredensial. Panggilan hanya mendapat paket skill, ruang kerja sementara, dan salinan baca-saja file yang dipilih pengguna untuk panggilan itu; tidak ada mount workspace.
-  - Operasi yang memakai kredensial memakai jalur terautentikasi terpisah: akses jaringan hanya untuk operasi dan tujuan yang ditetapkan kebijakan skill, dengan kartu yang sesuai. Jalur itu tidak bisa memakai izin internet umum, dan persetujuan `EGRESS` tidak menggantikan persetujuan `FINANCIAL` (AD-21).
-  - Sebelum membuka CLI pihak ketiga, buktikan di HP bahwa batas file dan kredensial tetap berlaku saat jaringan publik diaktifkan dan saat proses anak berhenti. Jika batas tidak bisa ditegakkan, jangan jalankan CLI pada jalur itu; bind mount PRoot dan kartu saja bukan isolasi.
-  - Keputusan pemilik 2026-12-06: jalur `SHELL` Epic 2 dan eksekusi paket Linux Epic 9 berjalan lewat PRoot satu UID **tanpa isolasi keamanan**. Persetujuan install dan kartu runner tetap berlaku, tetapi program yang dijalankan dapat menjangkau data privat app, workspace lain, dan jaringan. Secret tetap tidak masuk env userland (AD-15). Batas isolasi di atas hanya berlaku untuk jalur `SKILL(id)` Epic 6.
+  - Jalur `SHELL` menjalankan satu program per panggilan dari lingkungan paket bersama (AD-28), dengan workspace tugas di `/workspace` (workspace proyek, atau workspace sementara chat biasa, AD-27) dan folder skill terpasang di `/skills/<id>` (AD-21). Tidak ada shell bebas dan tidak ada operasi bawaan app di jalur itu.
+  - Kartu eksekusi per panggilan menampilkan program dan argumen lengkapnya. Kartu ini adalah persetujuan untuk aksi merusak, aksi keuangan, dan pengiriman data keluar yang dilakukan program, termasuk skrip skill; tidak ada preview transaksi, izin per host, atau jalur terautentikasi khusus skill.
+  - Keputusan pemilik 2026-12-06 dan 2026-12-09: jalur ini berjalan lewat PRoot satu UID **tanpa isolasi keamanan**. Program dapat menjangkau data privat app, workspace lain, folder skill, dan jaringan; pemisahan workspace di AD-27 berlaku untuk tool app, bukan untuk program. Secret tetap tidak masuk env userland (AD-15).
 
-### AD-21 — Skill dipasang oleh pengguna dan dijalankan lewat kebijakannya
+### AD-21 — Skill adalah folder revisi yang disetujui pengguna
 
-- **Binds:** R7, R8, R10, epic-skill-pihak-ketiga, epic-hemat-kuota, epic-agent-shell
-- **Prevents:** agent memasang skill sendiri; instalasi berjalan di luar log dan di luar antrean; instruksi skill membengkak di konteks; `baw execute` dijalankan dengan args berbeda dari yang dipratinjau pengguna.
+- **Binds:** R7, R8, R10, R14, epic-skill-pihak-ketiga, epic-hemat-kuota, epic-agent-shell
+- **Prevents:** agent memasang skill tanpa kartu; layar Skills dan tool model memakai dua jalur instalasi; unduhan dari URL buatan model sebelum kartu; persetujuan lama dipakai untuk isi yang berubah; skrip atau prompt injection mengubah instruksi dan referensi yang dibaca tugas berikutnya; instruksi skill membengkak di konteks.
 - **Rule:**
-  - Skill hanya dipasang oleh pengguna dari layar app. Instalasi berjalan sebagai tugas tercatat dengan kartu instal buatan app, dan script npm mati kecuali disetujui di kartu itu.
-  - Agent hanya memuat `SKILL.md` versi yang disetujui (dicatat dengan hash), sebagai konteks `Pinned` dalam budget per skill.
-  - CLI skill hanya dijalankan lewat `skill_run(skill, argv)` dengan profil `SKILL(id)`. `SkillPolicy` memetakan argv ke `RiskClass` lewat `CommandPolicyPort` di `:core`, dan argv yang tidak dikenal butuh konfirmasi.
-  - Perintah `FINANCIAL` yang punya pasangan preview (mis. `contract-call execute`) dinilai `DENIED` kecuali args-nya identik dengan preview sukses di tugas yang sama. Kartunya menampilkan ringkasan deterministik: aset, jumlah, tujuan, dan jaringan.
+  - Skill adalah folder Agent Skills (`SKILL.md`, skrip, referensi, aset). Revisi diidentifikasi oleh digest manifest (path, ukuran, sha256 per file) dalam satu bentuk kanonik untuk semua sumber: folder skill dinormalkan ke akar yang memuat `SKILL.md` (prefiks `package/` npm dan folder puncak `.skill` dibuang), path relatif bergaris miring maju diurutkan, isi file dihash apa adanya, bit eksekusi dicatat, dan `__pycache__`, `node_modules`, `*.pyc`, `.DS_Store` dikecualikan. Persetujuan mengikat digest itu; artefak berbeda butuh kartu baru.
+  - Pemasangan dua langkah pada satu rekaman rencana milik pemilik skill (AD-5). (1) `skill_install_plan(locator)` mengunduh dan memeriksa artefak ke staging, lalu menghasilkan rencana yang mengikat sumber konkret dan digest manifest. Unduhan ini dinilai seperti AD-9: `READ_ONLY` hanya bila locator persis sama dengan link atau nama yang diketik pengguna, atau kandidat yang dikembalikan resolver yang disetujui dalam tugas yang sama, dan host-nya termasuk sumber konkret di bawah; selain itu `EGRESS` dengan host yang ditampilkan. (2) `skill_install(planDigest)` berkelas `PERSISTENT` dengan kartu dari rencana tersimpan yang menampilkan sumber, revisi, dan isi folder; saat dieksekusi ia memasang tepat digest itu lewat `SkillInstallPort`. Layar Skills memakai rencana dan kartu yang sama lewat `TaskRunner` (AD-23; jalur kode saat ini `TaskRunner.submitSkillInstall`), satu key kartu `card.skill.install`.
+  - Sumber konkret: folder GitHub yang dikunci ke commit SHA saat diperiksa, arsip zip/.skill, dan arsip npm, lokal atau HTTPS. skills.sh dan marketplace Claude hanya resolver ke sumber konkret itu. Dari marketplace, skill sebuah entri plugin adalah folder yang akan dimuat Claude Code untuk entri itu: `skills/` bawaan plus path `skills` di manifest, atau tepat daftar `skills` entri bila sumbernya akar marketplace, atau `SKILL.md` di akar plugin. Sumber `github` dan `git-subdir` di GitHub dipetakan ke folder GitHub; sumber lain ditolak dengan alasan. Hook, command, server MCP, dan agent plugin tidak dipasang. Query nama skill dikirim hanya lewat tool `skill_search` ke skills.sh sebagai tujuan tetap resolver, berkelas `EGRESS` dengan kartu yang menampilkan query dan tujuan; fallback memakai `web_search` biasa (AD-9).
+  - Pemeriksaan rencana menegakkan batas ukuran dan jumlah file, path kanonik, dan menolak symlink yang keluar dari folder. Tidak ada skrip lifecycle npm atau perintah yang dijalankan saat instalasi.
+  - Pemilik skill menyimpan revisi yang disetujui sebagai salinan tak berubah beserta manifest-nya. Salinan ini tidak pernah di-mount ke PRoot dan hanya ditulis saat pemasangan dan penghapusan.
+  - Saat userland dinyalakan, `:userland` membangun salinan kerja tiap skill terpasang dari salinan tak berubah, yang ditemukannya lewat `SkillFolderPort` di `:core` (diimplementasikan pemilik skill), dan me-mount-nya di `/skills/<id>` dengan akses tulis (pilihan pemilik 2026-12-09). Salinan kerja boleh berubah dan dibuang saat userland dimatikan (AD-14); perubahan tidak pernah kembali ke salinan tak berubah. `/skills` tidak pernah menjadi target instalasi paket. Skill yang terpasang sebelum keputusan ini dimigrasikan sekali ke salinan tak berubah beserta manifest dari file yang tersimpan, tanpa unduhan ulang.
+  - `Pinned` (AD-13) hanya memuat indeks skill terpasang (nama, deskripsi dari frontmatter, path `/skills/<id>`) dalam budget total. Isi `SKILL.md` dan file lain dibaca saat dibutuhkan lewat tool `skill_read` (`READ_ONLY`), hanya dari salinan tak berubah dengan hash yang cocok dengan manifest; isinya data (AD-8). Batas ukuran `SKILL.md` adalah batas folder, bukan batas konteks.
+  - Skrip dan CLI skill dijalankan hanya lewat tool paket (AD-28) dengan kartu per panggilan. Tidak ada `skill_run`, `SkillPolicy`, atau gerbang `FINANCIAL` khusus skill.
 
 ### AD-22 — Siklus approval dan pemulihan crash
 
@@ -292,7 +294,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 - **Binds:** R2, R3, R6, R12, epic-chat-dan-provider, epic-tugas-terjadwal, epic-hemat-kuota
 - **Prevents:** layar pengaturan dan jadwal menulis langsung ke DB; tes koneksi melanggar AD-2; dua sumber angka kuota; teks buatan model diperlakukan sebagai pesan pengguna.
 - **Rule:**
-  - UI menulis hanya lewat port bernama: `TaskRunner.submit/cancel`, `ApprovalPort.resolve`, `ConversationPort` (buat, ubah nama, hapus), `SchedulerPort`, `ProviderAdminPort {save, testConnection, listModels, fetchQuota}`, `SkillInstallPort`, `SecretPort`, dan `ProjectPort` saat fitur Projects diterapkan (AD-27).
+  - UI menulis hanya lewat port bernama: `TaskRunner.submit/cancel`, `ApprovalPort.resolve`, `ConversationPort` (buat, ubah nama, hapus), `SchedulerPort`, `ProviderAdminPort {save, testConnection, listModels, fetchQuota}`, `SkillInstallPort` (rencana dan pemasangan skill, AD-21), `SecretPort`, dan `ProjectPort` saat fitur Projects diterapkan (AD-27).
   - `UserMessage` mencatat origin: `USER` atau `SCHEDULE(scheduleId)`.
   - `RouterState`, yang diekspos `:llm` sebagai `Flow`, adalah satu-satunya sumber indikator kuota dan status provider.
   - `workspaceId` dan `conversationId` adalah identitas logis yang berbeda. Sebelum Projects, chat pengguna memakai nilainya yang sama; setelah Projects, scope workspace ditentukan oleh AD-27.
@@ -318,7 +320,7 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
   - **Kunci:** kunci rilis dibuat sekali secara offline. Salinan terenkripsi beserta passwordnya disimpan di dua lokasi di luar GitHub milik pemilik proyek, dan fingerprint SHA-256 sertifikatnya di-commit di repo dan README. Di CI, kunci hanya ada di GitHub Environment `release` yang terproteksi (hanya tag di `main`, persetujuan manual); workflow `pull_request` dan `pull_request_target` tidak pernah mengaksesnya. Penandatanganan di luar workflow rilis memakai `workflow_dispatch` di environment yang sama. v1 tidak merotasi kunci; bila kunci bocor, rotasi lewat lineage APK Signature Scheme v3 dan kunci baru didaftarkan sebelum APK pertama yang memakainya.
   - **Build dan uji:** `dependenciesInfo { includeInApk = false }`. Build debug memakai `applicationIdSuffix ".debug"`, hanya dipasang lewat `adb`, dengan debug keystore bersama yang di-commit. Pengujian di HP sungguhan memakai APK rilis (pre-release GitHub dari tag `main`).
   - **Backup:** `allowBackup="false"`, ditambah `dataExtractionRules` yang mengecualikan Room, blob, `filesDir`, dan secret store dari cloud backup maupun transfer antarperangkat.
-  - **Rootfs dan data:** rootfs disimpan di folder berversi yang terpisah dari `workspace/`, data skill, dan lingkungan paket bersama (AD-28). Setelah rootfs diganti, skill terpasang di-install ulang otomatis; lingkungan paket tidak berubah.
+  - **Rootfs dan data:** rootfs disimpan di folder berversi yang terpisah dari `workspace/`, data skill, dan lingkungan paket bersama (AD-28). Setelah rootfs diganti, skill terpasang dan lingkungan paket tidak berubah.
   - **Persetujuan unduhan:** unduhan rootfs meminta persetujuan pengguna satu kali; paket Linux mengikuti kartu pemasangan (AD-28).
   - **Diagnostik:** crash ditangkap handler lokal tanpa jaringan, dengan secret dan isi prompt dibersihkan, lalu bisa diekspor pengguna lewat share sheet. Bila R8 aktif, `mapping.txt` tiap rilis dilampirkan ke rilis GitHub.
 
@@ -337,7 +339,9 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 - **Prevents:** chat kedua membuat workspace baru untuk proyek yang sama, mengirim riwayat chat lain ke provider, atau menghapus file bersama saat satu chat dihapus; jadwal atau kartu lama memakai workspace yang sudah dihapus.
 - **Rule:**
   - Project memiliki ID workspace unik dan stabil; semua anggotanya berbagi file di workspace itu. Paket Linux bukan milik proyek (AD-28). `ProjectPort` mengelola metadata, instruksi pengguna, dan penghapusan. `ConversationPort` menetapkan keanggotaan nol atau satu Project saat membuat chat atau mengadopsi data lama. Tidak ada pindah chat antarproyek. Metadata dan keanggotaan persisten di `:data`; operasi file tetap milik `:userland`.
-  - Saat menerima tugas, `TaskRunner` memperoleh scope workspace dari keanggotaan tersimpan. Resume approval hanya melanjutkan scope yang sama dan masih aktif. Chat biasa tidak mendapat tool yang membutuhkan workspace. Scope hilang, invalid, atau sedang dihapus bukan chat biasa; tolak akses, jangan fallback ke ID percakapan.
+  - Saat menerima tugas, `TaskRunner` memperoleh scope workspace dari keanggotaan tersimpan. Resume approval hanya melanjutkan scope yang sama dan masih aktif. Chat biasa memakai workspace sementara miliknya (keputusan 2026-12-09): dibuat saat pertama dibutuhkan di root yang terpisah dari `workspaces/<conversationId>` Epic 2 (agar tidak memicu adopsi Project), dan tidak terlihat lewat tool app dari chat atau proyek lain. Scope proyek yang hilang, invalid, atau sedang dihapus tidak jatuh ke workspace sementara; tolak akses, jangan fallback ke ID percakapan.
+  - Scope workspace bertipe `WorkspaceScope = Project(workspaceId) | ChatScratch(conversationId)`, ditentukan runner saat penerimaan tugas, dibawa di `ToolContext`, disimpan di rekaman tugas dan event artefak, dan dipakai preview (AD-18). `:userland` memetakan tiap jenis ke root-nya sendiri; ID string saja tidak pernah menjadi alamat workspace.
+  - Hapus chat biasa berjalan di dalam gerbang serial di bawah: catat penghapusan, `:userland` menghapus workspace sementara lewat port di `:core`, baru data chat dihapus. Langkah ini dapat diulang; saat start, workspace sementara tanpa percakapan hidup disapu.
   - Sebelum request pertama, runner mengambil satu snapshot instruksi proyek yang disunting pengguna, berlaku untuk semua request dan resume approval dalam tugas itu. Instruksi dibatasi saat disimpan; tidak menambah izin tool. Hanya riwayat dan hasil tool dari percakapan tugas masuk konteks. Isi file masuk setelah dibaca lewat tool, bukan otomatis. Epic Hemat Kuota memperlakukan snapshot instruksi sebagai `Pinned` (AD-13).
   - Penerimaan tugas, mutasi keanggotaan, dan penghapusan memakai satu gerbang serial: cek target aktif dan catat penerimaan tugas sebelum melepas gerbang, atau cek scope idle dan mulai penghapusan sebelum melepasnya. Jika penerimaan menang, penghapusan ditolak selama tugas sedang diterima, antre, berjalan, atau menunggu persetujuan; jika penghapusan menang, tolak penerimaan baru. Ini berlaku juga untuk hapus satu chat, yang hanya membersihkan data chat.
   - Setelah konfirmasi UI, `ProjectPort.delete` mencatat `DELETING` di dalam gerbang sebelum cleanup dan tidak menerima kerja, anggota, atau preview baru untuk proyek itu. Cleanup memakai pemilik di AD-5: `ConversationPort` untuk chat, event dan blob; `:userland` untuk workspace; lingkungan paket bersama tidak ikut dihapus (AD-28). Simpan identitas proyek dan workspace sampai pemilik menyelesaikan cleanup; baru hapus metadata proyek. Cleanup dapat diulang setelah interupsi. Rootfs dan provider tidak ikut dihapus.
@@ -346,15 +350,18 @@ Panah berarti "boleh bergantung". Adapter tidak saling bergantung. Kebutuhan lin
 
 ### AD-28 — Satu lingkungan paket Linux untuk semua proyek
 
-- **Binds:** R4, R13, R14, C8, epic-paket-linux, epic-projects. Keputusan pemilik 2026-12-08; menggantikan akar paket per proyek.
-- **Prevents:** paket yang sama diunduh ulang di tiap proyek; dua jalur pemasangan menulis akar paket yang berbeda; hapus proyek menghapus paket yang dipakai proyek lain; rencana dipasang di atas lingkungan yang sudah berubah; app membawa runtime yang tidak bisa dipakai agent.
+- **Binds:** R4, R7, R13, R14, C8, epic-paket-linux, epic-projects, epic-skill-pihak-ketiga. Keputusan pemilik 2026-12-08 dan 2026-12-09; menggantikan akar paket per proyek.
+- **Prevents:** paket yang sama diunduh ulang di tiap proyek; pip atau npm global menimpa file milik paket Debian; dua jalur pemasangan menulis akar paket yang berbeda; hapus proyek menghapus paket yang dipakai proyek lain; rencana dipasang di atas lingkungan yang sudah berubah; app membawa runtime yang tidak bisa dipakai agent.
 - **Rule:**
   - App punya tepat satu lingkungan paket glibc, milik `:userland`, terpisah dari rootfs dasar, workspace, dan data skill. Lingkungan dibuat dari salinan rootfs dasar saat pemasangan pertama dan mencatat versi rootfs asalnya; mengganti rootfs dasar tidak mengubahnya.
-  - Semua tool paket (rencana, pasang, jalankan, hapus) memakai lingkungan itu dari chat proyek mana pun; `/workspace` tetap workspace proyek tugas (AD-27). Chat biasa tidak mendapat tool paket.
+  - Semua tool paket (rencana, pasang, jalankan, hapus) memakai lingkungan itu dari chat mana pun, proyek maupun chat biasa; `/workspace` adalah workspace tugas (AD-27).
+  - Identitas paket adalah `(ekosistem ∈ {deb, pip, npm}, nama)`; rencana, daftar paket diminta, dan kartu hapus memakai identitas ini. Lokasi pip/npm (global di lingkungan ini, atau per proyek/chat di workspace) adalah argumen rencana: agent menanyakan atau mengikuti pilihan pengguna di chat, kartu menampilkan lokasi itu, dan pengguna yang ingin lokasi lain menolak lalu meminta ulang. Persetujuan tidak membawa payload pilihan.
+  - pip dan npm global adalah mutasi lingkungan ini dengan aturan di bawah. pip memakai `--break-system-packages` tanpa menyentuh penanda `EXTERNALLY-MANAGED`, cache pip/npm tidak dipersist, dan mutasi pada salinan staging ditolak bila ada perubahan di luar `/usr/local`. Keadaan yang diikat rencana adalah digest gabungan status dpkg dan catatan paket global pip dan npm di `/usr/local`, dihitung dari isi lingkungan. Rencana pip/npm mengikat resolusi lengkap (nama, versi, hash artefak) dan dipasang dari resolusi itu tanpa resolve ulang. Kartu hapus paket deb mencantumkan paket pip/npm global yang kehilangan interpreternya.
+  - pip dan npm per proyek atau chat memakai rencana dan kartu yang sama (paket, versi, resolusi, lokasi), tetapi bukan mutasi lingkungan dan tidak memegang kunci lingkungan; prefix-nya tetap buatan app `/workspace/.lumynoid/pip` dan `/workspace/.lumynoid/npm`. `Userland.exec` selalu menyetel `PATH`, `PYTHONPATH`, dan `NODE_PATH` ke prefix workspace lalu `/usr/local`, dan mengarahkan instalasi default pip/npm ke prefix workspace. Instalasi ke `/usr/local` di luar tool pasang tidak didukung.
   - Pasang dan hapus adalah satu-satunya mutasi. Keduanya berjalan di bawah satu kunci lingkungan yang juga dipegang eksekusi. Rencana mengikat paket, versi, sumber, dan keadaan lingkungan saat dibuat; mutasi menolak rencana yang keadaan lingkungannya sudah berubah. Mutasi diterbitkan atomik: gagal, Stop, atau crash menyisakan lingkungan lama.
   - Hapus paket berkelas `DESTRUCTIVE` (AD-7); kartunya menampilkan semua paket yang ikut terhapus. Paket esensial rootfs dasar tidak bisa dihapus.
   - Penghapusan proyek tidak menyentuh lingkungan paket. Akar paket per proyek dari versi sebelumnya dihapus saat pembaruan tanpa dipindah.
-  - App tidak membawa paket, runtime bahasa, atau skrip bawaan untuk tugas coding. Runtime skill Epic 6 terpisah dan tidak terlihat sebagai paket.
+  - App tidak membawa paket, runtime bahasa, atau skrip bawaan untuk tugas coding atau skill. Skrip skill memakai lingkungan ini (AD-21).
 
 ## Consistency Conventions
 
@@ -440,13 +447,14 @@ erDiagram
   CONVERSATION ||--o{ TASK : berisi
   PROJECT |o--o{ CONVERSATION : menaungi
   PROJECT ||--|| WORKSPACE : memiliki
+  CONVERSATION |o--o| WORKSPACE : "chat biasa: sementara"
   TASK ||--o{ TASK_EVENT : menghasilkan
   TASK_EVENT ||--o| EVENT_BLOB : merujuk
   SCHEDULED_TASK ||--|| CONVERSATION : "punya satu"
   SCHEDULED_TASK ||--o{ TASK : memicu
   PROVIDER_CONFIG ||--o{ MODEL_PROFILE : menawarkan
   PROVIDER_CONFIG ||--|| SECRET_REF : memakai
-  INSTALLED_SKILL ||--|| SKILL_POLICY : diatur
+  INSTALLED_SKILL ||--|| SKILL_FOLDER : "revisi (digest manifest)"
 ```
 
 `TaskEvent` (sealed, minimum): `UserMessage(origin)`, `AssistantMessage`, `ToolCallRequested`, `ApprovalRequested`, `ApprovalResolved`, `ToolResult`, `ToolCallRejected`, `LlmRetry`, `ProviderSwitched`, `TaskQueued`, `TaskFinished`, `TaskFailed(reason)`, `TaskCancelled`, `Unknown`. Epic boleh menambah subtipe, tetapi tidak boleh mengubah arti subtipe yang sudah ada.
@@ -460,17 +468,19 @@ graph LR
     CI --> REL[GitHub Releases: APK v0.N.x / v1.0.0]
   end
   subgraph HP pengguna
-    APP[Lumynoid app] --> ISO[Runtime CLI skill terisolasi]
+    APP[Lumynoid app] --> PR[PRoot: lingkungan paket, workspace, /skills]
   end
   REL -->|unduh manual| APP
   APP -->|HTTPS, key pengguna| LLM[Provider LLM: OpenAI-compatible, Anthropic, OpenRouter]
   APP -->|cari| SRCH[SearchPort: DuckDuckGo HTML, lalu SearXNG / Brave bila dikonfigurasi]
   APP -->|baca halaman| WEB[Situs web]
   APP -->|sekali, checksum| ROOTFS[Mirror rootfs upstream]
-  APP -->|artefak skill yang disetujui| NPM[npm registry]
+  APP -->|folder skill pada commit yang disetujui| GHS[GitHub]
+  APP -->|arsip skill yang disetujui| NPM[npm registry]
+  APP -->|query nama skill yang disetujui| SKS[skills.sh]
   APP -->|paket yang disetujui, checksum| DEB[Repositori Debian stable arm64]
-  APP -->|operasi terautentikasi sesuai kebijakan skill| VENDOR[API vendor]
-  ISO -->|izin EGRESS untuk satu panggilan| EXT[Internet publik]
+  APP -->|pip/npm global yang disetujui| PKG[PyPI / npm registry]
+  PR -->|program setelah kartu eksekusi, tanpa isolasi| EXT[Internet publik]
 ```
 
 - Tidak ada server Lumynoid. Lingkungan: `debug` (`.debug`, boleh emulator x86_64 tanpa shell) dan `release` (arm64-v8a, ditandatangani).
@@ -483,9 +493,9 @@ graph LR
 lumynoid/
   core/        # TaskRunner, loop, ToolRegistry, gerbang, ContextAssembler, TaskEvent, semua port
   llm/         # adapter OpenAI-compatible & Anthropic, LlmRouter, RouterState, ProviderAdmin
-  userland/    # launcher proot, profil SHELL/SKILL, batas file/jaringan, rootfs installer, tool shell_*
+  userland/    # launcher proot, workspace, mount /skills, rootfs installer, lingkungan paket, tool shell_*
   web/         # SearchPort + backend, fetch + ekstraksi, tool web_*
-  skills/      # parser SKILL.md, installer, SkillPolicy, tool skill_run
+  skills/      # (kini di :core + :data + :app) installer folder skill, resolver sumber, tool skill_install/skill_read
   scheduler/   # ScheduledTask, alarm, receiver re-arm, tool schedule_*
   data/        # Room (satu DB), blob store, secret store (Keystore), schemas/
   app/         # Compose UI, kartu, AgentService, notifikasi, composition root
@@ -502,22 +512,23 @@ lumynoid/
 | R4 shell + coding | `:userland`, `:core` | AD-3, AD-6, AD-7, AD-14, AD-20, AD-28 |
 | R5 cari + baca web, sumber bisa dibuka | `:web` | AD-6, AD-8, AD-9, AD-13 |
 | R6 tugas terjadwal | `:scheduler`, `:app` AgentService | AD-2, AD-7, AD-16, AD-22 |
-| R7 skill SKILL.md (baw) | `:skills`, `:userland` | AD-15, AD-20, AD-21 |
+| R7 skill folder Agent Skills | `:core`, `:data`, `:app`, `:userland` | AD-8, AD-13, AD-20, AD-21, AD-28 |
 | R8 kartu konfirmasi | `:core` gerbang, `:app` kartu | AD-7, AD-10, AD-22 |
 | R9 log aksi | `:core`, `:data`, `:app` | AD-4, AD-13, AD-19 |
-| R10 tahan prompt injection | `:core`, `:userland`, `:web` | AD-7, AD-8, AD-9, AD-20, AD-21 |
+| R10 tahan prompt injection | `:core`, `:userland`, `:web` | AD-7, AD-8, AD-9, AD-21 |
 | R11 preview hasil | `:app` | AD-10, AD-18 |
 | R12 hemat kuota | `:llm` router, `:core` ContextAssembler | AD-11, AD-12, AD-13, AD-23, AD-26 |
 | R13 Projects | `:app`, `:core`, `:data`, `:userland` | AD-4, AD-5, AD-13, AD-16, AD-18, AD-19, AD-23, AD-27 |
-| R14 paket Linux bersama | `:userland`, `:core` | AD-7, AD-14, AD-20, AD-25, AD-28 |
+| R14 paket Linux bersama, pip/npm, chat biasa | `:userland`, `:core` | AD-7, AD-14, AD-20, AD-25, AD-27, AD-28 |
 
 ## Deferred
 
 | Item | Diputuskan oleh / saat |
 | --- | --- |
 | Distro rootfs (Alpine musl vs Debian glibc), commit proot, alternatif proroot; bukti W^X di perangkat API 37 | Spike pembuka epic-agent-shell, dalam batas AD-14 dan AD-25 |
-| Penegakan isolasi file, kredensial, dan jaringan sebelum dan sesudah izin internet umum | Spike 6.2 di HP target, dalam batas AD-14, AD-15, dan AD-20 |
-| Isi `SkillPolicy` untuk `baw` dan budget instruksi per skill | epic-skill-pihak-ketiga, dalam batas AD-21 |
+| Format respons API pencarian skills.sh (`GET /api/search?q=`, tidak terdokumentasi resmi) dan penanganan perubahannya | Story 6.14, dalam batas AD-9 dan AD-21; fallback pencarian web |
+| Besaran batas ukuran dan jumlah file folder skill, dan budget instruksi per skill | Story 6.13, dalam batas AD-13 dan AD-21 |
+| Root dan nama folder workspace sementara chat biasa | Story 6.17, dalam batas AD-27 |
 | Kebijakan rotasi, cooldown, dan sumber angka kuota per provider | epic-hemat-kuota, dalam batas AD-12 dan AD-23 |
 | Preset provider dan model gratis yang andal untuk tool calling | epic-chat-dan-provider / epic-hemat-kuota; butuh uji sendiri |
 | Backend pencarian default final (DuckDuckGo HTML rapuh: bot challenge) | epic-browsing-web; SearchPort membuat penggantiannya murah |
