@@ -56,3 +56,6 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-dipasang-sekali-dan-dipakai-di-semua-proyek-plan.md`
   summary: Add a device check that installs a real package from project A and runs it from project B with B's workspace at /workspace.
   evidence: Review 9.9 #6; UserlandChecks only asserts package-env survives project deletion. Candidate for 9.12.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/story-skill-terpasang-sebagai-folder-utuh-dan-skripnya-berjalan-le-plan.md`
+  summary: The text-only fallback in `LlmRouter` recasts earlier tool results (including `skill_read` and web reads) as USER messages, which may conflict with AD-8's rule that tool content stays data.
+  evidence: Raised by the 6.13 review at `LlmRouter.kt:125-128,318-325`. This predates 6.13 and applies to every tool. To settle it, check whether the recast text is marked as tool data, and decide whether AD-8 allows a USER role there.
