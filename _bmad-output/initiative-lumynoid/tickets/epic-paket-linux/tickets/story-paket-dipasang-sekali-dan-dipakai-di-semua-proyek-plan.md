@@ -3,7 +3,7 @@ title: '9.9 Packages are installed once and used by every project'
 type: feature
 ticket: '9'
 created: '2026-12-08'
-status: built
+status: done
 baseline_revision: '87a99f30e508fd1a4451a962e9fd48e36863f1aa'
 route: full
 route_source: auto

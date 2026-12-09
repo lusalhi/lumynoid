@@ -9,7 +9,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -63,3 +63,4 @@ Pengguna memasang paket sekali lalu memakainya di semua proyek tanpa memakai ter
 - Decision: 2026-12-08 — Pemilik memutuskan app tidak membawa paket bawaan dan paket dipasang di satu lingkungan bersama untuk semua proyek. Hapus proyek tidak menghapus paket; paket dihapus lewat tool chat berkartu persetujuan; instalasi per proyek lama dibuang saat pembaruan, pengguna memasang ulang. Alasan: agent tidak bisa memakai Node 22 bawaan sehingga memasang Node kedua dari Debian (~493 MB), dan paket per proyek memaksa unduh ulang. Menggantikan pemisahan per proyek (2026-11-27, 2026-12-06) dan 'Node 22 dan npm yang dipin dipertahankan' (2026-12-07). Epic dibuka lagi; 9.1–9.8 tidak diubah.
 - Decision: 2026-12-08 — Re-slice: tracer 9.9 (lingkungan bersama, risiko terbesar: migrasi dan kunci lintas proyek), lalu 9.10 (hapus paket) dan 9.11 (tanpa paket bawaan), ditutup 9.12 refactor sweep. Satu jalur berurutan karena ketiganya menyentuh `:userland` yang sama.
 - Decision: 2026-12-08 — Architecture diperbarui: AD-28 baru (satu lingkungan paket, kunci mutasi, rencana basi ditolak, hapus paket `DESTRUCTIVE`); AD-5, AD-20, AD-25, AD-27 diselaraskan. 9.9–9.11 dibangun dalam batas AD-28.
+- Decision: 2026-12-09 — Epic 9 ditutup lagi. 9.9–9.12 dibangun dan dipush (c14667c, 042a7c6, e1db891, c6dcdab; perbaikan da70156 mirror Termux dan a7243c7 cek ruang kosong saat hapus paket), CI hijau. Pemilik menguji APK debug CI (run 48223104394) di HP: jq dipasang di proyek A lalu jalan dari proyek B tanpa unduh ulang, juga setelah app dibuka ulang dan setelah proyek lain dihapus; penghapusan paket dari chat menampilkan paket, dependensi yang ikut terhapus, dan ruang yang dibebaskan; nodejs dari Debian menjalankan skrip Node. Cek chat npm lama dilewati karena tidak ada. Uji ulang 9.9–9.11 pada kandidat bertanda tangan tetap di Epic 7.

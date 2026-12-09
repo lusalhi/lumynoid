@@ -3,7 +3,7 @@ title: '9.12 Shared package environment refactor sweep'
 type: refactor
 ticket: '12'
 created: '2026-12-09'
-status: built
+status: done
 baseline_revision: 'e1db8910933b23b4acbb083a88861d557ebb503d'
 route: full
 route_source: auto

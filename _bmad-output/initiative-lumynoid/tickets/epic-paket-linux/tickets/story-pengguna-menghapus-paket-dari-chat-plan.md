@@ -3,7 +3,7 @@ title: '9.10 Remove packages from chat'
 type: feature
 ticket: '10'
 created: '2026-12-08'
-status: built
+status: done
 baseline_revision: 'c14667c0e29bbf12700e4f3c08de1dfcae9a14ef'
 route: full
 route_source: auto

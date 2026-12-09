@@ -3,7 +3,7 @@ title: '9.11 App without bundled Node and packages'
 type: refactor
 ticket: '11'
 created: '2026-12-09'
-status: built
+status: done
 baseline_revision: '042a7c603e8d148577eb783e18ed5ad4d5eab45d'
 route: full
 route_source: auto
