@@ -9,7 +9,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
-status: done
+status: in-progress
 risk: high
 ---
 
@@ -17,44 +17,47 @@ risk: high
 
 ## Description
 
-Pengguna memasang skill berformat Agent Skills (`SKILL.md`) dan memakainya tanpa mengulang persetujuan untuk operasi yang sudah tercakup dalam izin. Instruksi tetap dimuat lewat titik sambung konteks Epic 4, dan CLI tetap memakai batas eksekusi yang terbukti di HP.
+Pengguna memasang skill berformat Agent Skills, yaitu folder berisi `SKILL.md` beserta skrip dan referensinya, dari file lokal, link langsung, marketplace Claude, atau dengan meminta agent di chat. Agent hanya mengusulkan; kartu pemasangan buatan app menampilkan sumber dan revisi, dan tanpa Approve tidak ada yang terpasang. Instruksi tetap dimuat lewat titik sambung konteks Epic 4. Skrip dan CLI skill berjalan lewat PRoot di lingkungan paket bersama Epic 9 dengan kartu eksekusi per panggilan (keputusan 2026-12-09).
 
 ## Outcome
 
-Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketiga, dan aksi keuangan tetap di bawah kendalinya.
+Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketiga yang umum dipakai, termasuk yang membawa skrip, cukup dengan memintanya di chat.
 
 ## Requirements
 
-- R1 (parent R7; K17): Pengguna menyetujui pemasangan sekali per revisi skill yang didukung setelah melihat sumber, versi, dan izin. Pemasangan boleh memakai sumber lokal atau unduhan online. Operasi lokal yang diizinkan berjalan tanpa dialog ulang; skill yang tidak butuh akun tidak meminta pairing.
-- R2 (parent R7; keputusan 2026-11-27): Pengguna bisa meminta instalasi dari chat cukup dengan nama skill. Lumynoid mencari kandidat lewat web, menampilkan sumber dan versi yang bisa diperiksa, lalu memasang hanya pilihan yang pengguna setujui. Link langsung tetap bisa dipakai tanpa pencarian nama.
-- R3 (parent R7, R8; K17): Pengguna yang menghubungkan akun skill menyetujui operasi baca-saja dan tujuan layanan sekali untuk sesi yang valid, bukan setiap pemakaian. Akses yang lebih luas perlu persetujuan baru atau ditolak bila tidak didukung. Internet publik tanpa daftar host tetap memerlukan persetujuan per eksekusi; izin itu tidak menambah akses ke workspace atau kredensial.
+- R1 (parent R7; keputusan 2026-12-09): Pengguna menyetujui pemasangan sekali per revisi skill setelah melihat sumber dan revisinya, dari file lokal, link langsung (folder GitHub yang dikunci ke commit, arsip zip/.skill, arsip npm), atau daftar skill di marketplace Claude. Seluruh folder skill tersimpan; revisi atau artefak yang berbeda tidak memakai persetujuan lama.
+- R2 (parent R7; keputusan 2026-11-27 dan 2026-12-09): Pengguna meminta agent memasang skill dari chat dengan nama atau link. Nama dicari lewat skills.sh, dengan pencarian web Epic 5 sebagai cadangan, masing-masing setelah query disetujui. Agent mengusulkan kandidat dan app menampilkan kartu pemasangan; tanpa Approve tidak ada yang terpasang, dan teks hasil pencarian atau isi skill tidak bisa memulai atau menyetujui pemasangan.
+- R3 (parent R7, R8): Dicabut 2026-12-09. App tidak lagi mengelola akun skill, sesi baca-saja, atau internet per panggilan untuk CLI skill.
+- R4 (parent R7, R8, R14; keputusan 2026-12-09): Agent membaca instruksi dan referensi skill yang disetujui lalu menjalankan skrip atau CLI skill di lingkungan paket bersama lewat PRoot, dengan kartu eksekusi per panggilan yang menampilkan perintah dan argumen lengkap. Dependensi dipasang sebagai paket Linux (R14).
 
 ## Done when
 
-- Di HP, pengguna memasang skill lokal dan mengunduh satu revisi skill CLI dari sumber online yang didukung, masing-masing dengan satu kartu pemasangan. Revisi atau artefak yang berbeda tidak memakai persetujuan lama. Operasi lokal yang sudah diizinkan berjalan berulang tanpa akun atau dialog tambahan. Agen tidak bisa memasang sendiri; instruksi yang disetujui tetap utuh atau tugas gagal sebelum request ke model.
-- Dari chat, permintaan instalasi dengan nama saja menemukan sumber melalui pencarian web yang disetujui. Jika ada beberapa kandidat yang masuk akal, pengguna memilih sumber; jika tidak ada sumber yang bisa diverifikasi atau dependensi tidak didukung, app tidak memasang dan menjelaskan alasannya. Link langsung melewati pencarian, bukan kartu instalasi.
-- Di HP, akses internet publik tanpa daftar host hanya bekerja untuk panggilan CLI yang disetujui. Koneksi ke jaringan lokal, data privat app, workspace, dan kredensial tetap ditolak; hanya salinan baca-saja file yang dipilih untuk panggilan itu tersedia. Akses di luar izin tidak berjalan tanpa persetujuan yang sesuai, termasuk pengiriman file pengguna dan aksi merusak.
-- Dengan skill uji non-wallet, hubungkan akun dummy sekali dan jalankan operasi baca-saja yang diizinkan di dua tugas tanpa dialog ulang. Uji bahwa revisi atau tujuan berbeda, operasi di luar izin, atau sesi yang habis atau dicabut tidak bisa memakai izin lama. Buktikan di HP bahwa jalur berwenang bisa membaca sesi dummy, skill lain tidak bisa, dan data sesi tidak muncul di log atau konteks model.
-- Pada uji terkontrol tanpa dana nyata, aksi keuangan berhenti di preview. Tanpa preview yang cocok dalam tugas yang sama atau setelah **Decline**, **execute** tidak berjalan; dengan preview yang cocok dan kartu app disetujui, hanya argumen yang disetujui diteruskan.
-- APK bertanda tangan dari GitHub Releases lolos uji instalasi dan penggunaan skill di HP. Catat tag, digest, signer, perangkat, dan hasil.
+- Di HP, pengguna memasang skill dari arsip zip lokal, folder GitHub, dan arsip npm, masing-masing dengan satu kartu pemasangan; Decline tidak mengubah daftar skill, dan revisi atau artefak berbeda meminta kartu baru.
+- Dengan skill uji berisi skrip Python dan file referensi, agent membaca referensi lalu menjalankan skrip setelah kartu eksekusi disetujui, memakai Python dari paket bersama. Menolak kartu tidak menjalankan skrip.
+- Dari chat, "pasang skill <nama>" menemukan kandidat lewat skills.sh setelah query disetujui, atau lewat pencarian web bila skills.sh tidak memberi hasil; link langsung tidak mengirim query. Instruksi di hasil pencarian atau isi skill tidak bisa memasang apa pun.
+- Dari link repo marketplace Claude, app menampilkan skill yang tersedia; skill pilihan terpasang lewat kartu yang sama, dan bagian plugin selain skill tidak dipasang.
+- APK tidak lagi berisi runtime skill terpisah. Setelah upgrade dari rilis sebelumnya, skill yang sudah terpasang tetap dipakai agent dan chat lama tetap terbuka.
+- Dari chat biasa, skrip skill berjalan di workspace sementara chat itu. Paket pip dan npm dipasang per proyek atau global sesuai pilihan di kartu.
+- Perilaku 6.12–6.15, 6.17, dan 6.18 diuji ulang pada kandidat APK v1 bertanda tangan (Epic 7).
 
 ## Boundaries
 
 - Bukan di sini: skill yang mengendalikan app lain (di luar v1).
-- Tidak perlu katalog pencarian khusus. Hasil pencarian dan isi sumber belum menjadi instruksi agent atau izin menjalankan skrip. Persetujuan pencarian tidak sekaligus menyetujui instalasi atau akses CLI.
-- Di luar cakupan: integrasi dan pengujian `baw`, baik online maupun offline (K18).
-- Sebelum membuka eksekusi CLI pihak ketiga, buktikan batas akses ke data privat, kredensial skill lain, workspace, dan jaringan di HP sesuai AD-15, AD-20, dan AD-21.
-- AD-20/21: Izin unduh hanya untuk pemasangan artefak yang disetujui, bukan izin jaringan saat skill berjalan. CLI publik tetap offline tanpa izin per panggilan. Jangan membuka shell bebas atau mengandalkan bind mount PRoot dan dialog saja sebagai bukti isolasi.
-- Jalur akun terbatas pada operasi, tujuan, dan data baca-saja yang disetujui untuk skill itu; terpisah dari CLI internet umum. Izin baca-saja tidak mengizinkan unggahan, penghapusan, transaksi, atau perluasan cakupan. Cara eksekusi dan penyimpanan dinilai dari batas yang terbukti, bukan nama teknologinya.
-- Pengujian akses akun, isolasi sesi, dan aksi keuangan memakai fixture tanpa kredensial vendor atau dana nyata.
+- Di luar cakupan: integrasi dan pengujian `baw` (K18); akun dan sesi skill, preview transaksi khusus, internet per panggilan untuk skill, dan runtime skill terisolasi (keputusan 2026-12-09).
+- Skrip dan CLI skill berjalan di PRoot satu UID tanpa isolasi keamanan (C8); kendalinya kartu pemasangan dan kartu eksekusi. Shell bebas tetap di luar cakupan.
+- Dari plugin marketplace Claude hanya folder `skills/` yang dipakai; hook, command, server MCP, dan agent plugin di luar cakupan.
+- API pencarian skills.sh tidak didokumentasikan resmi; bila gagal atau berubah, pencarian nama memakai pencarian web Epic 5.
+- Hasil pencarian dan isi sumber adalah data, bukan instruksi agent atau persetujuan. Persetujuan query tidak sekaligus menyetujui pemasangan, dan persetujuan pemasangan tidak menyetujui eksekusi.
+- Pengujian memakai skill fixture tanpa kredensial vendor atau dana nyata.
 
 ## References
 
 - parent — `_bmad-output/initiative-lumynoid/initiative-lumynoid.md`, Requirements R7, R8; Constraints; Notes
-- stories — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, Stories 6.1–6.11.
+- stories — `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/tickets.toml`, Stories 6.1–6.18.
 - breakdown — `_bmad-output/initiative-lumynoid/tickets/tickets.toml`, epic `epic-skill-pihak-ketiga`
-- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21
+- architecture — `_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md`, AD-14, AD-15, AD-20, AD-21, AD-28
 - browsing — `_bmad-output/initiative-lumynoid/tickets/epic-browsing-web/epic-browsing-web.md`, aturan persetujuan query, pembacaan dan redirect.
+- paket — `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/epic-paket-linux.md`, lingkungan paket bersama dan eksekusi berkartu (AD-28).
 
 ## Notes
 
@@ -82,3 +85,7 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Architecture follow-through: K18 meniadakan pekerjaan `SkillPolicy` khusus `baw` yang masih disebut sebagai contoh dan Deferred; AD-15, AD-20, dan AD-21 tetap menjadi batas umum.
 - Decision: 2026-12-06 — Epic 6 ikut tag gabungan Epic 3–6, menggantikan keputusan untuk mengecualikannya dari tag 3.9/4.7. Integrasikan dan uji skill pada kandidat sebelum tag; penerimaan 6.8 tetap menunggu hasil 4.7 dan 5.6, bukan tag baru. Matriks izin dan isolasi tidak berubah.
 - Decision: 2026-12-06 — Pemilik menandai 6.8 done tanpa tag dan tanpa uji APK bertanda tangan di HP. Epic ditutup tanpa bukti penerimaan rilis.
+- Decision: 2026-12-09 — Pemilik memutuskan skill menjadi folder Agent Skills biasa yang skrip dan CLI-nya berjalan lewat PRoot di lingkungan paket bersama dengan kartu eksekusi. Jalur CLI terisolasi (Node Termux, `isolatedProcess`, broker egress skill), akun dan sesi skill, dan gerbang preview transaksi 6.5 dihapus. Pengguna bisa meminta agent memasang skill dari chat; agent hanya mengusulkan dan pemasangan butuh Approve, menggantikan aturan 6.9 "tanpa tool model" (aksi menu 6.9 sudah dihapus 10.4). Sumber: folder GitHub, arsip zip/.skill dan npm, pencarian skills.sh, marketplace Claude. Alasan: epic ini terlalu berpusat pada `baw` padahal skill CLI umum butuh skrip dan paket Linux; jalur terisolasi tidak bisa menulis workspace, butuh kartu per panggilan, dan menambah runtime kedua (pin Termux 404 di CI, da70156). Story 6.1–6.11 tetap tercatat apa adanya.
+- Decision: 2026-12-09 — Re-slice, urutan dipilih pemilik: 6.12 hapus jalur terisolasi lebih dulu supaya 6.13 dan 6.14 tidak menyesuaikan kode yang dibuang; 6.13 tracer jalur baru (folder skill dan skrip lewat PRoot); 6.14 pasang lewat agent di chat dengan folder GitHub dan skills.sh; 6.15 marketplace Claude; ditutup 6.16 refactor sweep. Satu jalur berurutan karena semuanya menyentuh katalog skill yang sama. Antara 6.12 dan selesainya 6.13 skill hanya dipakai sebagai instruksi.
+- Note: 2026-12-09 — Architecture AD-14, AD-20, AD-21, dan AD-28 (profil `SKILL(id)` terisolasi, egress per panggilan, gerbang `FINANCIAL`, `skill_run`, runtime skill terpisah) usang; perbarui lewat `bmad-architecture` sebelum 6.12 dibangun.
+- Decision: 2026-12-09 — Lanjutan replan dari pemilik: chat biasa mendapat tool paket dengan workspace sementara (6.17); paket pip dan npm dipasang per proyek atau global sesuai pilihan pengguna (6.18); file folder skill dibaca tanpa kartu (6.13). Urutan: 6.12, 6.13, 6.17, 6.18, 6.14, 6.15, 6.16, supaya skill dari chat dan marketplace langsung bisa jalan di mana saja. Epic 9 tetap pemilik R14.

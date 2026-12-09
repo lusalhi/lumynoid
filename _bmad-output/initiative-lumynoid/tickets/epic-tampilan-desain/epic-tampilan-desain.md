@@ -57,3 +57,4 @@ Pengguna mengenali Lumynoid dari ikon dan tampilannya, dan menemukan pengaturan 
 - Decision: 2026-12-07 — Setelah 10.3, pemilik melihat hasilnya di HP lalu memutuskan 10.4 dan 10.5 tetap di v1 atau pindah ke v1.x.
 - Decision: 2026-12-07 — Tanpa story rilis sendiri; cek HP memakai APK debug (terpasang berdampingan dengan app rilis), dan rilis bertanda tangan mengikuti kandidat v1.
 - Decision: 2026-12-07 — Cek HP digabung: 10.1–10.3 pada satu APK debug di checkpoint 10.3; 10.4–10.5 pada APK kedua sebelum 10.6.
+- Decision: 2026-12-09 — Pemilik melewati cek APK skillCheck di 10.6 karena 6.12 menghapus buildType itu. 10.6 ditutup setelah cek HP biasa.

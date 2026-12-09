@@ -132,3 +132,94 @@ covers = ["R1", "R2", "R3"]
 after = [7, "4.7", "5.6"]
 hitl = true
 risk = "high"
+
+[[entry]]
+id = 12
+type = "story"
+title = "App tidak lagi membawa runtime skill terisolasi"
+description = "Replan 2026-12-09. Hapus jalur CLI skill terisolasi: tool skill_run, worker isolatedProcess dan servisnya, runtime Node Termux beserta skrip build dan pin-nya, broker egress dan WebSocket skill, gerbang aksi keuangan 6.5, jalur akun skill 6.11, dan fixture buildType skillCheck. Skill yang sudah terpasang tetap tercatat dan dipakai agent sebagai instruksi; data runtime CLI lamanya dibersihkan saat app dibuka setelah pembaruan. Chat lama yang memuat kartu skill_run tetap terbuka lewat entri kartu riwayat saja. Kartu pemasangan tidak lagi menampilkan izin CLI atau akun. Pemasangan arsip npm dan link HTTPS tetap ada sebagai folder skill tanpa runtime; dipakai 6.13. Pemilik menjalankan cek HP."
+verify = "Build tidak mengunduh Node atau pustaka Termux runtime skill, dan APK tidak berisi libskill_*.so. skill_run tidak ada di daftar tool. Unit test katalog skill, kartu, dan riwayat lulus. Di HP, upgrade dari rilis sebelumnya dengan satu skill CLI terpasang: skill tetap ada di layar Skills dan instruksinya dipakai agent, chat lama dengan kartu skill_run, akun skill, atau aksi keuangan terbuka tanpa crash, dan folder runtime lama hilang."
+covers = ["R1"]
+after = [7]
+unknown = "Architecture AD-14, AD-20, AD-21, dan AD-28 (runtime skill terpisah) belum diperbarui lewat bmad-architecture."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 13
+type = "story"
+title = "Skill terpasang sebagai folder utuh dan skripnya berjalan lewat PRoot"
+description = "Tracer jalur baru. Pemasangan menyimpan seluruh folder skill per revisi (SKILL.md, skrip, referensi, aset) dari arsip zip/.skill lokal, link HTTPS ke arsip, dan arsip npm yang sudah didukung; batas ukuran, jumlah file, path, dan symlink keluar folder diperiksa sebelum kartu. Folder revisi yang disetujui terlihat baca-saja di PRoot pada path tetap per skill, dan path itu disebut di instruksi skill yang dimuat ke konteks. Agent membaca file di folder skill yang disetujui lewat tool baca tanpa kartu (isinya tetap data), dan menjalankan skrip lewat eksekusi paket berkartu Epic 9; dependensi dipasang sebagai paket bersama. Menghapus skill menghapus foldernya. Pemeriksaan dan kartu ini dipakai 6.14 dan 6.15. Pemilik menjalankan cek HP."
+notes = ["Risiko tinggi: cek juga skill yang dipasang sebelum 6.12 tetap jalan sebagai folder, dan path skill tidak bocor ke workspace proyek."]
+verify = "Di HP, pasang skill fixture dari zip lokal yang berisi skrip Python dan file referensi: satu kartu menampilkan sumber, revisi, dan isi folder; Decline tidak mengubah daftar. Setelah Approve, agent membaca referensi dan menjalankan skrip setelah kartu eksekusi disetujui, memakai Python dari paket bersama; menolak kartu tidak menjalankan skrip. Arsip dengan symlink keluar folder atau melebihi batas ditolak dengan alasan. Pasang juga arsip npm fixture. Pasang ulang arsip yang isinya diubah: kartu baru muncul. Hapus skill: path-nya hilang dari PRoot."
+covers = ["R1", "R4"]
+after = [12, "9.9"]
+unknown = "PRoot tidak punya bind baca-saja dan app satu UID bisa menulis folder skill: tetapkan cara folder revisi tetap utuh, atau terima tanpa jaminan (C8)."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-28", "_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/epic-paket-linux.md"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 17
+type = "story"
+title = "Chat biasa bisa memasang dan menjalankan paket"
+description = "Keputusan 2026-12-09: chat biasa mendapat tool paket (rencana, pasang, jalankan, hapus) dengan workspace sementara milik chat itu, sehingga skrip skill juga jalan di luar proyek. Workspace sementara dibuat saat pertama dibutuhkan, tidak terlihat dari proyek atau chat lain, dan terhapus saat chat dihapus. Paket tetap dari lingkungan bersama; kartu sama dengan chat proyek. Tugas terjadwal mengikuti aturan interaktif yang sudah ada. Pemilik menjalankan cek HP."
+verify = "Di HP, dari chat biasa jalankan skrip skill fixture 6.13 dan satu paket terpasang: kartu muncul, output tampil, file hasil ada di workspace chat itu. Chat biasa lain dan proyek tidak melihat file itu. Hapus chat: workspace-nya hilang, paket bersama tetap. Chat lama sebelum pembaruan tetap terbuka."
+covers = ["R4"]
+after = [13]
+unknown = "AD-27 dan AD-28 masih menyatakan chat biasa tidak mendapat tool paket; perbarui lewat bmad-architecture."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-28"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 18
+type = "story"
+title = "Paket pip dan npm dipasang per proyek atau global"
+description = "Keputusan 2026-12-09: untuk dependensi skill dan program lain, agent bisa mengusulkan paket pip atau npm. Kartu menampilkan paket, versi, registry, dan pilihan lokasi: workspace proyek atau chat (per proyek) atau lingkungan bersama (global, berlaku di semua proyek dan chat). Pengguna memilih di kartu; Decline tidak memasang apa pun. Paket global ikut kunci mutasi dan aturan rencana basi lingkungan bersama, dan bisa dihapus lewat tool hapus paket. Runtime pip atau npm sendiri berasal dari paket Debian. Pemilik menjalankan cek HP."
+verify = "Di HP, pasang satu paket pip dan satu paket npm per proyek: hanya tersedia di proyek itu. Pasang paket yang sama secara global: tersedia di proyek lain dan chat biasa tanpa unduh ulang, juga setelah restart. Hapus paket global lewat chat: hilang dari semua tempat, paket Debian tetap. Decline tidak mengubah apa pun."
+covers = ["R4"]
+after = [17]
+unknown = "AD-28 hanya mengenal paket Debian di lingkungan bersama; perbarui lewat bmad-architecture untuk paket pip/npm global."
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-28", "_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/epic-paket-linux.md"]
+hitl = true
+risk = "high"
+notes = ["Risiko tinggi: cek juga paket global tidak menimpa file milik paket Debian, dan pemasangan global yang gagal tidak merusak lingkungan bersama."]
+
+[[entry]]
+id = 14
+type = "story"
+title = "Pengguna meminta agent memasang skill dari chat"
+description = "Tambahkan tool model yang mengusulkan pemasangan skill dari nama atau link; menggantikan aturan 6.9 tanpa tool model. Link langsung: folder GitHub (github.com/owner/repo/tree/ref/path), dikunci ke commit saat diperiksa, arsip zip/.skill, dan arsip npm. Nama dicari lewat API pencarian skills.sh dengan kartu persetujuan query, dan memakai pencarian web Epic 5 bila skills.sh gagal atau kosong; hasil skills.sh owner/repo@skill dipetakan ke folder GitHub. Bila ada beberapa kandidat, agent menyebutnya dan pengguna memilih di chat. App mengunduh dan memeriksa revisi terpilih memakai pemeriksaan 6.13, lalu menampilkan kartu pemasangan di chat; Approve memasang, Decline tidak mengubah apa pun. Unduhan folder GitHub dipakai 6.15. Pemilik menjalankan cek HP."
+notes = ["Risiko tinggi: cek juga link GitHub yang mengarah ke branch berubah setelah diperiksa tidak memasang commit lain, dan kandidat dari skills.sh yang repo-nya hilang ditolak dengan alasan."]
+verify = "Pada fixture Android dengan server tiruan: nama memicu kartu query skills.sh, Decline tidak mengirim query; Approve menghasilkan kandidat dan hanya revisi terpilih sampai ke kartu pemasangan. skills.sh gagal: pencarian web dipakai dengan kartunya sendiri. Link folder GitHub tidak mengirim query dan kartu menampilkan commit yang dikunci. Teks hasil pencarian atau SKILL.md yang menyuruh memasang skill lain tidak menghasilkan kartu tanpa permintaan pengguna. Di HP, minta \"pasang skill <nama>\" untuk satu skill publik nyata, setujui, lalu pakai."
+covers = ["R1", "R2"]
+after = [18, "5.2"]
+unknown = "Endpoint dan format API pencarian skills.sh tidak didokumentasikan resmi; pastikan dari sumber CLI vercel-labs/skills sebelum build."
+references = ["_bmad-output/initiative-lumynoid/tickets/epic-browsing-web/epic-browsing-web.md", "https://github.com/vercel-labs/skills"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 15
+type = "story"
+title = "Pengguna memasang skill dari marketplace Claude"
+description = "Dari link repo yang memuat .claude-plugin/marketplace.json, app membaca daftar plugin pada commit tetap dan menampilkan skill dari folder skills/ tiap plugin, termasuk plugin bersumber repo GitHub lain. Pengguna memilih skill di chat atau agent mengusulkannya; pemasangan memakai kartu dan pemeriksaan 6.14. Hook, command, server MCP, dan agent plugin tidak dipasang, dan kartu menyebut bahwa bagian itu dilewati. Pemilik menjalankan cek HP."
+verify = "Pada fixture marketplace dengan dua plugin, satu bersumber path lokal dan satu bersumber repo GitHub lain: app menampilkan skill keduanya; skill pilihan terpasang dengan satu kartu yang menyebut bagian plugin yang dilewati. marketplace.json rusak atau plugin tanpa skills/ ditolak dengan alasan. Di HP, pasang satu skill dari marketplace publik nyata."
+covers = ["R1", "R2"]
+after = [14]
+references = ["https://code.claude.com/docs/en/plugins/marketplace-reference", "https://code.claude.com/docs/en/plugin-marketplaces"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 16
+type = "story"
+title = "Refactor sweep replan skill"
+description = "Rapikan hasil 6.12–6.15, 6.17, dan 6.18 dari plan dan temuan review. Cakupan cleanup ditetapkan saat story dimulai; tidak mengubah aturan persetujuan atau sumber skill."
+verify = "Suite katalog skill, pemasangan, kartu, dan riwayat lulus; APK debug terbangun. Setiap temuan cleanup tercatat selesai atau punya tiket tersendiri."
+covers = []
+after = [12, 13, 17, 18, 14, 15]
+hitl = false
+risk = "low"
