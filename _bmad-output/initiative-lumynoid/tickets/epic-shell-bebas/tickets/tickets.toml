@@ -1,0 +1,72 @@
+# Epic 11 — Shell bebas dan proses latar. Tracer: story 1. Cek HP dikumpulkan di akhir epic.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Agent menjalankan perintah bash setelah kartu disetujui"
+description = "Tracer. Tool shell_exec menjalankan perintah bebas (pipe, &&, redirect) sebagai bash --noprofile --norc -c di lingkungan paket bersama, dengan /workspace, /skills, HOME dan /tmp di luar akar lingkungan, dan membuat lingkungan dari rootfs dasar bila belum ada (AD-29). Kartu DESTRUCTIVE menampilkan perintah lengkap, folder kerja, dan scope. Output dibatasi kepala dan ekor beserta kode keluar. shell_exec menggantikan shell_package_run di registry; kartu shell_package_run lama tetap dirender, dan panduan skrip skill di konteks mengikuti shell_exec. Bagian R3 story ini hanya pengecualian tugas terjadwal: tugas terjadwal tidak mendapat shell_exec atau shell_process_*. shell_exec memegang kunci lingkungan AD-28 selama perintah berjalan. Pemilik menjalankan cek HP di akhir epic."
+verify = "Unit test registry, risiko, kartu, dan konteks lulus. Di HP, dari chat proyek dan chat biasa, agent menjalankan `ls /workspace | wc -l && echo ok` setelah Approve dan output serta kode keluarnya terlihat; Decline tidak menjalankan apa pun. Daftar tool tugas terjadwal tidak berisi shell_exec atau shell_process_*, pasang paket menunggu selama shell_exec berjalan, dan chat lama dengan kartu shell_package_run terbuka tanpa crash."
+covers = ["R1", "R2", "R3"]
+after = ["9.12", "6.13", "6.17", "2.4"]
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar", "_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-28--satu-lingkungan-paket-linux-untuk-semua-proyek"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Agent memulai, membaca log, dan menghentikan proses latar"
+description = "BackgroundProcessPort di :core dan registri di :userland: shell_process_start/logs/list/stop, sesi PRoot per processId dengan salinan /skills sendiri, status RUNNING | EXITED | STOPPED(reason), paling banyak 5 proses RUNNING, port deklarasi unik, log 1 MiB per proses dengan offset absolut, berhenti SIGTERM lalu SIGKILL 5 detik. Rilis sesi tugas, AWAITING_APPROVAL, dan cancel tidak menyentuh proses latar; cancel saat start sebelum ToolResult menghentikannya. AgentService tetap foreground dengan wake lock yang diperbarui selama ada proses RUNNING, satu notifikasi dengan jumlah proses dan Stop semua. Saat start, app memberi tahu bila app sebelumnya mati karena memori, dan teks subtipe FGS specialUse di manifest menyebut proses latar (AD-29). stopFor/stopAll dipakai cleanup story 3; registri dibaca daftar proses story 3 dan pratinjau story 5. Pemilik menjalankan cek HP di akhir epic."
+verify = "Unit test registri, batas, log offset, siklus berhenti, dan cancel lulus. Di HP, agent menjalankan `npm run dev` di latar; server tetap menjawab curl setelah giliran selesai, agent membaca log-nya di giliran berikutnya, proses keenam ditolak, pasang paket global saat server hidup tidak mematikannya, dan Stop semua dari notifikasi menghentikan seluruh pohon prosesnya. Catat jumlah proses OS dan memori dengan 3 dev server; ini membuktikan [ASSUMPTION] AD-29 (batas 32 proses anak, memori Android 17, PRoot saat akar lingkungan ditukar), dan batas 5 diturunkan bila gagal."
+covers = ["R1", "R3"]
+after = [1, "2.5"]
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Pengguna melihat dan menghentikan proses latar; hapus chat atau proyek menghentikannya"
+description = "Layar chat menampilkan proses latar percakapan itu dari BackgroundProcessPort: perintah, status, potongan log baca-saja, dan Stop; bukan terminal (AD-24). Hapus chat biasa, hapus chat proyek, dan hapus proyek memakai satu fungsi cleanup per percakapan: gerbang AD-27 mencatat penghentian dan menolak start baru, proses dihentikan di luar gerbang, baru workspace dan data dihapus. Fungsi cleanup ini juga mencabut izin per chat dari story 4; story 5 menambah tombol pratinjau di daftar ini. Pemilik menjalankan cek HP di akhir epic."
+verify = "Unit test cleanup kedua jalur hapus dan penolakan start selama hapus lulus. Di HP, proses yang dimulai agent tampil di chat dengan status dan log; Stop menghentikannya; menghapus chat biasa, chat proyek, dan proyek masing-masing menghentikan prosesnya beserta proses anak sebelum file dihapus."
+covers = ["R3"]
+after = [2]
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar", "_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-27--project-memiliki-workspace-percakapan-memiliki-riwayat"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Pengguna mengizinkan semua perintah di satu chat"
+description = "Kartu shell_exec dan shell_process_start bertanda conversationGrantOffered menawarkan \"Allow all commands in this chat\". ApprovalDecision.APPROVE_FOR_CONVERSATION dicatat sebagai ApprovalResolved dengan conversationGrant; izin disimpan runner di memori per percakapan, diperiksa sebelum execute, dan panggilan yang lolos membawa ToolResult.viaConversationGrant yang tampil di log aksi. Layar chat menampilkan izin aktif dan tombol cabut (ApprovalPort.revokeConversationGrant). Izin tidak berlaku untuk tool lain, chat lain, atau tugas terjadwal, dan hilang saat app mati atau chat dihapus lewat cleanup story 3 (AD-7, AD-29). Pemilik menjalankan cek HP di akhir epic."
+verify = "Unit test runner: keputusan tanpa tawaran ditolak, izin hanya untuk dua tool dan satu percakapan, cabut dan hapus chat menghapus izin. Di HP, setelah Allow all, perintah berikutnya di chat itu jalan tanpa kartu dan tercatat di log; chat lain masih meminta kartu; setelah app dihentikan paksa atau izin dicabut, kartu kembali muncul."
+covers = ["R2"]
+after = [1, 3]
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar", "_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-7--gerbang-konfirmasi-milik-runner-default-deny"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Pengguna membuka server lokal di pratinjau app"
+description = "Dari daftar proses, proses RUNNING milik chat itu yang punya port membuka http://localhost:<port>/ di WebView proses :serverpreview yang memegang INTERNET dengan setDataDirectorySuffix; :preview tetap menolak INTERNET. JavaScript menyala, sub-resource internet diizinkan, cleartext hanya localhost dan 127.0.0.1 lewat domain-config, akses file dan content mati, tanpa JS bridge, navigasi top-level keluar loopback diblok, dan pratinjau tertutup saat prosesnya berhenti. Sapuan app start hanya di proses utama (AD-18, AD-29). Pemilik menjalankan cek HP di akhir epic."
+verify = "Unit test pemeriksaan kepemilikan dan status serta aturan navigasi lulus. Di HP, dev server Vite yang dimulai agent terbuka di pratinjau dan memuat aset CDN; link ke situs luar tidak membuka halaman itu; Stop proses menutup pratinjau; pratinjau file HTML lama tetap offline."
+covers = ["R3"]
+after = [3, 4, "2.10"]
+references = ["_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar", "_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-18--preview-adalah-sandbox-offline"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Refactor sweep"
+description = "Pembersihan saja dari temuan review dan rencana story 1-5 yang ditunda: duplikasi, sisa jalur shell_package_run yang tak terpakai di luar render riwayat, dan nama yang tidak konsisten. Cakupan ditetapkan saat mulai; cakupan baru menjadi story baru."
+verify = "Semua test dan gate dependensi lulus tanpa perubahan perilaku; daftar disposisi di plan menandai tiap temuan sebagai dikerjakan, ditolak, atau ditunda dengan alasan."
+covers = []
+after = [1, 2, 3, 4, 5]
+hitl = false
+risk = "low"
