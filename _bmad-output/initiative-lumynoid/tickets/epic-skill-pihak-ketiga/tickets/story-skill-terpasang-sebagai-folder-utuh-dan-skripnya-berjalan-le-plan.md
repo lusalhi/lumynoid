@@ -3,7 +3,7 @@ title: 'Story 6.13 — Skills install as whole folders and their scripts run thr
 type: feature
 ticket: 13
 created: '2026-12-09'
-status: built
+status: done
 baseline_revision: '1a212b1563649f880c86a5b8f76bec6c00e17d85'
 route: full
 route_source: auto

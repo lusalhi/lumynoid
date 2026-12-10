@@ -3,7 +3,7 @@ title: 'Story 6.17 — Plain chats can install and run packages in a temporary w
 type: feature
 ticket: 17
 created: '2026-12-09'
-status: built
+status: done
 baseline_revision: '494df28cc96da7c728bccdd018e51bd11815b9d5'
 route: full
 route_source: auto

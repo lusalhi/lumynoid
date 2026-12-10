@@ -3,7 +3,7 @@ title: 'Story 6.12 — Remove the isolated skill runtime'
 type: refactor
 ticket: 12
 created: '2026-12-09'
-status: built
+status: done
 baseline_revision: 'dae932b7d06dfc5bda0a47bdf3591e9f7567b255'
 route: full
 route_source: auto

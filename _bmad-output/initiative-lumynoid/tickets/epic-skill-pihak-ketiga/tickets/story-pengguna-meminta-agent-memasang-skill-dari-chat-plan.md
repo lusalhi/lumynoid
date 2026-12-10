@@ -3,7 +3,7 @@ title: 'Pengguna meminta agent memasang skill dari chat'
 type: feature
 ticket: '14'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '3e5ed5849f306791a5a062714d928d702424c47c'
 route: full
 route_source: auto

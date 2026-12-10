@@ -3,7 +3,7 @@ title: 'Story 6.16 — Refactor sweep after the skill replan'
 type: refactor
 ticket: 16
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '23fd790a3dff7138f98b40a0e636d5503c47ee6c'
 route: full
 route_source: auto

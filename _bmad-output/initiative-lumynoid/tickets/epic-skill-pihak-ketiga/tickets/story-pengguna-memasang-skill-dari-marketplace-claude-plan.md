@@ -3,7 +3,7 @@ title: 'Pengguna memasang skill dari marketplace Claude'
 type: feature
 ticket: '15'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '0b70d2f096c42fa32624853ff60e379b424b03d0'
 route: full
 route_source: auto

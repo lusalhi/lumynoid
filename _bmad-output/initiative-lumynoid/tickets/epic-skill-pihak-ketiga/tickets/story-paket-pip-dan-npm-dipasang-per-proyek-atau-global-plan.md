@@ -3,7 +3,7 @@ title: 'Story 6.18 — pip and npm packages installed per project/chat or global
 type: feature
 ticket: 18
 created: '2026-12-09'
-status: built
+status: done
 baseline_revision: '25c7820dc0b463bca6e6c066b89b14af1ea56ea0'
 route: full
 route_source: auto

@@ -9,7 +9,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -90,3 +90,4 @@ Pengguna menambah kemampuan baru ke asistennya dengan memasang skill pihak ketig
 - Note: 2026-12-09 — Architecture AD-14, AD-20, AD-21, dan AD-28 (profil `SKILL(id)` terisolasi, egress per panggilan, gerbang `FINANCIAL`, `skill_run`, runtime skill terpisah) usang; perbarui lewat `bmad-architecture` sebelum 6.12 dibangun.
 - Decision: 2026-12-09 — Lanjutan replan dari pemilik: chat biasa mendapat tool paket dengan workspace sementara (6.17); paket pip dan npm dipasang per proyek atau global sesuai pilihan pengguna (6.18); file folder skill dibaca tanpa kartu (6.13). Urutan: 6.12, 6.13, 6.17, 6.18, 6.14, 6.15, 6.16, supaya skill dari chat dan marketplace langsung bisa jalan di mana saja. Epic 9 tetap pemilik R14.
 - Decision: 2026-12-09 — Architecture diperbarui (AD-5, AD-7, AD-9, AD-13, AD-14, AD-15, AD-16, AD-18, AD-20, AD-21, AD-23, AD-25, AD-27, AD-28). Folder skill di-mount ke PRoot dengan akses tulis (pilihan pemilik) sebagai salinan kerja; salinan tak berubah milik app menjadi sumber skill_read dan instruksi. Konteks hanya memuat indeks skill; SKILL.md dibaca saat dibutuhkan. Pemasangan dua langkah (rencana lalu kartu) untuk layar Skills dan agent. Penghalang arsitektur di 6.12, 6.13, 6.14, 6.17, dan 6.18 dicabut.
+- Decision: 2026-12-10 — Epic 6 ditutup. 6.12–6.18 dibangun dan dipush (1a212b1, 494df28, 25c7820, 3071637 + 6cb8654, 0b70d2f, 23fd790, e82f982), CI hijau (run 48496994262, APK debug 42 MB tanpa runtime skill terpisah). Pemilik menguji APK debug CI itu di HP dan menyatakan cek 6.12–6.18 lulus. Tiga temuan yang mengubah perilaku (recast USER di LlmRouter dari 6.13, audit tool yang hilang setelah commit dari 6.14, usulan paket v2 dari 6.18) tetap tercatat di `deferred-work.md` atas keputusan pemilik. Uji ulang 6.12–6.15, 6.17, dan 6.18 pada kandidat APK v1 bertanda tangan tetap di Epic 7.
