@@ -3,14 +3,14 @@ title: 'Story 6.16 — Refactor sweep after the skill replan'
 type: refactor
 ticket: 16
 created: '2026-12-10'
-status: in-progress
+status: built
 baseline_revision: '23fd790a3dff7138f98b40a0e636d5503c47ee6c'
 route: full
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: []
 ---
@@ -80,6 +80,42 @@ Item numbers match the Disposition table. Paths: `core/…/core/`, `data/…/dat
 - Given any skill install, search, marketplace or package card, when it is shown, then its key, risk and fields are unchanged from the baseline.
 - Given the Disposition table, when the story closes, then each row is done, skipped with a reason, or deferred with a record the owner chose.
 
+## Implementation Notes
+
+- Built by a Sonnet subagent. 18 files changed, no new files (193 insertions, 213 deletions).
+- **Shared helpers.**
+  - core: `SkillManifest.isDigest`, `SkillManifest.sha256` and `SkillFrontMatter.isValidName`.
+  - data: `writeAtomically`, `ensureRevision`, `deleteChildrenExcept` and `recordId`.
+  - app/web: `internal resolveRedirect`.
+  - app/skill: top-level `JsonObject.string`, `String.bounded`, `encodeSegment` and a private `stringSchema`.
+  - userland: `globalPipDists`, `globalNpmLockfile`, `writeNpmProject`, `JsonElement.stringOrNull` and a private `dropRequested`.
+- **Other swaps.** The two 40-hex `SHA` regexes now use core's `SkillInstallPlan.isCommit`, which has the same pattern.
+- **Edge differences, accepted.**
+  - `WebReader.resolveRedirect` now also returns null on `IllegalArgumentException`, as Tasks asked.
+  - A `?`-only `Location` in `SkillSources` is no longer re-parsed by `URI`; the resulting string is the same.
+  - In `publishRevision`, temp-file creation now sits inside the `try`. If creating the temp file fails, the newly staged and unreferenced revision is deleted at once instead of waiting for the start-time sweep. The record-digest guard still applies.
+- **Left alone because the pieces differ.**
+  - The `pruneNpm` lockfile read has two failure messages.
+  - The Debian requested-list filter keeps names in `after`.
+  - `findSkill` checks blob type without a mode.
+  - The sweep's record-id read has no `isValidName` check.
+  - The shrinkwrap delete stays at the two install sites.
+- **Grep check.** `git grep -n chat_skill_package` still matches the live `chat_skill_package_invalid` and `chat_skill_package_install_failed` strings. An exact-name search (`chat_skill_package\b`) over the source and resources is empty.
+
+## Plan Change Log
+
+## Review Triage Log
+
+Pass 1 — quick lens (omp `openai-codex/gpt-6.2-sol`, high). Verdicts: 0 high, 0 medium, 5 low, 0 false. Patched 3, rejected 2, deferred 0.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | `SkillSources.resolve` folder check via `GitTree.isFolder` changes which trees pass | low | patch | Real: `byPath` is `associateBy`, so with a duplicate path the last entry wins. The old scan accepted any tree entry. GitHub does not send duplicate paths, but the frozen rule asks for identical behaviour. Reverted that one check to the original scan. |
+| 2 | A temp-file creation failure in `publishRevision` can be masked by a `readRecord` error in the catch | low | reject | Real but rare: the record folder would have to lose permissions between staging and writing. The same masking already applied to write and publish failures before this change. The fix adds a guard. Noted under Implementation Notes "Edge differences". |
+| 3 | JSON-string consolidation incomplete: `ClaudeMarketplace.pluginRoot`, `pinned` (sha, ref) and `SkillSourceTools` argument parsing still repeat the read | low | patch | Real for `ClaudeMarketplace` (`:114`, `:272-276`), both named in the app scan. They now use `string()`, with the `in value` Unsupported checks unchanged. `SourceTool.value` also checks `args.size == 1` on the same primitive, so it is a different shape and stays. |
+| 4 | `PackagePlans` class KDoc says `root` is replaced by a single rename | low | patch | Real: `commit` moves `root` to `root.old`, then moves the stage in. The phrase predates 6.16, but the sweep rewrote this KDoc. Reworded; KDoc only. |
+| 5 | Plan's `git grep -n chat_skill_package` check cannot pass | low | reject | Real: the substring matches the two live strings. The fix would edit this build's plan. The exact-name search is empty (Implementation Notes). |
+
 ## Design Notes
 
 **Disposition.** C = core/data scan, A = app scan, U = userland scan.
@@ -99,3 +135,8 @@ Item numbers match the Disposition table. Paths: `core/…/core/`, `data/…/dat
 - `./gradlew :core:test :data:testDebugUnitTest :userland:testDebugUnitTest :app:testDebugUnitTest :scheduler:testDebugUnitTest :llm:test :app:checkDependencyPolicy` -- expected: all pass. This covers the skill catalog, install, card and history suites the ticket names (`SkillInstallationTest`, `InstalledSkillStoreTest`, `SkillSourceToolsTest`, `ToolCardsTest`, `PersistenceTest`) and the package suites.
 - `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :userland:assembleDebugAndroidTest` -- expected: success, so `SkillSourceConfirmationTest` and `UserlandChecks` still compile.
 - `git grep -n chat_skill_package` -- expected: no match.
+
+**Observed:**
+- After the review patches, the full unit-test command passed (`dependency policy OK: 183 modules checked`).
+- `:app:assembleDebug :app:assembleDebugAndroidTest :userland:assembleDebugAndroidTest` passed.
+- No test or assertion was edited. No device run; the Epic 6 phone check is still owed.
