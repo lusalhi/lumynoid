@@ -3,14 +3,14 @@ title: 'Pengguna memasang skill dari marketplace Claude'
 type: feature
 ticket: '15'
 created: '2026-12-10'
-status: ready-for-dev
+status: built
 baseline_revision: '0b70d2f096c42fa32624853ff60e379b424b03d0'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md'
@@ -94,11 +94,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Core and data: the origin on the plan and port, the card fields, the rejections. Tests in `SkillInstallationTest` and `InstalledSkillStoreTest`, including a malformed `plugin` object.
-- [ ] `SkillSources` marketplace resolver and `MarketplaceSkill` locator. `SkillSourceToolsTest` (fake transport) covers every matrix row, the `pluginRoot` bare name, `git-subdir`, the external expansion cap, and plugin.json `skills` as string and array.
-- [ ] `MarketplaceTool`, cards, strings, context line.
-- [ ] `SkillSourceConfirmationTest` (androidTest) -- a marketplace fixture. Main path: one message gives the link and the skill name. Assert both plugins' skills in the `skill_marketplace` row's rendered output preview (`ToolCards.kt:457`), then exactly one card (install) showing the skipped parts.
-- [ ] Docs.
+- [x] Core and data: the origin on the plan and port, the card fields, the rejections. Tests in `SkillInstallationTest` and `InstalledSkillStoreTest`, including a malformed `plugin` object.
+- [x] `SkillSources` marketplace resolver and `MarketplaceSkill` locator. `SkillSourceToolsTest` (fake transport) covers every matrix row, the `pluginRoot` bare name, `git-subdir`, the external expansion cap, and plugin.json `skills` as string and array.
+- [x] `MarketplaceTool`, cards, strings, context line.
+- [x] `SkillSourceConfirmationTest` (androidTest) -- a marketplace fixture. Main path: one message gives the link and the skill name. Assert both plugins' skills in the `skill_marketplace` row's rendered output preview (`ToolCards.kt:457`), then exactly one card (install) showing the skipped parts.
+- [x] Docs.
 
 **Acceptance Criteria:**
 - Given a plan staged from a marketplace id, when `skill_install` is approved, then the installed manifest digest equals the digest of a direct tree link to the same folder and commit.
@@ -124,6 +124,54 @@ Public check target: `anthropics/skills`. It has a root plugin with `strict:fals
 
 ## Implementation Notes
 
+- **Card fields.** The Code Map names `skillPlugin` and `skillSkippedParts`; the frozen block also wants the marketplace name, so the card has three keys: `skillPlugin` (plugin name), `skillMarketplace` (the `name` in `marketplace.json`, else `<owner>/<repo>`), and `skillSkippedParts`, which is absent when nothing is skipped. Core sends stable tokens (`commands,agents,hooks,mcp_servers,lsp_servers,output_styles`, in that order); `CardFields` shows each with a `strings.xml` label. All three are on the card face (`SKILL_GRANT_SUMMARY_FIELDS`). `SkillPluginOrigin` refuses empty, over-128-character or control-character names.
+- **Store.** `plan.json` stays format 1 and gains `plugin: {marketplace, name, skipped[]}` only when the plan has an origin. On read, a malformed object gives `plugin = null` and the plan still reads, with its digest and source. Malformed means other keys, wrong types, a bad name, or an unknown or repeated token. A 6.14 `plan.json` without the field still reads.
+- **Code layout.** The pure rules (sources, `pluginRoot`, path normalising, skill sets, skipped parts) are in the new `app/.../skill/ClaudeMarketplace.kt`, beside `GitTree`/`GitTreeEntry` (moved out of `SkillSources`). The network side is in `SkillSources`: `marketplace(locator, plugin)` and the `MarketplaceSkill` branch of `resolve`. Both go through one `pluginContents`, which reads the plugin root and the optional `plugin.json`, then calls `ClaudeMarketplace.skills`. When listing, another repository's failure becomes that plugin's `failure`; when planning, it throws.
+- **Ids.** A plugin name must match `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`; entries without one are counted in a marketplace note, and repeats of an earlier name are ignored. A skill folder name must be one segment without spaces or control characters. Otherwise the folder is ignored with a note. A skill whose folder is the repository root takes the repository's name.
+- **Choices not fixed by the plan:**
+  - A bare-name source needs `metadata.pluginRoot`; without it, "source not supported".
+  - A `git-subdir` `path` may omit `./`.
+  - A malformed `sha` or `ref` pin is "source not supported".
+  - An external `sha` pin skips the commit call; the tree call is the check.
+  - A `plugin.json` that does not parse, or is over 1 MiB, gives the reason "plugin.json is not valid".
+  - A plugin folder missing from the tree gives "the plugin folder is not in the repository".
+  - The listing reads each listed `SKILL.md` (raw, checked against its blob, at most 1 MiB) for its name and description. A read or parse failure leaves both out, and descriptions are cut to 300 characters.
+  - Once 200 skills are listed, later plugins are not read: they are listed with "call again with plugin=<name>".
+- **Planning cost.** An id costs one tree call for the marketplace, plus commit and tree calls for an external plugin, plus raw reads. The plan records the external commit actually read.
+- **Tests.** Each matrix row maps to a test.
+
+  | Matrix row | Test (in `SkillSourceToolsTest`) |
+  |---|---|
+  | Two plugins | `aTypedMarketplaceLinkListsBothPlugins…` |
+  | Pick and install, AC 1, AC 2 | `aSkillPickedFromTheListingInTheSameTask…` (compares with a direct tree link) |
+  | Same-repository plan | `aMarketplaceIdPlansAPluginOfTheSameRepository…` |
+  | Root plugin | `aRootPluginWithAnExplicitSkillsList…` |
+  | Broken JSON, no marketplace | `aBrokenOrMissingMarketplace…` |
+  | No skills, unsupported, escaping path, conflicting manifests | `pluginsWithoutUsableSkills…` |
+  | `pluginRoot` bare name, `git-subdir`, `plugin.json` `skills` as string and array, duplicate folder names | `pluginRootBareNamesGitSubdir…` |
+  | External cap and PLUGIN_NOT_FOUND | `atMostEightOtherRepositories…` |
+  | External failure as a reason | `anotherRepositorysFailure…` |
+  | Untyped link | `aMarketplaceLinkTheModelInvented…` |
+  | Later pick | `aMarketplaceSkillPickedInALaterMessage…` |
+  | Forged id | `aForgedIdNamingAFolderOutsideThePluginsSkillSet…` (the folder exists in the repository) |
+  | Parsing | `marketplaceIdsAndLocatorsParseStrictly` |
+
+  The card fields are tested in `SkillInstallationTest.aMarketplacePlanCardShows…`, and the store in `InstalledSkillStoreTest.aPlanKeepsItsMarketplacePluginOrigin…`. `SkillSourceConfirmationTest.aMarketplaceLinkAndASkillNameInOneMessage…` compiles but was not run here (no device). The fixture's `commits/<sha>` now answers for a known commit SHA, as GitHub does.
+- **Live check (2026-12-10, from the build host, not the phone).** A throwaway JVM test listed `anthropics/skills` at `c82f95b` and was then deleted. It found 5 root plugins (`source "./"`, `strict:false`, all `skills` paths starting with `./`) with 20 skills and no notes. The id `document-skills/pdf` planned with 12 files, and its digest equals that of a direct tree link to the same folder and commit. `claude-api` lists without a front-matter name: its `SKILL.md` does not pass the 6.13 front-matter checks, so planning it would reject.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1 — quick lens (omp `openai-codex/gpt-6.2-sol`, high). Verdicts: 0 high, 0 medium, 8 low, 0 false. Patched 5, rejected 3, deferred 0.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------|
+| 1 | A plugin whose skill is its root `SKILL.md` stores its `commands/`, `hooks/` or `.mcp.json` files with the skill, while the card says those parts are not installed | low | reject | The root is the skill folder Claude Code loads, so the files sit inside it, which the frozen "Never" rule allows. They are stored as data and never run or wired up as hooks, commands or servers. The card lists every file. A plugin with both a root `SKILL.md` and commands is rare, and excluding paths would make the digest differ from a direct tree link of the same folder. |
+| 2 | A `skills/SKILL.md` makes the default `skills/` folder one skill and hides `skills/<name>/SKILL.md` | low | patch | `addFolder` picked the folder itself. The default folder now takes only `skillChildren`. A test exposed a second bug: `skillChildren` also took `skills/SKILL.md` as a child named `SKILL.md`. That is fixed too. |
+| 3 | `Session.key` lowercased the ref, so `Release` and `release` shared one commit while listing | low | patch | Git refs are case-sensitive. Only owner/repo is lowercased now. No test covers this. |
+| 4 | Repeated entries for one unavailable external repo re-send the failing commit or tree call | low | reject | `getOrPut` caches only successes. It needs many entries that point to one missing repo, which is unlikely. A fix would add failure-cache state. |
+| 5 | The "only N of M skills" note promised that a `plugin=` retry shows the rest | low | patch | The retry uses the same order and the same cap. The note now points to a direct GitHub folder link. |
+| 6 | The listing output is not bounded by plugin rows | low | reject | `marketplace.json` is capped at 1 MiB, and thousands of plugin entries are unlikely in practice. The worst case fails that one task. A cap would add a guard. |
+| 7 | The fallback marketplace name `owner/repo` can reach 140 characters, and `SkillPluginOrigin` then throws while planning | low | patch | It is cut to 128 characters. Covered by the test `theDefaultSkillsFolderOffersOnlyItsChildren…`. |
+| 8 | A symlinked `SKILL.md` is listed as a skill, and planning it always fails | low | patch | `GitTree.blob` checked only the type. `GitTree.isPlainFile` now requires mode `100644`, `100664` or `100755`, and `SkillSources.FILE_MODES` uses the same set. |
