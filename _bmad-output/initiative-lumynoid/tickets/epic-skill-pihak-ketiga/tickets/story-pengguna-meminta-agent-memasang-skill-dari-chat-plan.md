@@ -3,14 +3,14 @@ title: 'Pengguna meminta agent memasang skill dari chat'
 type: feature
 ticket: '14'
 created: '2026-12-10'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '3e5ed5849f306791a5a062714d928d702424c47c'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md'
@@ -110,11 +110,11 @@ The Skills screen moves onto the same plan and the same `skill_install` card.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Core and data: the plan port, the store, the runner-owned `skill_install`, and one card builder. Tests in `SkillInstallationTest` (update the forged-call and provider-cannot-expose tests) and `InstalledSkillStoreTest`.
-- [ ] App: `getBytes`, `SkillSources`, `SkillSourceTools`, scope sharing in `WebTools`, cards and strings. JVM tests use a fake transport following `WebFixture` and cover every matrix row.
-- [ ] Skills screen on the plan path. Update `ChatDesignTest`.
-- [ ] `app/src/androidTest` -- a fixture test following `WebSourceConfirmationTest` (:395-403, an interceptor client) for: search Approve/Decline, the typed GitHub link with its commit on the card, the moved branch, and the missing repo.
-- [ ] Docs.
+- [x] Core and data: the plan port, the store, the runner-owned `skill_install`, and one card builder. Tests in `SkillInstallationTest` (update the forged-call and provider-cannot-expose tests) and `InstalledSkillStoreTest`.
+- [x] App: `getBytes`, `SkillSources`, `SkillSourceTools`, scope sharing in `WebTools`, cards and strings. JVM tests use a fake transport following `WebFixture` and cover every matrix row.
+- [x] Skills screen on the plan path. Update `ChatDesignTest`.
+- [x] `app/src/androidTest` -- a fixture test following `WebSourceConfirmationTest` (:395-403, an interceptor client) for: search Approve/Decline, the typed GitHub link with its commit on the card, the moved branch, and the missing repo.
+- [x] Docs.
 
 **Acceptance Criteria:**
 - Given an approved install card, when the plan file is changed before execution, then the task fails APPROVAL_CHANGED and nothing is installed.
@@ -137,6 +137,30 @@ GitHub API calls: one for the commit, one for the tree, then raw fetches per fil
 
 ## Implementation Notes
 
+- **Plan store.** `InstalledSkillStore` implements `SkillPlanPort`. `skill-plans/<cid>/plan.json` is an atomic pointer (format 1: conversation, digest, source, local name, commit, package) to `<digest>/{manifest.json, files/}`, written like `writeStaged`. Reading a plan re-verifies the manifest digest and `SKILL.md`; `installPlan` re-verifies every staged file against the manifest, then publishes through the normal `install` path. The plan lock is never held together with the publish lock. The plan is deleted after its install (only if the pointer still names that digest), in `deleteOwnedData` (blobs, plan, scratch, row), and by `sweepPlans` before the runner admits a task.
+- **Runner-owned `skill_install`.** `SkillInstallTool` is added in `registryFor` when the runner has both the catalog and the plan port; provider tools named `skill_install`/`skill_run` are still stripped. `assess` is PERSISTENT only when this conversation's current plan has that digest, else DENIED (so a digest from another conversation, or a forged/unplanned one, is DENIED with no card). `describe` re-reads the plan, so a replaced or changed plan makes the resume check fail APPROVAL_CHANGED; `execute` re-checks under `NonCancellable`. `installPlan` returns `SkillPlanInstall.INSTALLED`/`PLAN_CHANGED` (no exception crosses the port); the tool turns `PLAN_CHANGED` into `SkillPlanChangedException` for the runner, like `FallbackDestinationChangedException`, which records APPROVAL_CHANGED. `installDescription(plan)` is the single card builder; it adds `skillCommit` for GitHub plans.
+- **Screen path.** `ChatViewModel.installSkillPackage` stages the checked local archive as the new chat's plan, then calls `submitSkillInstall(conversationId, digest)`, which keeps its audit-only first pass and pause/resume logic but runs the same tool. AC 3 reading: the screen and agent cards for the same zip have the same key, risk, revision and every field except provenance (`source` is `local-document` vs the URL; `skillSourceDocument` only for a local file).
+- **Ambiguity rules.** A tree link whose ref holds `/` tries ref prefixes shortest first (up to 4 segments); 409/422 tries the next, exhausting them is FOLDER_NOT_FOUND, 404 on `commits/` is REPOSITORY_NOT_FOUND. A skills.sh id picks the shallowest folder named `<skillId>` holding `SKILL.md` (then first by path), else probes up to 100 `SKILL.md` files (≤1 MiB each; raw fetches do not count against GitHub's API limit) for a matching front-matter `name`. The plan's source is the tree URL pinned to the commit SHA.
+- **skills.sh format.** The response is undocumented. The parser reads `skills[]` and builds each id from `source` + `skillId` (it does not trust a separate `id`), validates it against the candidate regex, and keeps at most 10. Any other shape, a non-2xx status or a transport error reads as a failed search that points the model to `web_search`.
+- **Scope.** `WebTools` gained an optional `SkillSourceTools` (secondary constructor keeps the old call sites); `skill_search` adds only validated candidate ids to the shared scope, never URLs. `skill_search` is not a fallback tool.
+- **Transport.** `SkillTransport.getBytes` is a separate interface on `PublicWebTransport` (HTTPS only, `Accept-Encoding: identity`, User-Agent `Lumynoid`, no content-type filter, body cap per call). `WebResponse` gained `rateLimitRemaining`. 206, `Content-Range` and encoded bodies are rejected. Redirects are followed in `SkillSources.fetch`, at most 3, HTTPS and inside the source's host set, each re-checked by `webUri`; a query-only `Location` keeps the current path, as in `WebReader`.
+- **Context line.** The skill index mentions `skill_search`/`skill_install_plan`/`skill_install` only when the task's registry has `skill_install_plan`.
+- **New rejection reasons.** REPOSITORY_NOT_FOUND, FOLDER_NOT_FOUND, SKILL_NOT_FOUND, TREE_TRUNCATED, RATE_LIMITED, DOWNLOAD_FAILED, REDIRECT_REJECTED, with screen strings and model-facing text. A raw file that does not match its tree blob SHA is DOWNLOAD_FAILED.
+- **Tests.** Matrix rows map to `SkillSourceToolsTest`: name (`aNameQuery…`), decline (`aDeclinedQuery…`), candidate same task (`aCandidateReturnedInTheSameTask…`), pick later (`aCandidatePickedInALaterMessage…`), typed link + branch moves (`aTypedTreeLink…`, asserts no request between plan and install), repo gone (`aMissingRepository…`), skills.sh fails (`aFailedOrEmptySkillsShSearch…`, and `aLinkFromAnApprovedWebSearch…` for the fallback: a link from an approved `web_search` plans READ_ONLY), injected text (`injectedInstallRequests…`), untyped URL (`anArchiveUrlTheModelInvented…`), screen (`theSkillsScreenZipAndAnAgentArchive…`); plus locator parsing, tree rules (path segments percent-encoded with `%20`, shortest ref, missing folder/skill, links, truncated, rate limit), redirects, and tampered raw files. AC 1/2 are in `SkillInstallationTest` and `InstalledSkillStoreTest`. `SkillSourceConfirmationTest` (androidTest) compiles but was not run here (no device).
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1 — quick lens (omp `openai-codex/gpt-6.2-sol`, high). Verdicts: 0 high, 0 medium, 7 low, 1 false. Patched 3, rejected 4, deferred 1.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------|
+| 1 | A READ_ONLY download follows a redirect to a URL the user never typed | low | reject | The frozen rule allows redirects only within the source's host set, which the user typed or approved on a card. A path on the same host leaks nothing new. A strict per-hop scope would also break GitHub release links, which redirect to `objects.githubusercontent.com`. |
+| 2 | A query-only `Location` (`?x`) resolves as a sibling path | low | patch | Java's `URI.resolve` drops the last path segment for `?` references. `WebReader.resolveRedirect` already handles this. Copy that handling. |
+| 3 | A tree link whose ref has more than 4 `/` segments cannot resolve | low | reject | Rare branch names. Each extra prefix spends one call from the anonymous limit of 60 per hour. The user can pass a commit or a shorter link. |
+| 4 | A skills.sh candidate is missed when its folder name differs and the repo has more than 20 skills, or its SKILL.md is over 256 KiB | low | patch | Big skill collections exist. Raw fetches do not count against the API limit. Raise to 100 probes and 1 MiB. |
+| 5 | `plan.json` metadata (source, package) can change between the card check and publish | low | reject | It needs a same-UID process to rewrite app-private files inside the window. The content digest is still enforced, so only the label could differ. A fix would thread the whole approved plan through the port. |
+| 6 | Screen and agent cards for the same zip differ in fields | false | reject | They differ only in provenance. A local file shows `source=local-document` and `skillSourceDocument`; a URL shows the URL. AD-21 requires the card to show the source. Everything else comes from the one builder `installDescription(plan)`. |
+| 7 | A chat install that commits, then fails to write its result event, ends SERVER with the skill installed | low | defer | This is the runner's generic path for every approved tool (`shell_package_install` behaves the same). Before 6.14 only the screen path had an audit retry. |
+| 8 | `SkillPlanChangedException` crosses the :data→:core port | low | patch | The Consistency Conventions say no exception crosses a port except `CancellationException`. Return a typed result from `installPlan`. |
