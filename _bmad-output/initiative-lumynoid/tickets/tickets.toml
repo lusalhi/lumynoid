@@ -97,6 +97,18 @@ after = [
 ]
 
 [[epic]]
+id = 11
+slug = "epic-shell-bebas"
+title = "Agent menjalankan shell bebas dan proses latar"
+description = "Dari chat proyek dan chat biasa, agent menjalankan perintah bash apa pun di lingkungan paket bersama lewat PRoot, dengan kartu per perintah atau izin semua perintah di chat itu. Proses apa pun bisa berjalan di latar setelah giliran agent selesai: agent membaca log dan menghentikannya, pengguna melihat dan menghentikannya, dan app membuka server lokal di pratinjau. Tool bash menggantikan shell_package_run untuk model. Tugas terjadwal tanpa shell; tidak ada layar terminal (keputusan 2026-12-10)."
+covers = ["R4", "R8", "R16"]
+after = [
+  { epic = 9, needs = "lingkungan paket bersama, jalur eksekusi PRoot berkartu, dan penghentian proses anak" },
+  { epic = 6, needs = "workspace sementara chat biasa (6.17) dan bind /skills untuk skrip skill" },
+  { epic = 2, needs = "AgentService (FGS), pratinjau artefak, dan kartu konfirmasi dari runner" },
+]
+
+[[epic]]
 id = 7
 slug = "epic-rilis-publik"
 title = "Lumynoid v1 terbit untuk umum"
@@ -110,4 +122,5 @@ after = [
   { epic = 6, needs = "skill pihak ketiga, untuk set fitur v1 yang lengkap sebelum rilis v1" },
   { epic = 10, needs = "tampilan sesuai desain pada APK yang dilihat penguji awam" },
   { epic = 9, needs = "bukti 9.7 bahwa satu kandidat APK bertanda tangan lulus pemasangan dan eksekusi CLI Linux glibc di HP" },
+  { epic = 11, needs = "shell bebas dan proses latar dengan pratinjau localhost pada APK yang diuji sebelum v1" },
 ]
