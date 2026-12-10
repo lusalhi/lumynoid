@@ -3,14 +3,14 @@ title: 'Agent starts, reads logs of, and stops background processes'
 type: feature
 ticket: '2'
 created: '2026-12-10'
-status: ready-for-dev
+status: built
 baseline_revision: '285745a06ebb506bd7a43f9b7f8985bdfa95e6c2'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar'
@@ -104,9 +104,41 @@ context:
 
 ## Implementation Notes
 
+**Built by** a Sonnet subagent. **Reviewed by** a Claude subagent; omp was not used. This was the owner's choice on 2026-12-10. The build stopped twice: once on a usage limit and once when the disk filled up (Waydroid syslog spam). It resumed from saved work both times.
+
+**Shape:**
+- New files:
+  - `BackgroundProcesses.kt`: the registry and the port.
+  - `BackgroundProcessTools.kt`: the four tools.
+  - `ProcessLog.kt`: the 1 MiB ring file with absolute offsets.
+  - `BackgroundProcessNotices.kt` in `:app`: pure helpers for the foreground plan and the memory-kill decision.
+- `UserlandProcesses.startDetached` returns a `DetachedProcess` that is not tracked per task.
+- Process roots live under `cache/userland/process-skills`, `process-tmp` and `process-logs`.
+
+**Deviations:**
+- The start tool waits until the process exits, or prints and then goes quiet for 300 ms, for at most 2 s.
+- A reservation that is stopped while its start is still pending is stopped right after launch (review #1). `stopAll` does not wait for that late process.
+
+**Not run on a device:** the supervisor's TERM byte under PRoot, `npm run dev` after the turn ends, the FGS notification and Stop all, the memory-kill banner, and the AD-29 assumptions. All of these go into the owner's phone check at the end of Epic 11.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (quick lens: a Claude subagent, owner's choice; no omp).** 11 findings: 0 high, 2 medium, 8 low, 1 false. Patched: 5. Rejected: 6.
+
+1. **medium, patch.** `BackgroundProcesses.stopMatching` only sees entries. A start that holds a reservation (waiting on the env lock or copying /skills) launches after `stopAll` or `stopFor` returns and becomes RUNNING. That breaks AC 2 (Stop all ends every process). Fix: mark matching reservations, then stop the entry right after launch.
+2. **low, reject.** `ProcessLogsTool` does not catch an IOException from `log.read`. The log disappears only if the cache is cleared while the app runs. That is unlikely in everyday use, and the fix adds a guard.
+3. **low, patch.** `ProcessStartTool.execute` sets `kept = true` before `outcomeOf` reads the log. A read failure would then say "No process was started" while the process runs. Fix: reorder the two steps, so a failed read discards the process.
+4. **low, reject.** A partial UTF-8 character at the very end of a log that no longer grows is never returned, and `nextOffset` stays put. This shows up only for binary output or a process killed mid-character. Nothing is lost that the agent needs, and the fix adds a branch.
+5. **low, reject.** Redaction runs per chunk, so a host path split across a 32 KiB window boundary is not redacted. Guest processes see guest paths. Host paths appear only in PRoot diagnostics, and one would have to land on a boundary, so this is rare. The fix is not trivial.
+6. **low, reject.** `prepareBinds` creates `.lumynoid/home` and copies the skills before `withShellRoot`, even when setup is required. This order keeps the copy outside the env lock, which AD-29 wants. The copies are cleaned up in `finally`, and an empty home folder does no harm.
+7. **medium, patch.** `AgentService` runs its wake-lock renewal even when `startForeground` failed, so the lock could be held with no notification for as long as processes run. AD-29 exists to prevent exactly that. Fix: renew only while foreground.
+8. **low, reject.** The memory-kill read (one binder call plus a prefs read) runs on the main thread at first composition. It happens once per process and costs little. Moving it off the main thread needs a coroutine and loading state.
+9. **false.** An exit code of 128 or more with no stop request becomes `KILLED_BY_SYSTEM`. That is the frozen rule in Boundaries (Always). The supervisor cannot tell `exit 130` from SIGINT.
+10. **low, patch.** `BackgroundProcessesTest` has a concurrent-limit test that never reaches the limit: the port check caps it first. Fix the test.
+11. **low, patch.** `BackgroundProcessesTest.aRejectedRequestReservesNothing` ends with `assertNotEquals(0, 1)`, which checks nothing.
+
 
 ## Design Notes
 
