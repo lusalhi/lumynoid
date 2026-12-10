@@ -3,14 +3,14 @@ title: 'Agent runs a bash command after the card is approved (shell_exec tracer)
 type: feature
 ticket: '1'
 created: '2026-12-10'
-status: in-progress
+status: built
 baseline_revision: '21b59aae8618c013d83f1b7e196cb5ddc69f2f84'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-28--satu-lingkungan-paket-linux-untuk-semua-proyek'
@@ -97,9 +97,34 @@ context:
 
 ## Implementation Notes
 
+**Built by** a Sonnet subagent. **Reviewed by** omp gpt-6.2-sol (high). Owner choice, 2026-12-10.
+
+**Shape:**
+- `PackageRun.kt` became `ShellExec.kt`. It holds `ShellExecTool`, `ShellTempFolders` (`cache/userland/tmp/<taskId>` bound at `/tmp`, deleted in `release()` and swept at start; `sweepSkillCopies` is now `sweepScratch`) and the shared helpers.
+- `PackagePlans.withShellRoot` returns a `ShellRoot`: `Ready`, `SetupRequired` or `Damaged`.
+- `WorkspaceDirectories.home(scope)` makes `HOME` and refuses a linked `.lumynoid`.
+
+**Deviations:**
+- `ShellRoot.Damaged` is new. A `root` that has no valid marker is neither used nor replaced, because it may hold the owner's packages.
+- `RESULT_LOST` is new (review #2). An IOException after `guest.run` starts says the command may have run.
+- `escapeInvisibleCharacters` is new in `:app` (review #4).
+- `ShellExecTool.temp` and `PackagePlans.shellTemp` default to null so other tests need not wire them. Production always wires both.
+
+**Not run on a device:** bash under PRoot, the HOME and `/tmp` binds, and how long the first environment copy takes on a phone. These go into the owner's phone check at the end of Epic 11.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (quick lens: omp openai-codex/gpt-6.2-sol, high).** 7 findings: 0 high, 2 medium, 4 low, 1 false, 0 maybe-false. Patched: 5. Rejected: 2.
+
+1. **low → patch.** `ShellExec.kt`: a syntactically bad `cwd` (`../x`, `/etc`) passed `parse`. It got a DESTRUCTIVE card and was refused only after approval. The fix moves the syntax check into `parse`, so `assess` returns DENIED.
+2. **medium → patch.** `ShellExec.kt`: the IOException catch also wrapped `guest.run`. `UserlandProcesses.Session.await` can throw while it reads output or runs `afterExit`, which happens after the process exited. The command had run, but the result said "Nothing was run." The fix keeps that text only for failures before launch; an IOException from inside the run now says the command may have run.
+3. **false.** `PackagePlans.kt` plan staleness after shell edits to non-package files. AD-28 defines the digest as dpkg status plus the global pip and npm records (`environmentStateOf`). Changes outside those records do not make a plan stale, by design.
+4. **medium → patch.** `CardFields.kt`: the `command` field showed Unicode format characters (Cf, bidi overrides) and control characters raw. The card is the only approval control. The fix shows each one as a visible escape on the card; bash still gets the original text.
+5. **low → patch.** `ShellExec.kt`: the package-install hint on exit 126/127 was dropped, against the Code Map's "keep the exit mapping". It is restored.
+6. **low → reject.** `ShellExecTest`: the timeout test injects `Deadline`, and the lock test uses `withInstalledRoot`. The install and removal tools' `execute` take the same `lock.withLock` (`PackagePlans.kt:936,1370`). Killing the process tree belongs to `UserlandProcesses` and is tested there. Users never meet this, and the fix would add test machinery.
+7. **low → patch.** `docs/context-extensions.md:94` still listed five `shell_package_*` tools for plain chats.
 
 ## Design Notes
 
