@@ -59,6 +59,3 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/story-skill-terpasang-sebagai-folder-utuh-dan-skripnya-berjalan-le-plan.md`
   summary: The text-only fallback in `LlmRouter` recasts earlier tool results (including `skill_read` and web reads) as USER messages, which may conflict with AD-8's rule that tool content stays data.
   evidence: Raised by the 6.13 review at `LlmRouter.kt:125-128,318-325`. This predates 6.13 and applies to every tool. To settle it, check whether the recast text is marked as tool data, and decide whether AD-8 allows a USER role there.
-- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/story-paket-pip-dan-npm-dipasang-per-proyek-atau-global-plan.md`
-  summary: ES-module `import` in a run cannot find workspace npm packages under /workspace/.lumynoid/npm or global ones under /usr/local/lib/lumynoid-npm, because Node's ESM resolver ignores NODE_PATH.
-  evidence: 6.18 review finding 12. CommonJS `require` and bins work through NODE_PATH and PATH; `.mjs` and `"type": "module"` scripts get ERR_MODULE_NOT_FOUND. Fixing it needs an owner decision (a /workspace/node_modules link, or a resolver hook via NODE_OPTIONS).
