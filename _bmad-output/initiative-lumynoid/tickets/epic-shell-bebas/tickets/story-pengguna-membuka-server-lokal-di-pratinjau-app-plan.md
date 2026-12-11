@@ -3,14 +3,14 @@ title: 'User opens a local server in the app preview'
 type: feature
 ticket: '5'
 created: '2026-12-11'
-status: in-progress
+status: built
 baseline_revision: 'bbb530da0a027f28e4d4db5868b438e1541dedb3'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar'
@@ -92,11 +92,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `AndroidManifest.xml` (main and debug), `res/xml/network_security_config.xml` -- process, activity, provider, cleartext config; drop the debug overlay.
-- [ ] `LumynoidApp.kt` -- suffix, `userland` handle, provider lookup helper, close-on-stop broadcaster.
-- [ ] New `ServerPreview.kt` -- `ServerPreviewActivity`, `ServerPreviewProvider`, the WebView factory, `isLoopbackNavigation(url)`, intent and broadcast constants.
-- [ ] `BackgroundProcessList.kt`, `Screens.kt`, `MainActivity.kt`, `ChatViewModel.kt`, `strings.xml` -- the check helpers, the Preview pill and the launch.
-- [ ] Tests: every matrix row that can run on the JVM:
+- [x] `AndroidManifest.xml` (main and debug), `res/xml/network_security_config.xml` -- process, activity, provider, cleartext config; drop the debug overlay.
+- [x] `LumynoidApp.kt` -- suffix, `userland` handle, provider lookup helper, close-on-stop broadcaster.
+- [x] New `ServerPreview.kt` -- `ServerPreviewActivity`, `ServerPreviewProvider`, the WebView factory, `isLoopbackNavigation(url)`, intent and broadcast constants.
+- [x] `BackgroundProcessList.kt`, `Screens.kt`, `MainActivity.kt`, `ChatViewModel.kt`, `strings.xml` -- the check helpers, the Preview pill and the launch.
+- [x] Tests: every matrix row that can run on the JVM:
   - ownership and status checks: open chat's, no port, ended, other chat;
   - the navigation rule: localhost, 127.0.0.1, `HTTP://LOCALHOST:5173/`, external, `file:`, `intent:`, `javascript:`, `localhost.evil.com`, `127.0.0.1.evil.com`, `http://localhost@evil.com/`, `http://localhost.:5173/` (refused);
   - the ended-ids diff: a process leaving RUNNING and a process vanishing are both reported, a still-running one is not.
@@ -107,9 +107,29 @@ context:
 
 ## Implementation Notes
 
+- New `ServerPreview.kt` holds the activity, the provider, the WebView factory, `isLoopbackNavigation`, `endedProcessIds` and the broadcast helpers. The provider reaches `AppGraph.runningServerPortOf`, which returns null unless the `userlandHandle` `Lazy` is initialized.
+- `LumynoidApp.userland` is now a getter over `userlandHandle`; the close-on-stop collector (`announceEndedProcesses`) starts with the runtime, main process only. The WebView suffix lookup is the pure `webViewDataSuffixFor`, called under `SDK_INT >= P` (28); minSdk is 29, so lint may call that check obsolete.
+- The activity registers its receiver before its first ask, so a stop before that ask is a null answer ("not running" screen) and a stop after it is the broadcast. `onResume` and Reload re-ask and finish on null.
+- `shouldOverrideUrlLoading` applies the loopback rule to main-frame requests only; sub-frame navigations are left to the WebView.
+- `PreviewUnavailable` got an optional `title` (default unchanged) for the server wording. Added `ic_lucide_rotate_cw` for Reload.
+- `CrashReportTest.mainManifestDeclaresOneSafeFileProvider` asserted exactly one provider; it now expects the file provider plus the nonexported `ServerPreviewProvider`.
+- All previews share one WebView data folder and the origin `http://localhost:<port>`, so the activity clears web storage and cookies before its first WebView when the process id differs from the last one previewed (kept in the `server_preview` SharedPreferences of `:serverpreview`); reopening the same process keeps its data. A commit-time guard in `doUpdateVisitedHistory` stops a page that left loopback through a POST redirect and reloads the server's page.
+- Not run: `PreviewNavigationTest` (no device) and the owner phone checks.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick lens: omp openai-codex/gpt-6.2-sol (high), loop 0. 6 findings: 2 patched, 4 rejected.
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | Launch check reads the rendered `ChatState`, not live sources | low | reject | The check uses the same snapshot the sheet shows the user, so the id and chat match what was tapped. A process that stopped in between is caught by the provider's RUNNING check. The fix needs a second live read path. |
+| 2 | Close broadcast missed when the collector never saw a RUNNING snapshot | low | reject | It needs the UI to see RUNNING (same flow) and the tap to land while the conflated collector still lags. `onResume` and Reload re-ask anyway. The fix needs a second source of truth. |
+| 3 | Stop before receiver registration shows "not running" instead of finishing | false | reject | A first null answer shows the "not running" screen, as in the Ended and Runtime-not-started rows. No page of a stopped server stays open, which is the harm the Stop-before-open row guards against. |
+| 4 | POST navigation with a 307/308 redirect leaves loopback at top level | medium | patch | Android skips `shouldOverrideUrlLoading` for POST, and `shouldInterceptRequest` misses redirects, so AD-29's top-level block can be bypassed. Fix: a commit-time guard that stops loading and returns to `localhost:<port>`. |
+| 5 | Previews on a reused port share storage across chats | medium | patch | One data folder and one origin (`localhost:5173`, Vite's default) mean chat B's preview sees chat A's localStorage, cookies and service workers. Fix: clear web data when the previewed process changes. |
+| 6 | Top bar title is "Preview", with the address as subtitle | low | reject | `PreviewTopBar` shows the address in the same slot the file preview uses for its path. Cosmetic, consistent with the file preview. |
 
 ## Design Notes
 
