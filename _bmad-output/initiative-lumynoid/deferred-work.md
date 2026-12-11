@@ -88,3 +88,7 @@
 - source_plan: none
   summary: Fix PRoot reporting exit 0 for a signal-killed tracee after an earlier tracee exited normally (patch in `tools/userland/proot-exitkill.patch`), as its own story.
   evidence: Split from the 2026-12-11 deferred bug batch by the owner: it needs a native rebuild and a phone run, unlike the four Kotlin fixes.
+
+- source_plan: `_bmad-output/initiative-lumynoid/plan-proot-root-exit-status.md`
+  summary: The redroid device check `languagePackagesStayInTheirWorkspaceOrAreSharedUntilRemoved` fails: `semver` installed only in workspace B resolves from workspace A (`run-node-a` exits 0 and prints 1.2.3).
+  evidence: Seen on redroid 2026-12-11 with and without the PRoot exit-status patch (`UserlandChecks.kt:1080`). Unknown whether it is a stale global install left on redroid's persistent volume by an earlier run or a real isolation bug; settle it by running the check on a cleared app data directory, then on a phone.
