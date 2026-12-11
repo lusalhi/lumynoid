@@ -65,3 +65,9 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/story-pengguna-meminta-agent-memasang-skill-dari-chat-plan.md`
   summary: An approved model-path tool (now including `skill_install`) can commit its change, then fail to append its ToolResult. The task then ends SERVER while the change stands. The Skills-screen install path retries its audit write; the generic path does not.
   evidence: 6.14 review finding 7, `TaskRunner.kt` ~:898-909 against `tryAppendAudit` at ~:986-991. The same holds for `shell_package_install` and other PERSISTENT/DESTRUCTIVE tools.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-shell-bebas/tickets/story-refactor-sweep-plan.md`
+  summary: The skill sentence in the ContextAssembler skill index ("that copy is fresh for each run", naming only `shell_exec`) is stale: background processes also get a `/skills` copy, built once when the process starts. Reword it.
+  evidence: 11.6 sweep item S3. `ContextAssembler.kt` `SkillIndex.message`. The text is model-visible and `SkillToolsTest` and `SkillInstallationTest` pin parts of it, so a fix is new scope, not a refactor.
+- source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-shell-bebas/tickets/story-refactor-sweep-plan.md`
+  summary: Service workers that a page registered in the local server preview (11.5) may survive `deleteAllData` and the deletion of the chat or project that ran the server.
+  evidence: 11.6 sweep, unverified. Settle it in the Epic 11 phone check: register a service worker from a preview page, delete the data, open another server on the same port and see whether the old worker answers.

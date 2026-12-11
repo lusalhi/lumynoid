@@ -3,14 +3,14 @@ title: 'Story 11.6 — Refactor sweep after the free shell'
 type: refactor
 ticket: '6'
 created: '2026-12-11'
-status: ready-for-dev
+status: built
 baseline_revision: '8e3cd5a0329a7a76add628e0dc7764b810efb15e'
 route: full
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: []
 ---
@@ -61,14 +61,14 @@ Paths: `core/…`, `data/…`, `app/…`, `userland/…` = `<module>/src/main/ko
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `userland/ShellExec.kt`, `BackgroundProcessTools.kt` -- shared command/cwd parse, timeout via `integerIn`, project/workspace field, target cut, and a pure env+HOME helper; inline the two forwarders; `name = SHELL_EXEC_CARD` -- U1, U2, U4, U5, U6, U15.
-- [ ] `userland/ShellExec.kt`, `PackagePlans.kt`, `LanguageOperations.kt`, `app/CardFields.kt` + tests -- rename `PackageRunGuest` → `ShellGuest` (KDoc names `/tmp`), `runGuest` → `shellGuest`, `RUN_CARD_CHAT_WORKSPACE` → `CARD_CHAT_WORKSPACE`; `skills` param → `skillCopies` -- U12, U16, U17.
-- [ ] `userland/BackgroundProcesses.kt`, `BackgroundProcessTools.kt`, `UserlandProcesses.kt`, `UserlandRuntime.kt` + `BackgroundProcessesTest` -- remove `afterExit` from `BackgroundGuest` and the unused default -- U19.
-- [ ] `userland/…` and `UserlandChecks.kt` -- fix the comments and KDoc of U13, U21; make `installedRoot`/`withInstalledRoot` `internal` and rewrite their KDoc as test queries (U18).
-- [ ] `core/Tool.kt`, `TaskRunner.kt`, `ContextAssembler.kt` + tests -- one internal `SHELL_EXEC` constant, a named `schedule_` prefix, rename to `canRunShell` -- C1, C2, C8.
-- [ ] `data/Repositories.kt`, `LumynoidData.kt`, `app/LumynoidApp.kt` -- private `isDeletable` predicate called at both current spots, one `processPort()` helper, one KDoc, `revokeShellGrant` → `revokeConversationGrant`; align the chat/conversation wording in TaskRunner comments -- C3, C4, C5, C10.
-- [ ] `app/ToolCards.kt`, `AgentService.kt`, `LumynoidApp.kt`, `BackgroundProcessList.kt` -- comments, one `runningCount` helper, `WAKE_LOCK_RENEW_MILLIS`, import order in the four files -- B1, B2, A4, AN4, D1.
-- [ ] `_bmad-output/initiative-lumynoid/deferred-work.md` -- append the entries for the rows marked "deferred, new entry".
+- [x] `userland/ShellExec.kt`, `BackgroundProcessTools.kt` -- shared command/cwd parse, timeout via `integerIn`, project/workspace field, target cut, and a pure env+HOME helper; inline the two forwarders; `name = SHELL_EXEC_CARD` -- U1, U2, U4, U5, U6, U15.
+- [x] `userland/ShellExec.kt`, `PackagePlans.kt`, `LanguageOperations.kt`, `app/CardFields.kt` + tests -- rename `PackageRunGuest` → `ShellGuest` (KDoc names `/tmp`), `runGuest` → `shellGuest`, `RUN_CARD_CHAT_WORKSPACE` → `CARD_CHAT_WORKSPACE`; `skills` param → `skillCopies` -- U12, U16, U17.
+- [x] `userland/BackgroundProcesses.kt`, `BackgroundProcessTools.kt`, `UserlandProcesses.kt`, `UserlandRuntime.kt` + `BackgroundProcessesTest` -- remove `afterExit` from `BackgroundGuest` and the unused default -- U19.
+- [x] `userland/…` and `UserlandChecks.kt` -- fix the comments and KDoc of U13, U21; make `installedRoot`/`withInstalledRoot` `internal` and rewrite their KDoc as test queries (U18).
+- [x] `core/Tool.kt`, `TaskRunner.kt`, `ContextAssembler.kt` + tests -- one internal `SHELL_EXEC` constant, a named `schedule_` prefix, rename to `canRunShell` -- C1, C2, C8.
+- [x] `data/Repositories.kt`, `LumynoidData.kt`, `app/LumynoidApp.kt` -- private `isDeletable` predicate called at both current spots, one `processPort()` helper, one KDoc, `revokeShellGrant` → `revokeConversationGrant`; align the chat/conversation wording in TaskRunner comments -- C3, C4, C5, C10.
+- [x] `app/ToolCards.kt`, `AgentService.kt`, `LumynoidApp.kt`, `BackgroundProcessList.kt` -- comments, one `runningCount` helper, `WAKE_LOCK_RENEW_MILLIS`, import order in the four files -- B1, B2, A4, AN4, D1.
+- [x] `_bmad-output/initiative-lumynoid/deferred-work.md` -- append the entries for the rows marked "deferred, new entry".
 
 **Acceptance Criteria:**
 - Given the sweep is applied, when the Verification commands run, then every test passes with no assertion changed.
@@ -77,9 +77,31 @@ Paths: `core/…`, `data/…`, `app/…`, `userland/…` = `<module>/src/main/ko
 
 ## Implementation Notes
 
+- All rows marked "do" were applied; every pair was identical at HEAD, so no item was dropped.
+- U2: `integerIn` moved from `BackgroundProcessTools.kt` to `ShellExec.kt` (internal) and now parses `timeoutSeconds`; the accepted values are the same (a non-string number in 1..900).
+- U19: `startDetached` keeps its `afterExit` parameter (the test and `UserlandRuntime` pass it); only the default was removed. `BackgroundProcessesTest` changed only the guest lambda arity.
+- U5: `ShellExecTool.guestEnvironment(root)` is the pure env+HOME helper; `directories.home(scope)` and the lock placement are unchanged.
+- C1: one `internal const val SHELL_EXEC` at the top of `Tool.kt`; the registry has a named `SCHEDULE_PREFIX`.
+- C4/C5: private top-level `processPort(processes)` in `Repositories.kt` carries the single KDoc; the two constructor parameters point to it.
+- AN4: built by a Sonnet subagent with only `WAKE_LOCK_RENEW_MS` renamed. The orchestrator then also renamed `WAKE_LOCK_TIMEOUT_MS` to `WAKE_LOCK_TIMEOUT_MILLIS`, so the two constants in `AgentService` match. The value is unchanged.
+- Two deferred entries appended to `deferred-work.md`.
+- Review patches (findings 3, 5, 6) were applied by the orchestrator, not the implementation subagent: KDoc and one constant.
+- Verification after the patches passed: the full unit tests, the 3 debug APK builds and verify-apk. The old-name `git grep` returns nothing. No device run.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick lens: omp `openai-codex/gpt-6.2-sol` (high), loop 0. 6 findings: 0 high, 0 medium, 4 low, 2 false. Patched 3, rejected 3.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | The two deferred entries are missing from the patch | false | reject | The staged diff left out `_bmad-output`. The reviewer itself found both entries in `deferred-work.md`. |
+| 2 | `WAKE_LOCK_TIMEOUT_MS` renamed outside AN4 | low | reject | Identifier only, value unchanged. It finishes AN4's aim of consistent suffixes in one file. Recorded under Implementation Notes. |
+| 3 | `ownerPrefixes` still hard-codes `"schedule_"` beside `SCHEDULE_PREFIX` | low | patch | The two can drift. `ownerPrefixes` now uses `SCHEDULE_PREFIX` (a compile-time const, so the order of declaration does not matter). |
+| 4 | `CommandAndFolder` adds an allocation per parse | false | reject | One small object per parse, on a path that already builds a `Request` and runs once per card or call. No user or developer harm. |
+| 5 | `ShellGuest` KDoc describes the shell binds, but pip and npm use the same interface with other binds | low | patch | KDoc only: the binds are now described as the caller's choice, with `shell_exec` as the example. |
+| 6 | `SkillWorkingCopies` KDoc still says `<root>/<taskId>/` and task-only | low | patch | KDoc only: the path is now `<root>/<id>/`, the id is a task's or a process's, and `prepare` and `release` say the same. |
 
 ## Design Notes
 
