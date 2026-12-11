@@ -160,3 +160,5 @@ The bypass sits in the fresh-call branch because a resumed call already has its 
   - After Allow all, the next commands run without a card and are logged.
   - Another chat still asks.
   - After a force stop or a revoke, the card returns.
+
+**Result (2026-12-11):** the owner ran these checks on the CI debug APK from run 48708412245 and reported that they pass. No per-check details were recorded.

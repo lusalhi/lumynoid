@@ -153,3 +153,5 @@ Why phase 1 runs the checks before blocking: if it stopped first, a chat referen
   - A process the agent started shows in the chat with its status and log.
   - Stop ends it.
   - Deleting a plain chat, a project chat and a project each stops its processes and their children before the files are deleted.
+
+**Result (2026-12-11):** the owner ran these checks on the CI debug APK from run 48708412245 and reported that they pass. No per-check details were recorded.

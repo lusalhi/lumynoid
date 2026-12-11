@@ -148,3 +148,5 @@ The activity gets only `processId` (AD-29). The port comes from the main process
   - A link to an outside site does not open that page.
   - Stopping the process closes the preview.
   - The old HTML file preview stays offline.
+
+**Result (2026-12-11):** the owner ran these checks on the CI debug APK from run 48708412245 and reported that they pass. No per-check details were recorded.

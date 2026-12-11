@@ -88,14 +88,14 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tools/userland/supervisor.c` -- add the TERM byte path; leave EOF behaviour as it is.
-- [ ] `core/.../Ports.kt` -- add `BackgroundProcessPort` (`processes: StateFlow<List<BackgroundProcess>>`, `stop(processId, reason)`, `stopAll(reason)`, `stopFor(conversationId, reason)`), `BackgroundProcess`, `ProcessStatus` and `StopReason`, plus an empty implementation.
-- [ ] `userland/.../BackgroundProcesses.kt` (new) -- the registry (Mutex, limit, ports, status mapping, stop cycle, per-process tmp, skills and log cleanup); `ProcessLog` (capped file, absolute offsets, UTF-8-safe reads); the four tools with strict schemas and `describe` (key `shell_process_start` with `command`, `directory`, `port` and `project`/`workspace`; the other tools carry `processId`). The launcher sits behind a small interface so tests use fakes.
-- [ ] `userland/.../UserlandProcesses.kt`, `UserlandRuntime.kt`, `PackagePlans.kt`, `SkillWorkingCopies.kt`, `ShellExec.kt` -- wire the detached start, the process roots, the sweep and the redaction; register the tools for interactive tasks; expose the port.
-- [ ] `app/.../LumynoidApp.kt`, `AgentService.kt`, `AndroidManifest.xml`, `strings.xml` -- add the port to the graph; foreground and wake lock while a process is RUNNING, renewed every 50 minutes; `background_process` channel; process-count line (plurals); Stop all action handled in `onStartCommand`; subtype text.
-- [ ] `app/.../LumynoidApp.kt`, `MainActivity.kt` (+ small pure helper) -- keep the process state summary in step with the RUNNING count; at start, show the memory-kill banner as in Always. The exit-record decision is a pure function with a unit test.
-- [ ] `app/.../ToolCards.kt`, `CardFields.kt`, `strings.xml` -- titles, icons and risk for the four tools ("Start a background command", "Read process log", "List background processes", "Stop a background process"); summary fields for start.
-- [ ] Tests -- `BackgroundProcessesTest`: every matrix row except FGS, plus log wrap and UTF-8 offsets, per-conversation visibility, stop idempotence, and that `release(taskId)` leaves the process alone. Add an `AgentService` foreground decision test if the logic is extracted into a pure function. Update `ChatDesignTest` and `ToolCardsTest`.
+- [x] `tools/userland/supervisor.c` -- add the TERM byte path; leave EOF behaviour as it is.
+- [x] `core/.../Ports.kt` -- add `BackgroundProcessPort` (`processes: StateFlow<List<BackgroundProcess>>`, `stop(processId, reason)`, `stopAll(reason)`, `stopFor(conversationId, reason)`), `BackgroundProcess`, `ProcessStatus` and `StopReason`, plus an empty implementation.
+- [x] `userland/.../BackgroundProcesses.kt` (new) -- the registry (Mutex, limit, ports, status mapping, stop cycle, per-process tmp, skills and log cleanup); `ProcessLog` (capped file, absolute offsets, UTF-8-safe reads); the four tools with strict schemas and `describe` (key `shell_process_start` with `command`, `directory`, `port` and `project`/`workspace`; the other tools carry `processId`). The launcher sits behind a small interface so tests use fakes.
+- [x] `userland/.../UserlandProcesses.kt`, `UserlandRuntime.kt`, `PackagePlans.kt`, `SkillWorkingCopies.kt`, `ShellExec.kt` -- wire the detached start, the process roots, the sweep and the redaction; register the tools for interactive tasks; expose the port.
+- [x] `app/.../LumynoidApp.kt`, `AgentService.kt`, `AndroidManifest.xml`, `strings.xml` -- add the port to the graph; foreground and wake lock while a process is RUNNING, renewed every 50 minutes; `background_process` channel; process-count line (plurals); Stop all action handled in `onStartCommand`; subtype text.
+- [x] `app/.../LumynoidApp.kt`, `MainActivity.kt` (+ small pure helper) -- keep the process state summary in step with the RUNNING count; at start, show the memory-kill banner as in Always. The exit-record decision is a pure function with a unit test.
+- [x] `app/.../ToolCards.kt`, `CardFields.kt`, `strings.xml` -- titles, icons and risk for the four tools ("Start a background command", "Read process log", "List background processes", "Stop a background process"); summary fields for start.
+- [x] Tests -- `BackgroundProcessesTest`: every matrix row except FGS, plus log wrap and UTF-8 offsets, per-conversation visibility, stop idempotence, and that `release(taskId)` leaves the process alone. Add an `AgentService` foreground decision test if the logic is extracted into a pure function. Update `ChatDesignTest` and `ToolCardsTest`.
 
 **Acceptance Criteria:**
 - Given an interactive task, when the registry snapshot is taken, then it holds the four `shell_process_*` tools, and a scheduled task's snapshot holds none.
@@ -159,3 +159,5 @@ Supervisor protocol: `shell_exec` closes stdin, which is EOF, which means SIGKIL
   - A global install while the server runs does not kill it.
   - Stop all from the notification stops the whole tree.
   - Record the OS process count and memory with 3 dev servers running. This tests the AD-29 assumptions, and the limit of 5 is lowered if it fails.
+
+**Result (2026-12-11):** the owner ran these checks on the CI debug APK from run 48708412245 and reported that they pass. No per-check details were recorded. The process count and memory with 3 dev servers were not recorded, so the limit of 5 stays as AD-29 set it.
