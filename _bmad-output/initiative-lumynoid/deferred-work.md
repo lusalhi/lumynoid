@@ -23,6 +23,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-operasi-bawaan-berjalan-di-rootfs-debian-dan-alpine-dihapus-plan.md`
   summary: A corrupt, oversized or cancelled download in `shell_runtime_setup` (and `shell_glibc_setup`) escapes as an exception, which `TaskRunner` records as `FailureReason.SERVER`, so the user sees a provider-style error instead of the path-free validation message.
   evidence: Pre-existing: the Alpine `rootfs.install` escaped the same way before 9.8 (`Rootfs.kt` download throws IOException "Rootfs archive failed SHA-256 or size validation"; setup tools do not catch it). 9.8 only adds the Node archive to that path. Fix would be a setup-tool catch that returns a data-only failed `ToolOutcome`; needs a decision on the user-facing wording.
+  resolution: Fixed in `plan-deferred-bug-batch.md`: setup returns a data-only failed result (download, validation or unpack) ending "Nothing was installed."; cancellation still propagates.
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-operasi-bawaan-berjalan-di-rootfs-debian-dan-alpine-dihapus-plan.md`
   summary: CI no longer bakes a fixture into the instrumentation APK, so the Epic 2 and 9.x device checks run only from an APK built locally with `stageGlibcFixture` and `stageNodeFixture`.
   evidence: 9.8 removed the Alpine fixture (the only one CI staged); the Debian rootfs fixture needs mmdebstrap, sudo and snapshot.debian.org, and Node adds a 57 MB download, so staging them in every CI run conflicts with the owner's wish for fewer and lighter CI builds. Owner decides whether CI should build and bundle both fixtures or keep them on demand (current behavior).
@@ -70,9 +71,11 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-skill-pihak-ketiga/tickets/story-pengguna-meminta-agent-memasang-skill-dari-chat-plan.md`
   summary: An approved model-path tool (now including `skill_install`) can commit its change, then fail to append its ToolResult. The task then ends SERVER while the change stands. The Skills-screen install path retries its audit write; the generic path does not.
   evidence: 6.14 review finding 7, `TaskRunner.kt` ~:898-909 against `tryAppendAudit` at ~:986-991. The same holds for `shell_package_install` and other PERSISTENT/DESTRUCTIVE tools.
+  resolution: Fixed in `plan-deferred-bug-batch.md`: an executed model-path call writes its result with the audit retry (park, retry the result then a SERVER terminal), like the audit-only paths.
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-shell-bebas/tickets/story-refactor-sweep-plan.md`
   summary: The skill sentence in the ContextAssembler skill index ("that copy is fresh for each run", naming only `shell_exec`) is stale: background processes also get a `/skills` copy, built once when the process starts. Reword it.
   evidence: 11.6 sweep item S3. `ContextAssembler.kt` `SkillIndex.message`. The text is model-visible and `SkillToolsTest` and `SkillInstallationTest` pin parts of it, so a fix is new scope, not a refactor.
+  resolution: Fixed in `plan-deferred-bug-batch.md`: the sentence names shell_process_start and says each command or process gets its own copy made when it starts.
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-shell-bebas/tickets/story-refactor-sweep-plan.md`
   summary: Service workers that a page registered in the local server preview (11.5) may survive `deleteAllData` and the deletion of the chat or project that ran the server.
   evidence: 11.6 sweep, unverified. Settle it in the Epic 11 phone check: register a service worker from a preview page, delete the data, open another server on the same port and see whether the old worker answers.
@@ -80,3 +83,8 @@
 - source_plan: `_bmad-output/initiative-lumynoid/plan-epic-10-design-leftovers.md`
   summary: Editing an existing one-time schedule seeds the pickers and saves in the device's current zone, not the schedule's stored `zoneId`, so a schedule made in another zone shows and saves a shifted time.
   evidence: Review of the design leftovers (finding 1). `ScheduleScreen.kt` edit form sets `val zoneId = ZoneId.systemDefault().id` while the list formats the trigger in the stored zone. Pre-existing: the framework pickers used the same zone. A 09:30 Jakarta schedule edited on a Los Angeles device opens at 18:30 the previous day.
+  resolution: Fixed in `plan-deferred-bug-batch.md`: an edit keeps the stored zone for every schedule kind (`scheduleFormZone`).
+
+- source_plan: none
+  summary: Fix PRoot reporting exit 0 for a signal-killed tracee after an earlier tracee exited normally (patch in `tools/userland/proot-exitkill.patch`), as its own story.
+  evidence: Split from the 2026-12-11 deferred bug batch by the owner: it needs a native rebuild and a phone run, unlike the four Kotlin fixes.
