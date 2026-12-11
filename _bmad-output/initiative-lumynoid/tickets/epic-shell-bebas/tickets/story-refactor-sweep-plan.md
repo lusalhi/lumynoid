@@ -3,7 +3,7 @@ title: 'Story 11.6 — Refactor sweep after the free shell'
 type: refactor
 ticket: '6'
 created: '2026-12-11'
-status: built
+status: done
 baseline_revision: '8e3cd5a0329a7a76add628e0dc7764b810efb15e'
 route: full
 route_source: auto

@@ -9,6 +9,7 @@ companions:
   - _bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md
 after: []
 refined: true
+status: done
 risk: high
 ---
 
@@ -62,6 +63,7 @@ Pengguna menyuruh agent mengerjakan proyek seperti di laptop, termasuk menjalank
 - Decision: 2026-12-10 — Cek HP epic ini memakai APK debug CI, menyimpang dari AD-25 (uji HP memakai APK rilis); Epic 7 menguji ulang di kandidat bertanda tangan, seperti Epic 6.
 - Decision: 2026-12-10 — Story tidak menunggu entri Epic 10 yang masih `review`: 10.1–10.5 sudah lulus cek HP dan kodenya ada di `main`, jadi menunggu statusnya hanya memblok tanpa manfaat.
 - Decision: 2026-12-10 — Tanpa run `bmad-ux` (pilihan pemilik): daftar proses latar, penanda izin per chat dengan tombol cabut, dan pratinjau server memakai komponen Monochrome + Pink yang sudah ada; ini bukan fitur tanpa desain yang dihapus menurut aturan Epic 10.
+- Decision: 2026-12-11 — Epic 11 ditutup. 11.1–11.6 dibangun dan dipush (285745a, 44869aa, db7ee64, bbb530d, 8e3cd5a, be0c9d5), CI hijau (run 48708412245). Pemilik menguji APK debug CI itu di HP dan menyatakan cek 11.1–11.6 lulus. Temuan yang ditunda tetap tercatat di `deferred-work.md`. Uji ulang di kandidat APK v1 bertanda tangan tetap di Epic 7.
 - Waits on epic-paket-linux because: lingkungan paket bersama dan eksekusi PRoot berkartu.
 - Waits on epic-skill-pihak-ketiga because: workspace sementara chat biasa dan bind `/skills`.
 - Waits on epic-agent-shell because: AgentService (FGS), pratinjau artefak, dan kartu konfirmasi.

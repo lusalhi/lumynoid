@@ -3,7 +3,7 @@ title: 'User allows all commands in one chat'
 type: feature
 ticket: '4'
 created: '2026-12-11'
-status: built
+status: done
 baseline_revision: 'db7ee64c3c21840447cb5586b63ad39f807d0b5c'
 route: full
 route_source: auto

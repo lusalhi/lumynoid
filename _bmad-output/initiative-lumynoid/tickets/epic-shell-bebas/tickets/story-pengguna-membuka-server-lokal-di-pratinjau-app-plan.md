@@ -3,7 +3,7 @@ title: 'User opens a local server in the app preview'
 type: feature
 ticket: '5'
 created: '2026-12-11'
-status: built
+status: done
 baseline_revision: 'bbb530da0a027f28e4d4db5868b438e1541dedb3'
 route: full
 route_source: auto
