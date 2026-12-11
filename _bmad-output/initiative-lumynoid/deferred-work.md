@@ -37,18 +37,23 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
   summary: Restyle the unchecked Switch to the design's off state (white thumb with shadow, fill-strong track, no outline) where provider and web-search switches are restyled in 10.4/10.5.
   evidence: With the 10.1 theme, stock M3 draws the unchecked thumb and border in `outline` (#cfcfcf on #e9e9e9 light, #3b3b3b on #242424 dark), about 1.3:1; per-screen switch styling is out of 10.1's scope.
+  resolution: Fixed in Stories 10.4 and 10.5 (provider and web-search switches use `LumynoidSwitch`).
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
   summary: The framework date and time pickers in ScheduleScreen show platform fonts, not Geist; consider Compose pickers when 10.5 restyles the schedule form.
   evidence: `ScheduleScreen.kt:549-585` opens `DatePickerDialog`/`TimePickerDialog`; 10.1 themes their colours only, and their headers and clock faces use fixed sans-serif text appearances.
+  resolution: Fixed in `plan-epic-10-design-leftovers.md`: the schedule form uses Material 3 date and time pickers coloured from `LumynoidTheme` (Geist from the app typography).
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
   summary: Owner decision on contrast of the design's border-strong token for unfocused input borders (about 1.6:1 light, 1.8:1 dark, under the 3:1 non-text guideline).
   evidence: Default `OutlinedTextField`s in `Screens.kt:209-215` and `ProviderScreens.kt:349-383` draw `outline` = border-strong, the same colour as the Foundations Field Box.
+  resolution: Owner kept the design's `borderStrong` token for unfocused field borders on 2026-12-11; no contrast change.
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-app-memakai-warna-font-dan-ikon-lumynoid-plan.md`
   summary: In light mode the provider screen's active-model label and Edit button (pink on a default M3 Card, fill-strong) are about 4.1:1; 10.5 should put them on design cards (bg) or use signal-text.
   evidence: `ProviderScreens.kt:133-150` uses `primary` text inside a default `Card` (`surfaceContainerHighest` = #e9e9e9); #d61f69 on #e9e9e9 is about 4.06:1.
+  resolution: Fixed in Stories 10.4 and 10.5 (provider screen restyled on design cards).
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-tampilan-desain/tickets/story-percakapan-proyek-settings-dan-skills-punya-layar-sesuai-des-plan.md`
   summary: Remove the now-unused skill input descriptor (fd 3 slot, `hasInput` launch field, empty "Selected input" staging) from IsolatedSkillWorker, SkillRuntimeService and bootstrap.cjs.
   evidence: 10.4 deleted selected-file input; the worker still stages an always-empty descriptor (IsolatedSkillWorker.kt:75, 188). Changing the fd layout needs a device run of the isolated skill process, so it waits for 10.6.
+  resolution: Removed in Story 10.6 (e2eda32); the isolated skill worker itself was deleted in Story 6.12.
 
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-dipasang-sekali-dan-dipakai-di-semua-proyek-plan.md`
   summary: Shared apt lists let one project's plan refresh the index that another project's pending install reuses, so a pinned version can disappear before install.
@@ -71,3 +76,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-shell-bebas/tickets/story-refactor-sweep-plan.md`
   summary: Service workers that a page registered in the local server preview (11.5) may survive `deleteAllData` and the deletion of the chat or project that ran the server.
   evidence: 11.6 sweep, unverified. Settle it in the Epic 11 phone check: register a service worker from a preview page, delete the data, open another server on the same port and see whether the old worker answers.
+
+- source_plan: `_bmad-output/initiative-lumynoid/plan-epic-10-design-leftovers.md`
+  summary: Editing an existing one-time schedule seeds the pickers and saves in the device's current zone, not the schedule's stored `zoneId`, so a schedule made in another zone shows and saves a shifted time.
+  evidence: Review of the design leftovers (finding 1). `ScheduleScreen.kt` edit form sets `val zoneId = ZoneId.systemDefault().id` while the list formats the trigger in the stored zone. Pre-existing: the framework pickers used the same zone. A 09:30 Jakarta schedule edited on a Los Angeles device opens at 18:30 the previous day.
