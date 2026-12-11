@@ -3,14 +3,14 @@ title: 'User allows all commands in one chat'
 type: feature
 ticket: '4'
 created: '2026-12-11'
-status: ready-for-dev
+status: built
 baseline_revision: 'db7ee64c3c21840447cb5586b63ad39f807d0b5c'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar'
@@ -105,12 +105,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `core/.../Ports.kt`, `TaskEvent.kt` -- the decision, the port member, the three defaulted fields.
-- [ ] `core/.../TaskRunner.kt` -- the offer, `resolve` rejection, the grant after commit, the bypass, `conversationGrants`, revoke.
-- [ ] `data/.../Repositories.kt`, `LumynoidData.kt` -- the lambda; `stopConversationWork` revokes before `stopFor`.
-- [ ] `app/.../LumynoidApp.kt` -- the lambda, guarded by `Lazy.isInitialized()`.
-- [ ] `app/.../ChatViewModel.kt`, `ToolCards.kt`, `ChatRows.kt`, `ActionLogScreen.kt`, `Screens.kt`, `strings.xml` -- the third option, the grant indicator with Revoke, and the log marker.
-- [ ] Tests:
+- [x] `core/.../Ports.kt`, `TaskEvent.kt` -- the decision, the port member, the three defaulted fields.
+- [x] `core/.../TaskRunner.kt` -- the offer, `resolve` rejection, the grant after commit, the bypass, `conversationGrants`, revoke.
+- [x] `data/.../Repositories.kt`, `LumynoidData.kt` -- the lambda; `stopConversationWork` revokes before `stopFor`.
+- [x] `app/.../LumynoidApp.kt` -- the lambda, guarded by `Lazy.isInitialized()`.
+- [x] `app/.../ChatViewModel.kt`, `ToolCards.kt`, `ChatRows.kt`, `ActionLogScreen.kt`, `Screens.kt`, `strings.xml` -- the third option, the grant indicator with Revoke, and the log marker.
+- [x] Tests:
   - `TaskRunnerTest`: every matrix row except Delete chat.
   - `ConversationProcessCleanupTest`: delete and project delete revoke the grant.
   - `PersistenceTest`: an old event without the fields decodes, and a new one round-trips.
@@ -123,9 +123,26 @@ context:
 
 ## Implementation Notes
 
+- Card's third option uses the existing `TextAction` (full width, `text2`), not a Material `TextButton`. Grant strip is `ShellGrantStrip` in `Screens.kt` (terminal icon, label, `SmallPill` Revoke), placed after the process strip.
+- `LumynoidApp.runner` is now a `private val runnerHandle: Lazy<TaskRunner>` plus `val runner get() = runnerHandle.value`; the revoke lambda checks `isInitialized()`.
+- A resolve whose stored resolution (kept after a write of unknown outcome) disagrees about the grant returns false; the stored resolution wins.
+- The bypass flags `viaConversationGrant` only when it replaced a card (risk would have paused); a shell call assessed READ_ONLY/LOCAL_WRITE runs as before and is not flagged.
+- Scheduled test can only show that the registry hides the shell tools from a scheduled task; the runner's own origin guard in `offersConversationGrant`/`grantCovers` is not reachable from a test.
+- An aborted chat delete (busy race after `stopConversationWork`) still revokes the grant: safe side, left as is.
+- Card, strip and log marker are covered at the data level (row fields, label mapping); the Compose rendering is for the phone check.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick lens: omp openai-codex/gpt-6.2-sol (high), loop 0. 4 findings: 2 patched, 2 rejected.
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | A grant write still pending can undo a later Revoke | low | reject | Revoke is only shown while the chat is already granted. A granted chat never gets a new grant-offered card: shell calls bypass, and a task has one card at a time. Chat delete needs an idle chat, and a pending card is not idle. Only the write-retry window remains, and the fix needs a generation counter. |
+| 2 | A chat deleted after a grant made between phases keeps the grant in memory | low | patch | `stopConversationWork` revokes before phase 3. A task admitted between phases can grant again. The fix also revokes in `deleteOwnedData` after the row is gone. |
+| 3 | The grant strip and Revoke can refer to different chats on a switch | low | patch | `chatGrant` used `openChatId`, separate from the header's `conversationId`, and Revoke read `conversation.value.id`. The fix derives the grant from `chat.conversationId` inside `state` and revokes `state.value.conversationId`. |
+| 4 | `ToolCardsTest` does not prove the third option's visibility | low | reject | The card shows the option behind a single `if (row.event.conversationGrantOffered)`. The runner rejects an unoffered grant (tested). Proving visibility needs a Compose UI test; the epic-end phone check covers it. |
 
 ## Design Notes
 
