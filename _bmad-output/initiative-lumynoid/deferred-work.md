@@ -82,6 +82,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-shell-bebas/tickets/story-refactor-sweep-plan.md`
   summary: Service workers that a page registered in the local server preview (11.5) may survive `deleteAllData` and the deletion of the chat or project that ran the server.
   evidence: 11.6 sweep, unverified. Settle it in the Epic 11 phone check: register a service worker from a preview page, delete the data, open another server on the same port and see whether the old worker answers.
+  resolution: Confirmed on redroid and fixed 2026-12-11 (`plan-server-preview-web-data-wipe.md`): the main process stops `:serverpreview` and deletes its WebView folders under WebView's own data lock before another server's preview opens and after a chat or project is deleted.
 
 - source_plan: `_bmad-output/initiative-lumynoid/plan-epic-10-design-leftovers.md`
   summary: Editing an existing one-time schedule seeds the pickers and saves in the device's current zone, not the schedule's stored `zoneId`, so a schedule made in another zone shows and saves a shifted time.
