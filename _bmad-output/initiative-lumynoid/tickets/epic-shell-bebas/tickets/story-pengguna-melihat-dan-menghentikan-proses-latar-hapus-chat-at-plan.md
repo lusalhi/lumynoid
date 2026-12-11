@@ -3,14 +3,14 @@ title: 'User sees and stops background processes; deleting a chat or project sto
 type: feature
 ticket: '3'
 created: '2026-12-10'
-status: ready-for-dev
+status: built
 baseline_revision: '44869aa5cac46eea5f9e0c37201c5302105fa92c'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-lumynoid/architecture-lumynoid/architecture-lumynoid.md#ad-29--shell-bebas-dan-proses-latar'
@@ -96,12 +96,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `core/.../Ports.kt` -- the four port members with KDoc, and Empty no-ops.
-- [ ] `userland/.../BackgroundProcesses.kt`, `UserlandRuntime.kt` -- the block set, the `reserve` refusal, `forget`, `logTail` and the redaction parameter.
-- [ ] `data/.../Repositories.kt`, `LumynoidData.kt` -- `stopConversationWork`, the three-phase chat delete and the project delete order, all with unblock on failure.
-- [ ] `app/.../LumynoidApp.kt` -- the lazy port lambda for `:data`.
-- [ ] `app/.../ChatViewModel.kt`, `Screens.kt` (or a new `BackgroundProcessList.kt`), `strings.xml` -- state, Stop, log polling, the strip and the sheet.
-- [ ] Tests:
+- [x] `core/.../Ports.kt` -- the four port members with KDoc, and Empty no-ops.
+- [x] `userland/.../BackgroundProcesses.kt`, `UserlandRuntime.kt` -- the block set, the `reserve` refusal, `forget`, `logTail` and the redaction parameter.
+- [x] `data/.../Repositories.kt`, `LumynoidData.kt` -- `stopConversationWork`, the three-phase chat delete and the project delete order, all with unblock on failure.
+- [x] `app/.../LumynoidApp.kt` -- the lazy port lambda for `:data`.
+- [x] `app/.../ChatViewModel.kt`, `Screens.kt` (or a new `BackgroundProcessList.kt`), `strings.xml` -- state, Stop, log polling, the strip and the sheet.
+- [x] Tests:
   - `BackgroundProcessesTest`: a blocked conversation is refused; `forget` drops entries and logs; `logTail` checks ownership, is UTF-8-safe and redacts.
   - `PersistenceTest` / `ProjectDeletionTest` with a recording fake port: phase order; busy, scheduled and busy-at-phase-3 rows; `stopFor` never inside the gate; project order stop → chat data → workspace; resume blocks again.
   - A pure function for the strip label or status text, if one is extracted.
@@ -113,9 +113,29 @@ context:
 
 ## Implementation Notes
 
+- Port: `blockStarts`/`unblockStarts` are plain; `forget` and `logTail` are `suspend` (file IO). `logTail` runs on IO and returns null when the log is gone. The block set lives in `BackgroundProcesses`; both delete paths call `unblockStarts` in `finally`, so a block never outlives its delete call (success, busy or failure).
+- `:data`: `RoomConversationPort.stopConversationWork(id, reason)` is the one per-conversation function; `RoomProjectPort` calls it through its `conversations` reference. The 11.4 grant revoke is not implemented (comment marks the spot). `forget` runs at the end of `deleteOwnedData`, after the row is gone, so both delete paths get it.
+- Plain chat phase 1 uses `withLifecycle` (not `deleteWhenIdle`) to see the pending set; a missing row still counts as already deleted. Phase 3 repeats the scope and schedule checks.
+- `processes: () -> BackgroundProcessPort` has a default of the Empty port on `LumynoidData`, `RoomConversationPort` and `RoomProjectPort` so tests and the projectsCheck/androidTest call sites compile; `AppGraph` passes `{ backgroundProcesses }`.
+- App: the ViewModel reads the port through a `viewModelScope.async(Dispatchers.IO)` so `UserlandRuntime.create` never runs on main. Log tail is read only for the expanded row, about once a second, and stops when the row or sheet closes. Stop takes no `conversationLock`.
+- New `BackgroundProcessList.kt` holds the strip, the sheet and the pure helpers (`processStrip`, `processStatusLabel`, `canStopProcess`).
+- Tests added: `BackgroundProcessesTest` (block, forget, logTail), `ConversationProcessCleanupTest` (phase order, gate, busy, scheduled, busy-at-phase-3, failure, project order, resume), `BackgroundProcessListTest`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick lens (Claude subagent), loop 0. Before review, the matrix audit added `processesOf` with a test for the "Other chat" row.
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | `ChatViewModel` `state` waits on `processPort.await()`, a failed create crashes | medium | patch | `combine` needs every input once; `chatProcesses` had no seed, so chat state stayed `ChatState()` until `UserlandRuntime.create` returned. Seed empty and catch. |
+| 2 | `showProcesses` stays true when the strip vanishes, the sheet reopens by itself | low | reject | Needs the chat's only entries discarded while the sheet is open (a cancelled `shell_process_start`). Rare, and the fix adds a guard. |
+| 3 | Strip only drawn when a provider is configured | low | patch | `Screens.kt` drew it inside the `providerConfigured` branch. Moving one line is a direct correction. |
+| 4 | Ended process's log opens at the top | medium | patch | `LaunchedEffect(text)` scrolls to a stale `maxValue`. An ended log never changes again, so the last lines stay off-screen. Follow `maxValue` instead. |
+| 5 | Project delete stops member chats one after another | low | reject | Costs N × grace only for processes that ignore SIGTERM, at most 5 processes in all. The plan asks for awaited stops, not parallel ones, and parallel stops add concurrency. |
+| 6 | `processes()` read on Main in both delete paths | low | patch | Delete callers run on `viewModelScope` (Main). The first read may run `UserlandRuntime.create` and its sweep. `withContext(IO)` is a direct correction. |
+| 7 | Log polling continues in the background | low | patch | `collectAsState` ignores the lifecycle. `collectAsStateWithLifecycle` is already a dependency. |
 
 ## Design Notes
 
