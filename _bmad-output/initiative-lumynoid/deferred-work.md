@@ -92,3 +92,8 @@
 - source_plan: `_bmad-output/initiative-lumynoid/plan-proot-root-exit-status.md`
   summary: The redroid device check `languagePackagesStayInTheirWorkspaceOrAreSharedUntilRemoved` fails: `semver` installed only in workspace B resolves from workspace A (`run-node-a` exits 0 and prints 1.2.3).
   evidence: Seen on redroid 2026-12-11 with and without the PRoot exit-status patch (`UserlandChecks.kt:1080`). Unknown whether it is a stale global install left on redroid's persistent volume by an earlier run or a real isolation bug; settle it by running the check on a cleared app data directory, then on a phone.
+  resolution: Test bug, not an isolation leak: Debian's `npm` depends on `node-semver`, which installs semver system-wide, so `require('semver')` resolves in every workspace. The check now asserts where semver resolves from (B's workspace folder in B, never in A); it passes on redroid.
+
+- source_plan: `_bmad-output/initiative-lumynoid/plan-proot-root-exit-status.md`
+  summary: `shell_package_plan` for the npm package `he@1.2.0` (workspace) fails inside PRoot with `npm ERR! code ENOENT syscall rename` from `/tmp/npm-cache/_cacache/tmp/<id>` to `content-v2/sha512/...`; `semver@7.6.3` plans fine on the same build.
+  evidence: Reproduced twice on redroid arm64 on 2026-12-11 while trying `he` as a replacement test package. Unknown whether it is PRoot path translation, npm's cache under the `/tmp` bind, or this package; if it is general, users can hit it when installing some npm packages. Settle it by planning `he` and a few other small packages in the guest and checking whether the destination folder exists before the rename.
