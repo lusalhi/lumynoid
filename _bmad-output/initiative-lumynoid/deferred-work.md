@@ -19,6 +19,7 @@
   summary: PRoot can report exit 0 for a program killed by a signal when an earlier tracee exited normally, so `shell_package_run` may mark a crash as success.
   evidence: In the pinned PRoot (termux 52d65a4) `tracee/event.c` sets `last_exit_status` only in the `WIFEXITED` branch (lines 504-511) and returns it at line 460; a signalled tracee leaves the previous value, and `supervisor.c` forwards it. Medium, unverified on a phone; settle with a run such as `sh script` that spawns a child that exits 0 and then `kill -SEGV $$`. The fix is a patch to `tools/userland/proot-exitkill.patch`.
   disposition: Reviewed in 9.6 and left out of the cleanup sweep because it changes runtime behavior and needs a native build and a phone run; it needs its own ticket.
+  resolution: Fixed 2026-12-11 in 0563321 (`plan-proot-root-exit-status.md`): PRoot now returns the first tracee's exit status, 128 + signal when a signal killed it; device check `rootCommandExitStatusIgnoresOtherTracees`.
 
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-operasi-bawaan-berjalan-di-rootfs-debian-dan-alpine-dihapus-plan.md`
   summary: A corrupt, oversized or cancelled download in `shell_runtime_setup` (and `shell_glibc_setup`) escapes as an exception, which `TaskRunner` records as `FailureReason.SERVER`, so the user sees a provider-style error instead of the path-free validation message.
@@ -59,6 +60,7 @@
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-dipasang-sekali-dan-dipakai-di-semua-proyek-plan.md`
   summary: Shared apt lists let one project's plan refresh the index that another project's pending install reuses, so a pinned version can disappear before install.
   evidence: Review 9.9 #3; PackagePlans install reuses non-empty apt/lists. Fails safely (nothing changed); fix could keep lists per plan or re-plan automatically.
+  resolution: Covered by `sharedPackageInstalledInOneProjectRunsInAnotherUntilRemoved` (jq installed from project A, run from project B's `/workspace`), also in the handset check app.
 - source_plan: `_bmad-output/initiative-lumynoid/tickets/epic-paket-linux/tickets/story-paket-dipasang-sekali-dan-dipakai-di-semua-proyek-plan.md`
   summary: Add a device check that installs a real package from project A and runs it from project B with B's workspace at /workspace.
   evidence: Review 9.9 #6; UserlandChecks only asserts package-env survives project deletion. Candidate for 9.12.
@@ -88,6 +90,7 @@
 - source_plan: none
   summary: Fix PRoot reporting exit 0 for a signal-killed tracee after an earlier tracee exited normally (patch in `tools/userland/proot-exitkill.patch`), as its own story.
   evidence: Split from the 2026-12-11 deferred bug batch by the owner: it needs a native rebuild and a phone run, unlike the four Kotlin fixes.
+  resolution: Done 2026-12-11 in 0563321 (`plan-proot-root-exit-status.md`).
 
 - source_plan: `_bmad-output/initiative-lumynoid/plan-proot-root-exit-status.md`
   summary: The redroid device check `languagePackagesStayInTheirWorkspaceOrAreSharedUntilRemoved` fails: `semver` installed only in workspace B resolves from workspace A (`run-node-a` exits 0 and prints 1.2.3).
