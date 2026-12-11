@@ -3,7 +3,7 @@ title: 'User sees and stops background processes; deleting a chat or project sto
 type: feature
 ticket: '3'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '44869aa5cac46eea5f9e0c37201c5302105fa92c'
 route: full
 route_source: auto

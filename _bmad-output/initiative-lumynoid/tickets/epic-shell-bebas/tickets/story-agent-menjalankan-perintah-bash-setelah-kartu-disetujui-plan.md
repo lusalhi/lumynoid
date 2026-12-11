@@ -3,7 +3,7 @@ title: 'Agent runs a bash command after the card is approved (shell_exec tracer)
 type: feature
 ticket: '1'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '21b59aae8618c013d83f1b7e196cb5ddc69f2f84'
 route: full
 route_source: auto

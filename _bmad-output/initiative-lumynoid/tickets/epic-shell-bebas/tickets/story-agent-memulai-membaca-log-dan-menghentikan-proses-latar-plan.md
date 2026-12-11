@@ -3,7 +3,7 @@ title: 'Agent starts, reads logs of, and stops background processes'
 type: feature
 ticket: '2'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '285745a06ebb506bd7a43f9b7f8985bdfa95e6c2'
 route: full
 route_source: auto
